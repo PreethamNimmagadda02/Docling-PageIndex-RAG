@@ -1,3 +1,4 @@
+name: finalyearproject  # pinned: compose derives volume names from this, so renaming the folder keeps the indexed data
 services:
   db:
     image: pgvector/pgvector:pg17
