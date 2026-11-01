@@ -2,6 +2,7 @@
 with an optional doc_id filter ($3)."""
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 import config
@@ -41,7 +42,6 @@ class Hit:
 def _or_query(text: str) -> str:
     """Keyword arm: OR the content words so long questions still match (plainto_tsquery ANDs
     every word, which almost never matches a 512-token chunk for a 30-word question)."""
-    import re
     words = [w for w in re.findall(r"[A-Za-z0-9]+", text) if len(w) > 2 or any(ch.isdigit() for ch in w)]
     return " OR ".join(words) if words else text
 

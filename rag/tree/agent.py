@@ -1,13 +1,13 @@
 """Tree-search agent: one per shortlisted document, a hand-written tool loop with a call budget."""
 from __future__ import annotations
 
-import json
 import re
 from dataclasses import dataclass, field
 
 import config
 from ingest.load import doc_title, load_tree
 from rag import llm
+from rag.db import connect
 from rag.tree.outline import heading_path, outline_for_prompt
 from rag.tree.tools import TOOL_SCHEMAS, ToolError, get_document_structure, get_page_content, page_markdown
 from rag.types import Evidence
@@ -46,9 +46,6 @@ class TreeResult:
     evidence: list[Evidence]
     pages_read: list[int]
     calls: int
-    cost: float = 0.0
-    input_tokens: int = 0
-    output_tokens: int = 0
     missing: str = ""
     steps: list[dict] = field(default_factory=list)
     thinking_dropped: int = 0
@@ -81,7 +78,6 @@ async def tree_search(doc_id: str, question: str, *, history: list[dict] | None 
     allowed = allowed if allowed is not None else {doc_id}
     tree = load_tree(doc_id)
     title, _ = doc_title(doc_id)
-    from rag.db import connect
     with connect() as conn:
         num_pages = conn.execute("SELECT num_pages FROM documents WHERE doc_id = %s", (doc_id,)).fetchone()[0]
     prompt = AGENT_PROMPT.format(title=title, num_pages=num_pages, outline=outline_for_prompt(tree),
@@ -99,9 +95,6 @@ async def tree_search(doc_id: str, question: str, *, history: list[dict] | None 
                                 tool_choice={"type": "none"} if out_of_budget else None, cache_prompt=True,
                                 drop_mismatched_thinking=True)
         res.thinking_dropped += len(r.input_transformations)
-        res.cost += r.cost
-        res.input_tokens += r.input_tokens  # uncached part only; the usage scope counts all input
-        res.output_tokens += r.output_tokens
         messages.append({"role": "assistant", "content": r.content})
         if not r.tool_calls or r.stop_reason != "tool_use":
             final_text = r.text
@@ -150,7 +143,7 @@ def _resolve(doc_id: str, tree: list, items: list[dict], fallback_pages: list[in
     out = []
     for p in pages:
         if p in md:
-            out.append(Evidence(doc_id=doc_id, page=p, pages=[p], text=md[p], source="tree",
+            out.append(Evidence(doc_id=doc_id, page=p, text=md[p], source="tree",
                                 heading=heading_path(tree, page=p), note="; ".join(notes.get(p, []))))
     return out
 
@@ -159,4 +152,4 @@ def summarize_steps(results: list[TreeResult]) -> list[dict]:
     return [{"doc_id": r.doc_id, "calls": r.calls, "pages_read": r.pages_read,
              "evidence_pages": [e.page for e in r.evidence], "missing": r.missing,
              "thinking_dropped": r.thinking_dropped,
-             "steps": json.loads(json.dumps(r.steps, default=str))} for r in results]
+             "steps": r.steps} for r in results]

@@ -36,8 +36,6 @@ def router_questions(sdk, swap_option_order: bool = False) -> dict:
 
 
 class JevRouter:
-    name = "jev"
-
     def __init__(self, client=None, sdk=None, swap_option_order: bool = False):
         self.sdk = sdk or _sdk()
         self.client = client or self.sdk.AsyncTypeSafeClient()
@@ -54,8 +52,6 @@ class JevRouter:
 
 
 class JevGate:
-    name = "jev"
-
     def __init__(self, client=None, sdk=None):
         self.sdk = sdk or _sdk()
         self.client = client or self.sdk.AsyncTypeSafeClient()

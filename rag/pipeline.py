@@ -13,6 +13,7 @@ import time
 from functools import lru_cache
 
 import config
+from ingest.load import doc_title
 from rag import llm
 from rag.db import connect
 from rag.generate.answer import generate, rewrite
@@ -31,7 +32,6 @@ _model_lock = threading.Lock()  # embedding / reranker models are shared across 
 
 @lru_cache(maxsize=1)
 def doc_meta() -> dict[str, DocHit]:
-    from ingest.load import doc_title
     with connect() as conn:
         rows = conn.execute("SELECT doc_id, title, num_pages FROM documents").fetchall()
     return {d: DocHit(doc_id=d, title=t, doc_type=doc_title(d)[1], pages=n or 0) for d, t, n in rows}
@@ -93,7 +93,7 @@ async def answer(question: str, history: list[dict] | None = None, doc_filter: l
     usage = llm.new_usage_scope()
     trace: dict = {}
 
-    q, _ = await rewrite(question, history)
+    q = await rewrite(question, history)
     trace["standalone_question"] = q
     pinned = doc_filter or None
     if not pinned and config.DOC_SELECT:
@@ -135,7 +135,7 @@ async def answer(question: str, history: list[dict] | None = None, doc_filter: l
                 path = "fast->deep"
                 emit("route", path)
     if path != "fast":
-        if system in ("C", "D") and config.MERGE_CHUNKS_IN_DEEP:
+        if system in ("C", "D"):
             # Routed systems keep the reranked chunks as backup evidence behind the tree agent's pages
             # (reranking runs while the agents work, so it adds no latency).
             chunk_task = None if evidence else asyncio.create_task(asyncio.to_thread(
@@ -150,7 +150,7 @@ async def answer(question: str, history: list[dict] | None = None, doc_filter: l
     r = await generate(q, context, on_text=lambda t: emit("token", t))
     trace["answer_stop_reason"] = r.stop_reason  # "max_tokens" = truncated answer
     cites = await asyncio.to_thread(check_citations, r.text, included)
-    retrieved = list(dict.fromkeys((e.doc_id, p) for e in evidence for p in (e.pages or [e.page])))
+    retrieved = list(dict.fromkeys((e.doc_id, e.page) for e in evidence))
     res = AnswerResult(question=question, answer=r.text, citations=cites, retrieved_pages=retrieved, path=path,
                        system=system, cost=usage["cost"], input_tokens=usage["input_tokens"],
                        output_tokens=usage["output_tokens"], latency=time.time() - t0,

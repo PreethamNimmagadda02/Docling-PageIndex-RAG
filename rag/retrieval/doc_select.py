@@ -29,7 +29,6 @@ Question: {question}"""
 class Selection:
     doc_ids: list[str] = field(default_factory=list)
     confidence: float = 0.0
-    cost: float = 0.0
 
 
 def corpus_docs() -> list[str] | None:
@@ -60,4 +59,4 @@ async def select_docs(question: str, catalog: dict[str, tuple[str, str]] | None 
         ids, conf = [], 0.0
     if conf < config.DOC_SELECT_MIN_CONFIDENCE:
         ids = []
-    return Selection(doc_ids=list(dict.fromkeys(ids)), confidence=conf, cost=r.cost)
+    return Selection(doc_ids=list(dict.fromkeys(ids)), confidence=conf)

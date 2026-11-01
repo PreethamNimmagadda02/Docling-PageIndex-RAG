@@ -35,7 +35,6 @@ CREATE TABLE IF NOT EXISTS chunks (
   embedding vector(384),                -- bge-small-en-v1.5
   tsv       tsvector GENERATED ALWAYS AS (to_tsvector('english', text)) STORED
 );
-ALTER TABLE chunks ADD COLUMN IF NOT EXISTS refs text[];
 CREATE INDEX IF NOT EXISTS chunks_embedding_hnsw ON chunks USING hnsw (embedding vector_cosine_ops);
 CREATE INDEX IF NOT EXISTS chunks_tsv_gin ON chunks USING gin (tsv);
 CREATE INDEX IF NOT EXISTS chunks_doc ON chunks (doc_id);

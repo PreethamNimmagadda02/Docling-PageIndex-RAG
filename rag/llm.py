@@ -10,6 +10,7 @@ import asyncio
 import contextvars
 import hashlib
 import json
+import os
 import re
 import threading
 import time
@@ -52,12 +53,8 @@ class LLMResult:
     text: str
     content: list[dict]
     stop_reason: str
-    input_tokens: int
-    output_tokens: int
     cost: float
-    latency: float
     cached: bool
-    model: str
     tool_calls: list[dict] = field(default_factory=list)
     input_transformations: list[dict] = field(default_factory=list)
 
@@ -124,49 +121,37 @@ _client = None
 def _real_client():
     global _client
     if _client is None:
-        import os
-
         import anthropic
 
         if not os.environ.get("ANTHROPIC_API_KEY"):
             raise LLMUnavailable("ANTHROPIC_API_KEY is not set: add it to .env (see .env.example)")
-        _client = anthropic.AsyncAnthropic(base_url=config.ANTHROPIC_BASE_URL, max_retries=6, timeout=120)
+        _client = anthropic.AsyncAnthropic(max_retries=6, timeout=120)  # reads ANTHROPIC_BASE_URL itself
     return _client
 
 
 async def _call_api(req: dict, on_text=None) -> dict:
     if _backend is not None:
         out = _backend(req)
-        out = await out if asyncio.iscoroutine(out) else out
-        if on_text:
-            on_text("".join(b.get("text", "") for b in out["content"] if b.get("type") == "text"))
-        return out
+        return await out if asyncio.iscoroutine(out) else out
     client = _real_client()
     kwargs = {k: v for k, v in req.items() if v is not None}
     if "betas" in kwargs:  # thinking-binding controls live in the beta namespace
         resp = await client.beta.messages.create(**kwargs)
-        return {
-            "content": [b.model_dump(exclude_none=True) for b in resp.content],
-            "stop_reason": resp.stop_reason,
-            "usage": {"input_tokens": resp.usage.input_tokens, "output_tokens": resp.usage.output_tokens,
-                      "cache_read": resp.usage.cache_read_input_tokens or 0,
-                      "cache_write": resp.usage.cache_creation_input_tokens or 0},
-            "input_transformations": [t.model_dump(exclude_none=True) for t in (resp.input_transformations or [])],
-        }
-    if on_text:
+    elif on_text:
         async with client.messages.stream(**kwargs) as stream:
             async for delta in stream.text_stream:
                 on_text(delta)
             resp = await stream.get_final_message()
     else:
         resp = await client.messages.create(**kwargs)
-    return {
-        "content": [b.model_dump(exclude_none=True) for b in resp.content],
-        "stop_reason": resp.stop_reason,
-        "usage": {"input_tokens": resp.usage.input_tokens, "output_tokens": resp.usage.output_tokens,
-                  "cache_read": resp.usage.cache_read_input_tokens or 0,
-                  "cache_write": resp.usage.cache_creation_input_tokens or 0},
-    }
+    out = {"content": [b.model_dump(exclude_none=True) for b in resp.content],
+           "stop_reason": resp.stop_reason,
+           "usage": {"input_tokens": resp.usage.input_tokens, "output_tokens": resp.usage.output_tokens,
+                     "cache_read": resp.usage.cache_read_input_tokens or 0,
+                     "cache_write": resp.usage.cache_creation_input_tokens or 0}}
+    if "betas" in kwargs:
+        out["input_transformations"] = [t.model_dump(exclude_none=True) for t in (resp.input_transformations or [])]
+    return out
 
 
 def _semaphore() -> asyncio.Semaphore:
@@ -209,8 +194,6 @@ async def acomplete(messages: list[dict], *, model: str | None = None, system: s
         was_cached = False
     else:
         resp, was_cached = cached, True
-        if on_text:
-            on_text("".join(b.get("text", "") for b in resp["content"] if b.get("type") == "text"))
     latency = time.time() - t0
     u = resp["usage"]
     cost = price(model, u["input_tokens"], u["output_tokens"], u.get("cache_read", 0), u.get("cache_write", 0))
@@ -230,10 +213,10 @@ async def acomplete(messages: list[dict], *, model: str | None = None, system: s
         acc["by_tag"][t] = acc["by_tag"].get(t, 0.0) + cost
     content = resp["content"]
     text = "".join(b.get("text", "") for b in content if b.get("type") == "text")
-    calls = [b for b in content if b.get("type") == "tool_use"]
-    return LLMResult(text=text, content=content, stop_reason=resp["stop_reason"],
-                     input_tokens=u["input_tokens"], output_tokens=u["output_tokens"],
-                     cost=cost, latency=latency, cached=was_cached, model=model, tool_calls=calls,
+    if on_text and (was_cached or _backend is not None):  # real calls already streamed their deltas
+        on_text(text)
+    return LLMResult(text=text, content=content, stop_reason=resp["stop_reason"], cost=cost, cached=was_cached,
+                     tool_calls=[b for b in content if b.get("type") == "tool_use"],
                      input_transformations=resp.get("input_transformations") or [])
 
 
@@ -255,6 +238,6 @@ def parse_json(text: str) -> Any:
     raise ValueError(f"no JSON in reply: {text[:200]!r}")
 
 
-if __import__("os").environ.get("RAG_FAKE_LLM") == "1":  # dev/test only: scripted replies, no network, no spend
+if os.environ.get("RAG_FAKE_LLM") == "1":  # dev/test only: scripted replies, no network, no spend
     from tests.fakes import fake_claude as _fake_claude
     set_backend(_fake_claude())

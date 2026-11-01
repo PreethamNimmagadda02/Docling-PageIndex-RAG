@@ -1,6 +1,8 @@
 """Answer generation (spec prompt). Same model and prompt for every system."""
 from __future__ import annotations
 
+import re
+
 import config
 from rag import llm
 
@@ -44,11 +46,10 @@ Conversation:
 Last question: {question}"""
 
 
-async def rewrite(question: str, history: list[dict] | None) -> tuple[str, float]:
+async def rewrite(question: str, history: list[dict] | None) -> str:
     if not history:
-        return question, 0.0
-    import re
+        return question
     turns = "\n".join(f'{h["role"]}: {re.sub(r"<cite[^>]*/>", "", h["content"])[:800]}' for h in history[-6:])
     r = await llm.acomplete([{"role": "user", "content": REWRITE_PROMPT.format(history=turns, question=question)}],
                             model=config.FAST_MODEL, max_tokens=200, thinking="disabled", tag="rewrite")
-    return (r.text.strip() or question), r.cost
+    return r.text.strip() or question

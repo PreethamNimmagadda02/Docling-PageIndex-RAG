@@ -1,7 +1,7 @@
 """Shared result types. Every system returns an AnswerResult; only retrieval differs."""
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 
 
 @dataclass
@@ -11,11 +11,8 @@ class Evidence:
     page: int                     # first page of the passage (1-based)
     text: str                     # block-tagged: <block id="#/texts/42">...</block>
     source: str                   # "chunk" | "tree"
-    node_id: str | None = None
-    pages: list[int] = field(default_factory=list)
     heading: str = ""             # heading path prefix
     note: str = ""                # tree agent: why it matters
-    score: float = 0.0
 
 
 @dataclass
@@ -43,6 +40,3 @@ class AnswerResult:
     latency: float = 0.0
     trace: dict = field(default_factory=dict)
     evidence: list[Evidence] = field(default_factory=list)
-
-    def to_dict(self) -> dict:
-        return asdict(self)

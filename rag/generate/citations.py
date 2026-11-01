@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 
 from rag.db import connect
-from rag.generate.assemble import blocks_of
+from rag.generate.assemble import page_blocks
 from rag.types import Citation
 
 CITE_RE = re.compile(r"<cite\b([^>]*?)/?>(?:</cite>)?")  # attributes in any order, either quote style
@@ -32,8 +32,6 @@ def parse_citations(answer: str) -> list[tuple[str, int, str | None, str]]:
 def check_citations(answer: str, included: dict) -> list[Citation]:
     """Code check (one-week scope): every cited page, and block if given, must be in the context."""
     parsed = parse_citations(answer)
-    if not parsed:
-        return []
     keys = {(d, b) for d, _, b, _ in parsed if b}
     boxes: dict[tuple[str, str], tuple[int, list[float]]] = {}
     if keys:
@@ -46,28 +44,15 @@ def check_citations(answer: str, included: dict) -> list[Citation]:
     blocks = included.get("blocks", set())
     out = []
     for doc, page, block, sentence in parsed:
-        if block:
-            ok = (doc, block) in blocks
-            if (doc, block) in boxes and boxes[(doc, block)][0] != page:
-                page = boxes[(doc, block)][0]  # trust the block's real page
-        else:
-            ok = (doc, page) in pages
-        bbox = boxes.get((doc, block))[1] if block and (doc, block) in boxes else None
+        ok = (doc, block) in blocks if block else (doc, page) in pages
+        page, bbox = boxes.get((doc, block), (page, None))  # a known block's real page wins
         out.append(Citation(doc_id=doc, page=page, block=block, sentence=sentence, in_context=ok, bbox=bbox))
     _attach_block_text(out)
     return out
 
 
 def _attach_block_text(cites: list[Citation]) -> None:
-    need = {(c.doc_id, c.page) for c in cites if c.block}
-    if not need:
-        return
-    with connect() as conn:
-        md = {}
-        for d in {d for d, _ in need}:
-            for p, m in conn.execute("SELECT page_no, markdown FROM pages WHERE doc_id = %s AND page_no = ANY(%s)",
-                                     (d, [p for dd, p in need if dd == d])).fetchall():
-                md[(d, p)] = dict(blocks_of(m))
+    md = page_blocks({(c.doc_id, c.page) for c in cites if c.block})
     for c in cites:
         if c.block:
             c.block_text = md.get((c.doc_id, c.page), {}).get(c.block)
@@ -75,15 +60,10 @@ def _attach_block_text(cites: list[Citation]) -> None:
 
 def render(answer: str, cites: list[Citation]) -> str:
     """Replace <cite/> tags with [n] markers (n = index into cites, de-duplicated by doc/page/block)."""
-    keys: list[tuple] = []
+    keys: dict[tuple, int] = {}
     it = iter(cites)
 
     def sub(_m):
         c = next(it, None)
-        if c is None:
-            return ""
-        k = (c.doc_id, c.page, c.block)
-        if k not in keys:
-            keys.append(k)
-        return f"[{keys.index(k) + 1}]"
+        return "" if c is None else f"[{keys.setdefault((c.doc_id, c.page, c.block), len(keys) + 1)}]"
     return CITE_RE.sub(sub, answer)

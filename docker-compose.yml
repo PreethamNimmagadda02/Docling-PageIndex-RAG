@@ -4,7 +4,7 @@ services:
     container_name: ragproject-db
     environment:
       POSTGRES_USER: rag
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-ragpass}
+      POSTGRES_PASSWORD: ragpass
       POSTGRES_DB: rag
     command: postgres -c shared_buffers=256MB
     ports:

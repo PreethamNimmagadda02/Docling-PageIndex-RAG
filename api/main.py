@@ -1,4 +1,4 @@
-"""FastAPI service: POST /chat (SSE), page images with block highlights, block lookups, documents.
+"""FastAPI service: POST /chat (SSE), page images with block highlights, documents.
 
     uv run uvicorn api.main:app --port 8077
 """
@@ -18,6 +18,7 @@ import config
 from rag import llm
 from rag.db import connect
 from rag.generate.citations import render
+from rag.routing.jev_router import jev_available
 
 app = FastAPI(title="RAG over long PDFs: Docling + PageIndex")
 DOC_RE = re.compile(r"^[A-Za-z0-9_.\-]+$")
@@ -34,16 +35,11 @@ def _sse(event: str, data) -> bytes:
     return f"event: {event}\ndata: {json.dumps(data, default=str)}\n\n".encode()
 
 
-def _systems() -> list[str]:
-    from rag.routing.jev_router import jev_available
-    return ["A", "B", "C"] + (["D"] if jev_available() else [])
-
-
 @app.get("/health")
 def health():
     with connect() as conn:
         docs = conn.execute("SELECT count(*) FROM documents").fetchone()[0]
-    return {"ok": True, "documents": docs, "systems": _systems(), "spent_usd": round(llm.spent(), 4),
+    return {"ok": True, "documents": docs, "systems": ["A", "B", "C"] + (["D"] if jev_available() else []), "spent_usd": round(llm.spent(), 4),
             "spend_cap_usd": config.SPEND_CAP_USD}
 
 
@@ -64,13 +60,10 @@ async def chat(req: ChatRequest):
         raise HTTPException(400, "bad doc_filter")
     queue: asyncio.Queue = asyncio.Queue()
 
-    def on_event(kind, payload):
-        queue.put_nowait((kind, payload))
-
     async def run():
         try:
-            await answer(req.question, history=req.history, doc_filter=req.doc_filter or None,
-                         system=req.system, on_event=on_event)
+            await answer(req.question, history=req.history, doc_filter=req.doc_filter or None, system=req.system,
+                         on_event=lambda kind, payload: queue.put_nowait((kind, payload)))
         except Exception as e:  # surfaced to the client as an SSE error event
             queue.put_nowait(("error", f"{type(e).__name__}: {e}"))
         finally:
@@ -95,25 +88,19 @@ async def chat(req: ChatRequest):
                 else:
                     yield _sse(kind, payload)
         finally:
-            if not task.done():
-                task.cancel()
+            task.cancel()  # no-op once finished
 
     return StreamingResponse(stream(), media_type="text/event-stream")
-
-
-def _page_path(doc_id: str, page_no: int):
-    if not DOC_RE.match(doc_id):
-        raise HTTPException(400, "bad doc_id")
-    p = config.PAGES_DIR / doc_id / f"{page_no}.png"
-    if not p.resolve().is_relative_to(config.PAGES_DIR.resolve()) or not p.exists():
-        raise HTTPException(404, "page image not found")
-    return p
 
 
 @app.get("/page/{doc_id}/{page_no}")
 def page_image(doc_id: str, page_no: int, refs: list[str] = Query(default=[])):
     """Page PNG; with ?refs=... the cited blocks are outlined (bbox overlay via Pillow)."""
-    path = _page_path(doc_id, page_no)
+    if not DOC_RE.match(doc_id):
+        raise HTTPException(400, "bad doc_id")
+    path = config.PAGES_DIR / doc_id / f"{page_no}.png"
+    if not path.resolve().is_relative_to(config.PAGES_DIR.resolve()) or not path.exists():
+        raise HTTPException(404, "page image not found")
     if not refs:
         return Response(path.read_bytes(), media_type="image/png")
     from PIL import Image, ImageDraw
@@ -132,12 +119,3 @@ def page_image(doc_id: str, page_no: int, refs: list[str] = Query(default=[])):
     buf = io.BytesIO()
     img.save(buf, format="PNG")
     return Response(buf.getvalue(), media_type="image/png")
-
-
-@app.get("/blocks/{doc_id}")
-def block(doc_id: str, ref: str):
-    with connect() as conn:
-        row = conn.execute("SELECT page_no, bbox FROM blocks WHERE doc_id = %s AND ref = %s", (doc_id, ref)).fetchone()
-    if row is None:
-        raise HTTPException(404, "block not found")
-    return {"doc_id": doc_id, "ref": ref, "page_no": row[0], "bbox": list(row[1])}

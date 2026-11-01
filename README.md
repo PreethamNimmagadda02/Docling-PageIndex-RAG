@@ -144,7 +144,7 @@ not run, because there is no TypeSafe key. Total API spend for build, v1 and v2 
 ingest/   parse.py (Docling) · adapter.py (tree, block-tagged pages, bboxes, item→node) · chunk_embed.py · load.py · summarize.py · run.py
 rag/      llm.py (cache, cost log, spend cap) · retrieval/ (doc_select, hybrid, rerank, shortlist) · tree/ (outline, tools, agent)
           routing/ (Haiku router + gate, Jev router + gate) · generate/ (assemble, answer, citations) · pipeline.py
-api/      FastAPI: POST /chat (SSE), GET /page/{doc}/{n}?refs=… (highlighted PNG), GET /blocks/{doc}?ref=…
+api/      FastAPI: POST /chat (SSE), GET /page/{doc}/{n}?refs=… (highlighted PNG), GET /documents
 ui/       Streamlit chat with citation panel
 eval/     build_questions · run_eval · judge · stats · error_analysis · retrieval_check/sweep · questions.jsonl ·
           fresh_questions.jsonl · split.json · labels_review.csv · my_questions.yaml · results/

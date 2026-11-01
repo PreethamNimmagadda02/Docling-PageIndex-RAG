@@ -58,15 +58,13 @@ def get_page_content(doc_id: str, pages: str, *, allowed: set[str] | None = None
     """Block-tagged text of up to MAX_PAGES_PER_CALL pages."""
     _check(doc_id, allowed)
     nums = parse_pages(pages)
-    with connect() as conn:
-        rows = dict(conn.execute("SELECT page_no, markdown FROM pages WHERE doc_id = %s AND page_no = ANY(%s)",
-                                 (doc_id, nums)).fetchall())
-        n_pages = conn.execute("SELECT num_pages FROM documents WHERE doc_id = %s", (doc_id,)).fetchone()[0]
-    missing = [p for p in nums if p not in rows]
-    if missing and len(missing) == len(nums):
-        raise ToolError(f"pages {missing} do not exist (document has {n_pages} pages)")
-    out = [f'<page number="{p}">\n{rows[p]}\n</page>' for p in nums if p in rows]
-    return "\n".join(out), [p for p in nums if p in rows]
+    rows = page_markdown(doc_id, nums)
+    got = [p for p in nums if p in rows]
+    if not got:
+        with connect() as conn:
+            n_pages = conn.execute("SELECT num_pages FROM documents WHERE doc_id = %s", (doc_id,)).fetchone()[0]
+        raise ToolError(f"pages {nums} do not exist (document has {n_pages} pages)")
+    return "\n".join(f'<page number="{p}">\n{rows[p]}\n</page>' for p in got), got
 
 
 def page_markdown(doc_id: str, pages: list[int]) -> dict[int, str]:

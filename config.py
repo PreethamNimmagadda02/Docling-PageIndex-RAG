@@ -11,8 +11,7 @@ load_dotenv(ROOT / ".env", override=False)
 
 
 def _env(name: str, default: str) -> str:
-    v = os.environ.get(name)
-    return v if v not in (None, "") else default
+    return os.environ.get(name) or default
 
 
 # Paths (local stand-ins for S3)
@@ -30,7 +29,6 @@ DB_URL = _env("DB_URL", "postgresql://rag:ragpass@127.0.0.1:5433/rag")
 FAST_MODEL = _env("FAST_MODEL", "claude-haiku-5-5")      # rewrite, router, gate, summaries, tree agent
 ANSWER_MODEL = _env("ANSWER_MODEL", "claude-haiku-5-5")  # same answer model in every system
 JUDGE_MODEL = _env("JUDGE_MODEL", "claude-sonnet-5-5")
-ANTHROPIC_BASE_URL = _env("ANTHROPIC_BASE_URL", "https://api.anthropic.com")
 # USD per million tokens (input, output); Haiku 5.5 price is for prompts <= 100K tokens
 PRICES = {
     "claude-haiku-5-5": (0.10, 0.50),
@@ -41,7 +39,6 @@ SPEND_CAP_USD = float(_env("SPEND_CAP_USD", "10"))
 
 # Embeddings / reranker
 EMBED_MODEL = "BAAI/bge-small-en-v1.5"
-EMBED_DIM = 384
 EMBED_MAX_TOKENS = 512
 RERANK_MODEL = "BAAI/bge-reranker-base"
 RERANK = _env("RERANK", "1") == "1"
@@ -71,7 +68,6 @@ ROUTER_MIN_CONFIDENCE = 0.5
 LONG_DOC_PAGES = 40
 GATE_THRESHOLD = 0.8   # tuned on the tune half: wrong fast answers scored 0.6-0.7
 
-MERGE_CHUNKS_IN_DEEP = True  # C/D: reranked chunks follow tree evidence in the context
 
 # Generation
 CONTEXT_TOKEN_BUDGET = 12_000

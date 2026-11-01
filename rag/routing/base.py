@@ -21,23 +21,19 @@ class RouteDecision:
     kind: str                 # "lookup" | "analysis"
     confidence: float
     signals: dict = field(default_factory=dict)
-    cost: float = 0.0
 
 
 @dataclass
 class GateDecision:
     enough: bool
     score: float
-    cost: float = 0.0
 
 
 class Router(Protocol):
-    name: str
     async def route(self, question: str, doc_hits: list[DocHit]) -> RouteDecision: ...
 
 
 class EvidenceGate(Protocol):
-    name: str
     async def enough(self, question: str, passages: list[str]) -> GateDecision: ...
 
 
@@ -54,8 +50,7 @@ def decide(kind: str, confidence: float, multi_doc: float, names_section: float,
     return "fast"
 
 
-def make_router(backend: str | None = None) -> Router:
-    backend = backend or config.ROUTER_BACKEND
+def make_router(backend: str) -> Router:
     if backend == "haiku":
         from rag.routing.haiku_router import HaikuRouter
         return HaikuRouter()
@@ -65,10 +60,9 @@ def make_router(backend: str | None = None) -> Router:
     raise ValueError(f"unknown ROUTER_BACKEND {backend!r} (haiku|jev)")
 
 
-def make_gate(backend: str | None = None) -> EvidenceGate:
-    backend = backend or config.GATE_BACKEND
+def make_gate(backend: str) -> EvidenceGate:
     if backend == "haiku":
-        from rag.routing.gate import HaikuGate
+        from rag.routing.haiku_router import HaikuGate
         return HaikuGate()
     if backend == "jev":
         from rag.routing.jev_router import JevGate

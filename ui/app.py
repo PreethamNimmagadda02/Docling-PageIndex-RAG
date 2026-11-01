@@ -46,14 +46,11 @@ def show_citations(res: dict, key: str):
     st.caption(meta)
     if not cites:
         return
-    seen, uniq = set(), []
+    uniq = {}
     for c in cites:
-        k = (c["doc_id"], c["page"], c["block"])
-        if k not in seen:
-            seen.add(k)
-            uniq.append(c)
+        uniq.setdefault((c["doc_id"], c["page"], c["block"]), c)
     with st.expander(f"{len(uniq)} citation(s)", expanded=False):
-        for i, c in enumerate(uniq, 1):
+        for i, c in enumerate(uniq.values(), 1):
             flag = "" if c["in_context"] else "  ⚠️ not in retrieved context"
             st.markdown(f"**[{i}] {c['doc_id']} · page {c['page']}**{flag}\n\n> {c['sentence'][:300]}")
             if c.get("block_text"):

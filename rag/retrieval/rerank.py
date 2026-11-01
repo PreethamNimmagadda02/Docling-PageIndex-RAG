@@ -1,4 +1,4 @@
-"""Optional cross-encoder rerank (bge-reranker-base), top 20 -> top 8."""
+"""Optional cross-encoder rerank (bge-reranker-base), HYBRID_TOP -> RERANK_TOP."""
 from __future__ import annotations
 
 from dataclasses import replace
