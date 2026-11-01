@@ -90,9 +90,9 @@ async def tree_search(doc_id: str, question: str, *, history: list[dict] | None 
         out_of_budget = res.calls >= budget
         r = await llm.acomplete(messages, model=config.FAST_MODEL, tools=TOOL_SCHEMAS, max_tokens=4096,
                                 effort="low", tag=f"tree:{doc_id}",
-                                tool_choice={"type": "none"} if out_of_budget else None)
+                                tool_choice={"type": "none"} if out_of_budget else None, cache_prompt=True)
         res.cost += r.cost
-        res.input_tokens += r.input_tokens
+        res.input_tokens += r.input_tokens  # uncached part only; the usage scope counts all input
         res.output_tokens += r.output_tokens
         messages.append({"role": "assistant", "content": r.content})
         if not r.tool_calls or r.stop_reason != "tool_use":

@@ -7,3 +7,10 @@ DOC_IDS = [
     "JOHNSON_JOHNSON_2022_10K", "CVSHEALTH_2022_10K", "3M_2022_10K", "AES_2022_10K",
     "AMCOR_2023Q4_EARNINGS", "PEPSICO_2023Q1_EARNINGS",
 ]
+
+COMPANY = {
+    "AMD": "AMD", "BOEING": "Boeing", "AMERICANEXPRESS": "American Express", "PEPSICO": "PepsiCo",
+    "ULTABEAUTY": "Ulta Beauty", "AMCOR": "Amcor", "MGMRESORTS": "MGM Resorts", "JOHNSON_JOHNSON": "Johnson & Johnson",
+    "BESTBUY": "Best Buy", "Pfizer": "Pfizer", "PFIZER": "Pfizer", "3M": "3M", "VERIZON": "Verizon",
+    "CVSHEALTH": "CVS Health", "AES": "AES",
+}

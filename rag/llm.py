@@ -64,9 +64,10 @@ def set_backend(fn) -> None:
     _backend = fn
 
 
-def price(model: str, input_tokens: int, output_tokens: int) -> float:
+def price(model: str, input_tokens: int, output_tokens: int, cache_read: int = 0, cache_write: int = 0) -> float:
+    """USD; cache reads bill at 0.1x and 5-minute cache writes at 1.25x the input price."""
     pin, pout = config.PRICES.get(model, (4.0, 20.0))  # unknown model: assume the dearest current tier
-    return (input_tokens * pin + output_tokens * pout) / 1e6
+    return (input_tokens * pin + cache_read * pin * 0.1 + cache_write * pin * 1.25 + output_tokens * pout) / 1e6
 
 
 def spent() -> float:
@@ -145,7 +146,9 @@ async def _call_api(req: dict, on_text=None) -> dict:
     return {
         "content": [b.model_dump(exclude_none=True) for b in resp.content],
         "stop_reason": resp.stop_reason,
-        "usage": {"input_tokens": resp.usage.input_tokens, "output_tokens": resp.usage.output_tokens},
+        "usage": {"input_tokens": resp.usage.input_tokens, "output_tokens": resp.usage.output_tokens,
+                  "cache_read": resp.usage.cache_read_input_tokens or 0,
+                  "cache_write": resp.usage.cache_creation_input_tokens or 0},
     }
 
 
@@ -160,14 +163,15 @@ def _semaphore() -> asyncio.Semaphore:
 async def acomplete(messages: list[dict], *, model: str | None = None, system: str | None = None,
                     tools: list[dict] | None = None, max_tokens: int = 2048, effort: str = "low",
                     thinking: str | None = None, tag: str = "", use_cache: bool = True,
-                    tool_choice: dict | None = None, on_text=None) -> LLMResult:
+                    tool_choice: dict | None = None, on_text=None, cache_prompt: bool = False) -> LLMResult:
     """One Messages API call. effort: low|medium|high. thinking='disabled' turns thinking off
     (allowed on Haiku 5.5 at effort <= high); None leaves the model's adaptive default."""
     model = model or config.FAST_MODEL
     req: dict[str, Any] = {"model": model, "max_tokens": max_tokens, "messages": messages,
                            "system": system, "tools": tools, "output_config": {"effort": effort},
                            "thinking": {"type": "disabled"} if thinking == "disabled" else None,
-                           "tool_choice": tool_choice}
+                           "tool_choice": tool_choice,
+                           "cache_control": {"type": "ephemeral"} if cache_prompt else None}
     key = _key(req)
     t0 = time.time()
     cached = _cache_get(key) if use_cache else None
@@ -185,14 +189,15 @@ async def acomplete(messages: list[dict], *, model: str | None = None, system: s
             on_text("".join(b.get("text", "") for b in resp["content"] if b.get("type") == "text"))
     latency = time.time() - t0
     u = resp["usage"]
-    cost = price(model, u["input_tokens"], u["output_tokens"])
+    cost = price(model, u["input_tokens"], u["output_tokens"], u.get("cache_read", 0), u.get("cache_write", 0))
     _log({"ts": time.time(), "tag": tag, "model": model, "input_tokens": u["input_tokens"],
+          "cache_read": u.get("cache_read", 0), "cache_write": u.get("cache_write", 0),
           "output_tokens": u["output_tokens"], "cost": cost, "latency": round(latency, 3),
           "cached": was_cached, "fake": _backend is not None})
     acc = _scope.get()
     if acc is not None:
         acc["cost"] += cost
-        acc["input_tokens"] += u["input_tokens"]
+        acc["input_tokens"] += u["input_tokens"] + u.get("cache_read", 0) + u.get("cache_write", 0)
         acc["output_tokens"] += u["output_tokens"]
         acc["calls"] += 1
         acc["cached_calls"] += was_cached
@@ -224,3 +229,8 @@ def parse_json(text: str) -> Any:
             except json.JSONDecodeError:
                 continue
     raise ValueError(f"no JSON in reply: {text[:200]!r}")
+
+
+if __import__("os").environ.get("RAG_FAKE_LLM") == "1":  # dev/test only: scripted replies, no network, no spend
+    from tests.fakes import fake_claude as _fake_claude
+    set_backend(_fake_claude())

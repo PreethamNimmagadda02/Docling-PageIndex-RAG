@@ -165,3 +165,30 @@ def test_financebench_page_offset():
             hits += on_plus1
             misses += not on_plus1
     assert hits >= 1 and hits >= misses
+
+
+def test_flat_sec_items_and_notes_are_nested():
+    """Docling sometimes leaves Items, their subsections and Notes as siblings; nest them by numbering."""
+    doc = DoclingDocument(name="flat10k")
+    for p in range(1, 13):
+        doc.add_page(page_no=p, size=Size(width=600, height=800))
+    doc.add_heading(text="PART II", level=1, prov=_prov(1))
+    seq = [("Item 7. MD&A", 1), ("Overview", 2), ("Liquidity", 3), ("Item 8. Financial Statements", 4),
+           ("Consolidated Balance Sheets", 5), ("Note 1 - Basis of Presentation", 6), ("Use of Estimates", 7),
+           ("Note 2 - Revenue", 8), ("Disaggregation", 9), ("Item 9. Changes in Accountants", 10)]
+    for title, p in seq:
+        doc.add_heading(text=title, level=2, prov=_prov(p))
+        doc.add_text(label=DocItemLabel.PARAGRAPH, text=f"{title} body", prov=_prov(p))
+    doc.add_heading(text="PART III", level=1, prov=_prov(12))
+    r = docling_to_pageindex(doc)
+    part2 = next(n for n in r["structure"] if n["title"] == "PART II")
+    assert [n["title"] for n in part2["nodes"]] == ["Item 7. MD&A", "Item 8. Financial Statements",
+                                                   "Item 9. Changes in Accountants"]
+    item7, item8, _ = part2["nodes"]
+    assert [n["title"] for n in item7["nodes"]] == ["Overview", "Liquidity"]
+    assert (item7["start_index"], item7["end_index"]) == (1, 4)
+    assert [n["title"] for n in item8["nodes"]] == ["Consolidated Balance Sheets", "Note 1 - Basis of Presentation",
+                                                   "Note 2 - Revenue"]
+    note1 = item8["nodes"][1]
+    assert [n["title"] for n in note1["nodes"]] == ["Use of Estimates"]
+    assert item8["end_index"] >= 10

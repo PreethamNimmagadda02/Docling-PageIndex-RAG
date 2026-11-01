@@ -38,6 +38,8 @@ def fake_claude(route_kind="lookup", gate_enough=True, page_to_read="54"):
             if not m:
                 return _reply("The evidence does not answer the question.")
             return _reply(f'Revenue is shown in the statement <cite doc="{m.group(1)}" page="{m.group(2)}" block="{m.group(3)}"/>.')
+        if prompt.startswith("You grade answers"):
+            return _reply(json.dumps({"verdict": "correct", "reason": "fake judge"}))
         if prompt.startswith("Summarize this section") or prompt.startswith("Describe this document"):
             return _reply("Summary of the section.")
         return _reply("ok")

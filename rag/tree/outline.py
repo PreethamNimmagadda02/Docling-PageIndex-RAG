@@ -2,28 +2,51 @@
 deeper levels collapsed into '+N subsections' markers the agent can expand."""
 from __future__ import annotations
 
+import heapq
+import itertools
+
 import config
 from ingest.adapter import walk_nodes as _walk
 
 
 def outline_for_prompt(structure: list, max_nodes: int = config.OUTLINE_MAX_NODES,
                        summary_words: int = config.OUTLINE_SUMMARY_WORDS) -> str:
-    nodes = list(_walk(structure))
-    depth = 0
-    while any(d > depth for d, _ in nodes) and sum(d <= depth + 1 for d, _ in nodes) <= max_nodes:
-        depth += 1
-    lines = []
-    for d, n in nodes:
-        if d > depth:
+    """Top level always shown; then the collapsed section with the most hidden subsections is
+    expanded, repeatedly, whenever its children still fit in max_nodes lines. Sections left
+    collapsed carry a '+N subsections' marker the agent expands with get_document_structure."""
+    def hidden(n):
+        return sum(1 for _ in _walk(n.get("nodes", [])))
+
+    count, tie = len(structure), itertools.count()
+    heap = [(-hidden(n), next(tie), n) for n in structure if n.get("nodes")]
+    heapq.heapify(heap)
+    expanded: set[int] = set()
+    while heap:
+        _, _, n = heapq.heappop(heap)
+        kids = n["nodes"]
+        if count + len(kids) > max_nodes:
             continue
-        line = f'{"  " * d}[{n.get("node_id", "-")}] {n["title"]} (pp. {n["start_index"]}-{n["end_index"]})'
-        hidden = sum(1 for _ in _walk(n.get("nodes", []))) if d == depth else 0
-        if hidden:
-            line += f" +{hidden} subsections"
-        summary = n.get("summary") or n.get("prefix_summary") or ""
-        if summary:
-            line += " - " + " ".join(summary.split()[:summary_words])
-        lines.append(line)
+        expanded.add(id(n))
+        count += len(kids)
+        for k in kids:
+            if k.get("nodes"):
+                heapq.heappush(heap, (-hidden(k), next(tie), k))
+
+    lines: list[str] = []
+
+    def render(nodes, d):
+        for n in nodes:
+            line = f'{"  " * d}[{n.get("node_id", "-")}] {n["title"]} (pp. {n["start_index"]}-{n["end_index"]})'
+            if n.get("nodes") and id(n) not in expanded:
+                line += f" +{hidden(n)} subsections"
+            summary = n.get("summary") or n.get("prefix_summary") or ""
+            if summary:
+                line += " - " + " ".join(summary.split()[:summary_words])
+            lines.append(line)
+            if id(n) in expanded:
+                render(n["nodes"], d + 1)
+
+    render(structure, 0)
     return "\n".join(lines)
 
 

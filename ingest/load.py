@@ -14,13 +14,15 @@ FORMS = [("EARNINGS", "Earnings release"), ("10K", "10-K"), ("10Q", "10-Q"), ("8
 
 
 def doc_title(doc_id: str) -> tuple[str, str]:
-    """('AMD 2022 10-K', '10-K') from 'AMD_2022_10K'."""
+    """('AMD 2022 10-K', '10-K') from 'AMD_2022_10K'; ('Pfizer 2023Q2 10-Q', '10-Q') from 'Pfizer_2023Q2_10Q'."""
+    from ingest.corpus import COMPANY
+
     form = next((label for key, label in FORMS if key in doc_id.upper()), "Filing")
-    parts = doc_id.split("_")
-    company = " ".join(p for p in parts if not re.match(r"^\d{4}", p) and p.upper() not in
-                       {"10K", "10Q", "8K", "EARNINGS"} and not p.startswith("dated"))
-    period = next((p for p in parts if re.match(r"^\d{4}", p)), "")
-    return f"{company.replace('JOHNSON JOHNSON', 'Johnson & Johnson')} {period} {form}".strip(), form
+    m = re.match(r"^(.*?)_(\d{4}(?:Q\d)?)_", doc_id)
+    raw, period = (m.group(1), m.group(2)) if m else (doc_id, "")
+    company = COMPANY.get(raw, raw.replace("_", " ").title())
+    dated = re.search(r"dated-(\d{4}-\d{2}-\d{2})", doc_id)
+    return f"{company} {period} {form}{f' ({dated.group(1)})' if dated else ''}".strip(), form
 
 
 def load_document(doc_id: str, result: dict, chunks: list[dict], embeddings: np.ndarray,

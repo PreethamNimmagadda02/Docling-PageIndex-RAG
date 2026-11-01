@@ -40,3 +40,17 @@ def test_spend_cap_blocks_uncached_calls(monkeypatch):
 def test_parse_json_tolerates_fences():
     assert llm.parse_json('```json\n{"kind": "lookup", "confidence": 0.9}\n```') == {"kind": "lookup", "confidence": 0.9}
     assert llm.parse_json('Sure: {"a": 1} done') == {"a": 1}
+
+
+def test_cache_read_and_write_priced():
+    # 1M cache-read tokens at 0.1x and 1M cache-write tokens at 1.25x of Haiku's $0.10 input price
+    assert llm.price("claude-haiku-5-5", 0, 0, cache_read=1_000_000) == pytest.approx(0.01)
+    assert llm.price("claude-haiku-5-5", 0, 0, cache_write=1_000_000) == pytest.approx(0.125)
+
+
+def test_cache_prompt_sets_top_level_cache_control():
+    seen = []
+    llm.set_backend(lambda req: seen.append(req) or {"content": [], "stop_reason": "end_turn",
+                                                       "usage": {"input_tokens": 1, "output_tokens": 1}})
+    llm.complete([{"role": "user", "content": "x"}], cache_prompt=True)
+    assert seen[0]["cache_control"] == {"type": "ephemeral"}

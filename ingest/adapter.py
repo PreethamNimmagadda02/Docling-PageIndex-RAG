@@ -8,6 +8,7 @@ Core is the spec's adapter. Additions (see ledger rulings):
 """
 from __future__ import annotations
 
+import re
 from typing import Iterator
 
 from docling_core.types.doc import DoclingDocument, SectionHeaderItem, TableItem, TitleItem
@@ -16,6 +17,37 @@ import config
 
 WINDOW_PAGES = 5   # page-window size for split leaves and the no-headings fallback
 MIN_HEADS = 3      # fewer usable headings than this -> page-window fallback
+
+
+# Numbered SEC headings that own the unnumbered siblings following them when Docling leaves them flat.
+NUMBERED = [re.compile(r"^item\s+\d+[a-z]?\b", re.I), re.compile(r"^note\s+\d+\b", re.I)]
+
+
+def _span_end(n: dict) -> int:
+    return max([n["end_index"], *(_span_end(c) for c in n.get("nodes", []))])
+
+
+def nest_numbered(nodes: list) -> list:
+    """Within any sibling list holding at least two 'Item N.' (then 'Note N') headings, move the
+    unnumbered siblings that follow a numbered heading under it. Applied recursively."""
+    for pattern in NUMBERED:
+        if sum(bool(pattern.match(n["title"])) for n in nodes) >= 2:
+            out, owner = [], None
+            for n in nodes:
+                if pattern.match(n["title"]):
+                    owner = n
+                    out.append(n)
+                elif owner is not None and not any(p.match(n["title"]) for p in NUMBERED[:NUMBERED.index(pattern)]):
+                    owner["nodes"].append(n)
+                    owner["end_index"] = max(owner["end_index"], _span_end(n))
+                else:
+                    out.append(n)
+            nodes[:] = out
+    for n in nodes:
+        if n.get("nodes"):
+            nest_numbered(n["nodes"])
+            n["end_index"] = max(n["end_index"], _span_end(n))
+    return nodes
 
 
 def walk_nodes(nodes: list, depth: int = 0) -> Iterator[tuple[int, dict]]:
@@ -90,6 +122,7 @@ def docling_to_pageindex(doc: DoclingDocument) -> dict:
         (stack[-1][1]["nodes"] if stack else root).append(node)
         stack.append((h["level"], node))
 
+    nest_numbered(root)
     leaves = [n for _, n in walk_nodes(root) if not n["nodes"]]
     quality = {
         "n_heads": len(heads),
