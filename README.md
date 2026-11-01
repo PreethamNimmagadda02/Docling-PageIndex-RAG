@@ -25,7 +25,7 @@ uv run python -m ingest.parse --all                 # Docling → data/parsed/*.
 uv run python -m ingest.run --all                   # adapter → chunks → bge-small embeddings → Postgres
 uv run python -m ingest.run --all --skip-load --summarize   # Haiku node summaries + descriptions (≈$1)
 
-./scripts/demo.sh                 # API on :8000 + Streamlit UI
+./scripts/demo.sh                 # API on :8077 + Streamlit UI
 ```
 
 No API key yet? `RAG_FAKE_LLM=1` swaps Claude for a scripted stand-in so the API, UI and eval plumbing run offline.
@@ -58,6 +58,36 @@ Metrics: answer accuracy (LLM judge, Sonnet 5.5, hand-checked on 20 answers), pa
 cost per question, p50/p95 latency; every difference is reported with a paired-bootstrap 95% interval.
 With ~37 reported questions the intervals are wide — treat results as a pilot.
 
+## Results (report half, 47 questions, run once at commit `53682d7`)
+
+| System | Accuracy | Lookup (n=21) | Analysis (n=26) | Page recall@5 | Cost / question |
+|---|---|---|---|---|---|
+| A · vector only | 38.3% | 52.4% | 26.9% | 40.4% | $0.0012 |
+| A without reranker | 34.0% | 52.4% | 19.2% | 44.7% | $0.0013 |
+| B · tree only | **53.2%** | 52.4% | **53.8%** | 61.7% | $0.0064 |
+| C · routed (Haiku router + gate) | **53.2%** | 57.1% | 50.0% | 59.6% | $0.0052 |
+
+Paired bootstrap, 95% CI: **B − A = +14.9 pts [+2.1, +27.7]**; on analysis questions **+26.9 pts [+11.5, +46.2]**;
+on lookups +0.0 [−19.0, +19.0]. C − A = +14.9 [+2.1, +27.7]; C − B = +0.0 [−10.6, +10.6] at 19% lower cost
+(C sends 74% of questions down the deep path; router accuracy 85%). Reranker: +4.3 [−6.4, +14.9], not significant.
+FinanceBench only (n=37): A 27.0%, B 43.2%, C 40.5%; the 10 hand-written report questions are near ceiling.
+
+**Reading:** tree search wins on analysis questions, where the answer needs a section that is relevant but not
+similar to the question; on single-fact lookups vector search is as good and five times cheaper. Most vector-only
+failures are retrieval misses (23 of 29); the deep path's biggest single failure is a wrong shortlist (7 of 22: the
+gold filing never reached the top 3), which points at the next fix — match the company and period named in the
+question against document titles before shortlisting (not applied: it would be tuning on the report half).
+
+Full tables: `eval/results/results_report.md`, `eval/results/error_analysis_report.md`,
+`eval/results/accuracy_vs_cost_report.png`; tune-half history in `eval/results/results_tune.md`.
+
+**Caveats.** A pilot: 47 reported questions give wide intervals. The judge (Sonnet 5.5) is not yet hand-checked —
+fill the `human` column of `eval/handcheck.csv` and rerun `eval.stats`. 32 FinanceBench lookup/analysis labels and the
+20 hand-written questions are drafts to review (`eval/labels_review.csv`, `eval/my_questions.yaml`). Latency was
+measured with four systems running at once (B 20% / C 9% of calls cached), so treat p50/p95 as upper bounds. Repeated
+deep-path runs of the same question can differ (LLM sampling), which adds noise beyond the bootstrap interval. Jev
+(system D) was not run — no TypeSafe key. Total API spend for the whole build and evaluation: about $3.70.
+
 ## Layout
 
 ```
@@ -79,3 +109,7 @@ tests/    adapter, outline, LLM wrapper, Jev router (fake client), pipeline A/B/
 - The outline fills its 80-line budget greedily (largest collapsed section first) rather than by whole levels.
 - The keyword arm ORs content words (`websearch_to_tsquery`); `plainto_tsquery` ANDs every word and rarely matches.
 - FinanceBench pages are 0-based; gold pages are stored as `evidence_page_num + 1` to match Docling.
+- The tree agent sends `thinking.block_binding.prefix_mismatch_behavior: "drop_block"` (beta
+  `thinking-binding-controls-2026-08-01`): the account enforces preserved-thinking checks and a mismatched block
+  otherwise fails the whole document with a 400.
+- Every decision taken during the build, with its cost if wrong: `docs/decisions.md`.

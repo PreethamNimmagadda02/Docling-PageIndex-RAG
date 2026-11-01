@@ -1,0 +1,274 @@
+qid,system,question,gold,candidate,judge,human
+financebench_id_01328,A,What is the quantity of restructuring costs directly outlined in Pepsico's income statements for FY2022? If restructuring costs are not explicitly outlined then state 0.,Pepsico's restructuring costs in FY2022 amounted to $411 million .,"PepsiCo's FY2022 income statement is not in the evidence, so I can't confirm how restructuring appears on its face. The closest disclosure is in Note 3, which reports a total of $411 million for 2022. That total is labeled ""restructuring and impairment charges,"" so it is not a standalone income statement line item in the evidence provided. 
+
+The Note 3 table splits the 2022 charges across three income statement lines:
+- Cost of sales: $33 
+- Selling, general and administrative expenses: $347 
+- Other pension and retiree medical benefits expense: $31 
+
+Calculation: 33 + 347 + 31 = 411, which matches the reported total of $411 million. 
+
+The other sources do not answer the question. The page 49 table covers 2021 APAC items, the page 67 table is an equity statement, the page 105 table covers AOCI reclassifications, and the Pfizer 10-Q covers a different company and periods. The PepsiCo 2023 Q1 earnings table covers the 12 weeks ended 3/19/2022, not full-year FY2022.
+
+Answer: $411 million in total restructuring and impairment charges for FY2022, disclosed in Note 3 rather than as a separate line on the income statement. Because the income statement itself is not provided, I can't confirm that this figure appears there directly.",correct,
+financebench_id_00540,C,Roughly how many times has AES Corporation sold its inventory in FY2022? Calculate inventory turnover ratio for the FY2022; if conventional inventory management is not meaningful for the company then state that and explain why.,AES has converted inventory 9.5 times in FY 2022.,"AES turned over its inventory roughly **10 to 12 times** in FY2022, based on total cost of sales against inventory balances.
+
+**Inputs**
+
+- Total cost of sales for 2022 was . I use the absolute value, $10,069M, because the statement shows it in parentheses.
+- Inventory was : $1,055M at December 31, 2022 and $604M at December 31, 2021.
+- The inventory policy is stated as .
+
+**Calculation**
+
+1. Year-end basis: $10,069M ÷ $1,055M = 9.54, or about **9.5x**.
+2. Average basis: ($1,055M + $604M) ÷ 2 = $829.5M. Then $10,069M ÷ $829.5M = 12.14, or about **12.1x**.
+
+The evidence also contains a note with these same figures (about 9.5x year-end and 12.1x average), and my arithmetic confirms them.
+
+**Is conventional inventory management meaningful for AES?**
+
+The evidence only partly answers this. It does not contain a management statement on the point. The annotation on the cost-of-sales table says that inventory is mainly fuel and spare parts consumed in generation, not merchandise sold to customers, so turnover is only loosely meaningful, and that management's own statement on this was not located. The 2022 inventory is also a small share of the cost base. Cost of sales includes costs beyond inventory consumption, so the ratio is a rough proxy rather than a precise measure of how quickly goods sell. I would present the figure as an approximation with that caveat, not as a definitive measure of inventory efficiency.
+
+The 3M and CVS Health excerpts do not relate to AES and were not used",incorrect,
+mine_15,B,"How many Medicare Advantage medical members did CVS Health's Health Care Benefits segment have at December 31, 2022, according to its 2022 10-K?","3,270 thousand (about 3.27 million, all Insured), up from 2,971 thousand at December 31, 2021.","CVS Health's Health Care Benefits segment had **3,270 thousand** (about 3.27 million) Medicare Advantage medical members at December 31, 2022. 
+
+The table lists Medicare Advantage under the 2022 Insured column as ""3,270,"" with no ASC membership (""-""), so the Total is also 3,270. 
+
+For comparison, the same table shows 2,971 thousand Medicare Advantage members at December 31, 2021. ",correct,
+financebench_id_00720,A,"What drove gross margin change as of the FY2022 for American Express? If gross margin is not a useful metric for a company like this, then please state that and explain why.",Performance is not measured through gross margin,"The evidence does not answer this question. None of the provided passages contains revenue, cost of revenue, or gross profit figures for FY2022, so the drivers of any gross margin change cannot be identified from it.
+
+The evidence does show that American Express is a bank holding company: . The only income figure in the excerpts is parent-company net income of $7,514 million for 2022 and $8,060 million for 2021: . This is a parent-only statement, not consolidated results, and it is not a gross margin measure. If used as a rough proxy for direction, the change is (7,514 − 8,060) / 8,060 = −546 / 8,060 ≈ −6.8%. That figure says nothing about gross margin drivers and should not be read as one.
+
+On whether gross margin is useful here, this is my general reasoning, not something the evidence states. For a bank holding company, gross margin is usually not a meaningful metric. Its revenue is mainly net interest income and card-related fees, and its major costs are interest expense, credit provisions, and operating expenses. These do not map onto a cost of goods sold line, so a gross margin figure would not isolate the economics of the business. Analysts would more likely look at net interest income, net revenue, provisions for credit losses, and net income.
+
+To answer the question properly, the filing's consolidated income statement and the management's discussion of revenue and expenses would be needed. Neither appears in the provided excerpts.",incorrect,
+mine_03,B,"Approximately how much of PepsiCo's FY2022 net revenue, in dollars, came from sales to Walmart and its affiliates?","Roughly $12.1 billion: Walmart and affiliates (including Sam's) were approximately 14% of FY2022 consolidated net revenue of $86,392 million (0.14 x 86,392 = ~$12,095 million).","PepsiCo's sales to Walmart were about 14% of consolidated net revenue in 2022. Converting that to dollars requires a net revenue base that the evidence does not fully support.
+
+The 14% share is directly stated: in 2022, sales to Walmart Inc. and its affiliates, including Sam's Club, represented approximately 14% of PepsiCo's consolidated net revenue, including concentrate sales to independent bottlers .
+
+The dollar base of $86,392 million is not in any quoted block. It appears only in a retrieval note for the PEPSICO_2022_10K page 39 section, which says the summary gives consolidated 2022 net revenue of $86,392M and that the underlying block was not read. I can't cite it to a block, so it is unverified in this evidence.
+
+Using that figure as stated in the note:
+
+- 14% × $86,392 million = 0.14 × 86,392 = $12,094.88 million
+- Approximately **$12.1 billion**
+
+This is an estimate. ""Approximately 14%"" is rounded, so the true dollar amount could differ somewhat. To confirm the figure, the consolidated net revenue line from PepsiCo's FY2022 10-K income statement (or the MD&A summary on pages 39–43) should be checked directly.
+
+The AES 10-K excerpt does not mention Walmart or PepsiCo, and the PepsiCo Q1 2023 earnings materials contain no customer-concentration figure, so neither bears on the answer.",correct,
+financebench_id_01488,A,"Which business segment of JnJ will be treated as a discontinued operation from August 30, 2023 onward?","The Consumer Health business segment will be treated as a discontinued operation from August 30, 2023 onward.","Johnson & Johnson's **Consumer Health business** will be treated as a discontinued operation. The business was separated as Kenvue Inc. (formerly Johnson & Johnson's Consumer Health business). The company states that it ""will now present its Consumer Health business financial results as discontinued operations, including a gain of approximately $20 billion in the third quarter of 2023."" 
+
+The August 30, 2023 release is consistent with this. Its guidance table is labeled ""August 2023 (excl. Consumer Health),"" while the July 2023 figures ""include Consumer Health.""  The footnote adds that the July figures ""reflect amounts before the separation of Kenvue."" 
+
+The evidence does not state a precise effective date for the discontinued-operations presentation beyond the release date of August 30, 2023. The 3M, Amcor, and Best Buy excerpts do not address Johnson & Johnson and were not used.",correct,
+financebench_id_00215,C,Is Verizon a capital intensive business based on FY 2022 data?,"Yes. Verizon's capital intensity ratio was approximately 2.774729. This means that it took approximately $2.77 of assets to generate $1 of revenue and thus, Verizon can be considered capital intensive.","**Short answer:** The Verizon evidence points toward substantial capital needs, but it does not include Verizon's FY2022 capital expenditure figure, revenue, or asset base. So it cannot confirm ""capital intensive"" in the strict sense, such as capex as a share of revenue.
+
+**Verizon evidence**
+
+- Verizon's 2022 operating cash flow was $37,141 million and investing cash flow was $(28,662) million .
+- Calculation: investing outflow as a share of operating cash flow = 28,662 ÷ 37,141 ≈ 77%. This is a rough indicator only. The evidence does not break investing outflows down, so this total may include spectrum and other items, not just capex.
+- Verizon's 2023 capital program is ""between $18.25 billion and $19.25 billion"" . The company says this funds ""advanced networks and services,"" including core network expansion and 5G/C-Band deployment .
+- Management expects cash flow to benefit from ""our anticipated reduction in capital expenditures as we reach the end of our dedicated C-Band spending program"" . This confirms capex is a major use of cash.
+- Large fixed commitments include long-term debt of ""$149.4 billion"" , operating lease obligations of ""$29.8 billion"" , and unconditional purchase obligations of ""$24.5 billion,"" mainly for ""network equipment, software and services"" .
+
+**Excluded evidence**
+
+The AES Corporation cash flow statement is not Verizon data. It shows AES capital expenditures of $(4,551) million, operating cash flow of $2,715 million and D&A of $1,053 million . I ha",incorrect,
+financebench_id_00735,B,Has Pepsico reported any materially important ongoing legal battles from FY2022 and FY2021?,"No, Pepsico is not involved in material legal battles.","**Answer:** The evidence does not identify any specific, materially important ongoing legal battle in FY2022 or FY2021. It describes litigation only in generic terms, and the FY2021 filing is not in the evidence.
+
+**FY2022 10-K**
+
+- The risk factors say PepsiCo and its subsidiaries are party to a variety of litigation, claims, and proceedings, including advertising, product labels, personal injury, intellectual property, privacy, employment, tax, and ESG matters . No individual case is named, and no amounts are given.
+- The same passage says these matters are inherently uncertain and that the company's materiality assessments may not match the ultimate outcomes .
+- Item 3 says the outcome of these proceedings cannot be predicted with certainty, but management believes the final outcome will not have a material adverse effect on financial condition, results of operations, or cash flows . It refers readers to ""Item 1. Business - Regulatory Matters,"" which is not in the evidence .
+- The contingencies note summary says the company is subject to various claims and contingencies related to lawsuits, certain taxes, and environmental matters, and recognizes liabilities when a loss is probable and estimable . It does not describe any specific case.
+
+**FY2021**
+
+- No FY2021 10-K or legal-proceedings section is in the evidence. The only FY2021 figures provided are advertising and related expense amounts, which are not legal matters .
+
+**Other material**
+
+- The 2023 Q1 earnings cautionar",incorrect,
+financebench_id_00302,B,Did Pfizer grow its PPNE between FY20 and FY21?,"Yes, change in PPNE was positive year over year","The evidence contains the FY20 and FY21 PP&E figures only in an annotation, not in a balance sheet table, so I can state the change but cannot fully verify it from the shown blocks.
+
+**Figures (from annotation):** The 2021 10-K source notes that PP&E was  $14,882M at Dec 31, 2021 versus $13,745M at Dec 31, 2020.
+
+**Calculation:**
+- Change = $14,882M − $13,745M = $1,137M
+- Percentage change = $1,137M ÷ $13,745M ≈ 8.27%
+
+On that basis, PP&E grew by about 8.3% from FY20 to FY21.
+
+**Limitations:**
+- The annotation says the figures are ""not shown in tool output."" The Consolidated Balance Sheets block that would contain them is not among the evidence. The only FY21 10-K block provided is the Consolidated Statements of Comprehensive Income (), which contains no PP&E data.
+- The 2023 Q2 10-Q balance sheet () shows PP&E of $17,488M at July 2, 2023 and $16,274M at December 31, 2022. It does not cover FY20 or FY21, so it cannot answer the question. The accompanying note describes it as an interim comparison, not FY20 versus FY21.
+
+To confirm the result, the FY2021 10-K Consolidated Balance Sheets table should be checked directly for the Dec 31, 2021 and Dec 31, 2020 PP&E lines.",correct,
+financebench_id_00605,C,What percent of Ulta Beauty's total spend on stock repurchases for FY 2023 occurred in Q4 of FY2023?,"36%. The answer here assumes FY2023 refers to the 12 months ended on January 28, 2023 (although the company refers to this period as its fiscal 2022.","The evidence does not answer this question. It contains no Ulta Beauty repurchase data for fiscal 2023 quarters.
+
+The only Ulta Beauty repurchase figures are for fiscal 2022. The company ""repurchased 722,457 shares of its common stock at a cost of $328.1 million"" during the fourth quarter of fiscal 2022, and ""repurchased 2.2 million shares of its common stock at a cost of $900.0 million"" for the full fiscal 2022 year . For fiscal 2023, the company only planned ""approximately $900 million"" in share repurchases, with no quarterly breakdown .
+
+Because that is a planned total rather than an actual, and it has no quarterly split, it cannot give the Q4 share for fiscal 2023.
+
+If the fiscal 2022 figures were used instead, the calculation would be:
+- Q4 share = $328.1M ÷ $900.0M = 0.3646, or about 36.5%.
+
+This is a fiscal 2022 result, not fiscal 2023, so it does not answer the question as asked.
+
+The Best Buy filings in the evidence do not help. They report Best Buy's own repurchases, not Ulta Beauty's. For example, Best Buy's fiscal 2023 total was ""$1.0 billion"" for ""11.8 million shares"" , and its fourth-quarter table covers ""7,138,475"" shares .
+
+To answer the question, the evidence needs Ulta Beauty's actual fiscal 2023 full-year repurchase total and its fourth-quarter repurchase amount, typically from its fiscal 2023 Form 10-K or Q4 fiscal 2023 earnings release.",incorrect,
+financebench_id_00711,B,Roughly how many times has JnJ sold its inventory in FY2022? Calculate inventory turnover ratio for FY2022; if conventional inventory management is not meaningful for the company then state that and explain why.,JnJ sold its inventory 2.7 times in FY2022.,"J&J's FY2022 inventory turnover is about **2.2 times** (≈2.15x on average inventory), so roughly two times per year. Conventional inventory turnover is meaningful for J&J here, since the evidence shows a sizable inventory balance and a product cost base, and nothing in the evidence says otherwise.
+
+**Inputs**
+
+- Inventories, end of 2022: $12,483M 
+- Inventories, end of 2021: $10,387M 
+- FY2022 cost of products sold (GAAP, twelve months ended Jan 1, 2023): $24,596M , which matches the full-year 2022 figure .
+
+**Calculation**
+
+1. Average inventory = (12,483 + 10,387) / 2 = 22,870 / 2 = 11,435
+2. Inventory turnover = COGS / average inventory = 24,596 / 11,435 ≈ 2.15x
+3. Days inventory on hand = 365 / 2.15 ≈ 170 days
+
+Using ending inventory instead gives 24,596 / 12,483 ≈ 1.97x.
+
+**Caveats**
+
+- The cost figure comes from a 2023 8-K that presents 2022 results on a continuing-operations basis, after the Kenvue separation. The inventory balance comes from the original 10-K balance sheet, which is not restated. The two may not be on the same basis, so the ratio is an approximation.
+- The 10-K income statement for J&J is not in the evidence, so I could not confirm the $24,596M figure against it.
+- The CVS Health 10-K income statement in the evidence is for a different company and was not used.",incorrect,
+mine_09,A,"According to Pfizer's Q2 2023 Form 10-Q (quarter ended July 2, 2023), what cash price per share and approximate total enterprise value did Pfizer agree to pay to acquire Seagen?","$229 in cash per Seagen share, for a total enterprise value of approximately $43 billion (expected to be financed substantially through $31 billion of long-term debt issued in May 2023).","Pfizer agreed to pay $229 in cash per Seagen share. 
+
+The total enterprise value was approximately $43 billion. 
+
+No calculation was needed because both figures are stated directly. The evidence does not conflict with the question's premise.",correct,
+financebench_id_01858,B,Does 3M maintain a stable trend of dividend distribution?,"Yes, not only they distribute the dividends on a routine basis, 3M has also been increasing the per share dividend for consecutive 65 years","**Yes, on the evidence provided, 3M's per-share dividend has risen steadily, though the dollar total declined in 2023 because of share count changes.**
+
+**Annual per-share dividends (2020–2022)**
+
+3M's cash dividends were $1.47 per quarter in 2020, $1.48 in 2021 and $1.49 in 2022, which total $5.88, $5.92 and $5.96 per share for the year . The 2022 Form 10-K gives the same quarterly rates for 2022 and 2021 .
+
+Checking the annual totals against the quarterly rates:
+- 2020: 1.47 × 4 = 5.88
+- 2021: 1.48 × 4 = 5.92
+- 2022: 1.49 × 4 = 5.96
+
+Year-over-year changes:
+- 2021 vs 2020: 5.92 − 5.88 = $0.04, or 0.04 / 5.88 ≈ 0.68%
+- 2022 vs 2021: 5.96 − 5.92 = $0.04, or 0.04 / 5.92 ≈ 0.68%
+
+The increase is the same each year, so the trend is steady.
+
+**2023 year to date**
+
+3M declared and paid $1.50 per share in each of the first two quarters of 2023, or $3.00 for the first six months, compared with $2.98 for the same period in 2022 . This is a small increase, consistent with the earlier pattern.
+
+**Dollar amounts declared**
+
+Total dividends declared fell in 2023. For the six months, dividends declared were $(1,655) million in 2023 versus $(1,700) million in 2022  . For the quarter, the figures were $(828) million in Q2 2023 versus $(848) million in Q2 2022  . Per-share payouts rose while total dollars fell. The evidence does not state the cause, but the lower dollar totals are consistent with a smaller share count after repurchases. The evidence does not confirm this.
+
+**Timing**
+
+3M typ",correct,
+mine_14,A,J&J's FY2022 10-K says the latest-expiring U.S. patent for STELARA expires in September 2023. What percentage of J&J's total FY2022 sales did U.S. STELARA sales represent?,"About 6.7%: U.S. STELARA sales of approximately $6.4 billion divided by total FY2022 sales to customers of $94,943 million.","The evidence does not allow me to compute this percentage, because it lacks J&J's total FY2022 sales figure.
+
+The numerator is available. J&J reports U.S. STELARA sales of approximately $6.4 billion in fiscal 2022 . The premise about the patent is also supported: the latest-expiring U.S. patent for STELARA is stated to expire in September 2023 .
+
+The denominator is missing. The only share-of-revenue figure in the evidence is that STELARA ""accounted for approximately 10.2% of the Company's total revenues for fiscal 2022"" . That 10.2% is a worldwide figure for STELARA, not U.S. sales, so it cannot be used to derive the U.S. share.
+
+The calculation would be:
+
+U.S. STELARA share = U.S. STELARA sales ÷ J&J total FY2022 sales = $6.4 billion ÷ [total FY2022 sales, not in the evidence]
+
+To finish it, the 10-K's consolidated statement of earnings (total sales for fiscal 2022) is needed. The Amcor and Pfizer excerpts do not supply it, since they cover other companies.",incorrect,
+financebench_id_00517,C,Are there any product categories / service categories that represent more than 20% of Boeing's revenue for FY2022?,"Yes. Boeing has product and service categories that represent more than 20% of Boeing's revenue for FY2022. These categories are Commercial Airplanes which comprises 39% of total revenue, Defence which comprises 35% of total revenue and Services which comprises 26% of total revenue.","**Yes.** Two Boeing FY2022 segments exceed 20% of total revenue: Commercial Airplanes (BCA) and Defense, Space & Security (BDS). The evidence does not provide revenue for Global Services (BGS) or Boeing Capital (BCC), so those cannot be assessed.
+
+**Denominator:** Total FY2022 revenues were $66,608 million. 
+
+**BCA (Commercial Airplanes):**
+- BCA contracts-with-customers revenue was $25,750 million in 2022. 
+- Calculation: 25,750 / 66,608 = 0.3866, or about 39%.
+- Total BCA segment revenue, including $117 million of intersegment revenue, was $25,867 million, which is about 38.8% of the total. 
+
+**BDS (Defense, Space & Security):**
+- BDS revenue from contracts with customers was $23,162 million in 2022. 
+- Calculation: 23,162 / 66,608 = 0.3477, or about 35%.
+
+**Caveats:**
+- BCA and BDS are reportable segments, which the evidence describes as the basis for the revenue breakdown.  These are the closest available proxies for product categories, and the evidence does not present a separate product-category table.
+- U.S. government revenue was 40% of 2022 consolidated revenues.  This is a customer-based share, not a product or service category, and it is primarily recorded at BDS and BGS, so it overlaps with the segment figures.
+- BGS and BCC revenue figures are not in the evidence, so I cannot say whether they exceed 20%.
+- The Best Buy 10-K excerpt in the evidence concerns a different company and was not used.",incorrect,
+financebench_id_02419,A,"As of Q2'2023, is Pfizer spinning off any large business segments?","Yes, it's spinning off Upjohn.","The evidence does not show any planned spin-off of a large business segment as of Q2 2023. The only spin-off it documents is the completed Upjohn transaction from 2020, and the Q2 2023 filing describes a pending acquisition rather than a separation.
+
+- **Completed spin-off (2020):** Pfizer completed the spin-off of its Upjohn Business and its combination with Mylan to form Viatris on November 16, 2020 . That transaction is history by Q2 2023, not a pending plan.
+- **Completed divestiture (2021):** Pfizer completed the sale of its Meridian subsidiary on December 31, 2021 . This was a sale, not a spin-off.
+- **Q2 2023 segment structure:** Pfizer manages its commercial operations through two operating segments, Biopharma and Business Innovation, and Biopharma is the only reportable segment .
+- **Q2 2023 major transaction:** The filing describes an agreement to acquire Seagen for $229 per share, with a total enterprise value of approximately $43 billion, expected to close in late 2023 or early 2024 . This is an acquisition, not a divestiture.
+
+**What is missing:** The Q2 2023 excerpts do not include a risk factors section, a subsequent-events note, or any discussion of planned separations. They also refer to the 2022 Form 10-K, which is not in the evidence. The 2023 segment name ""Business Innovation"" also differs from the 2021 segment ""PC1"" , but the evidence does not explain that change, so I cannot say whether it reflects a separation.",incorrect,
+mine_14,B,J&J's FY2022 10-K says the latest-expiring U.S. patent for STELARA expires in September 2023. What percentage of J&J's total FY2022 sales did U.S. STELARA sales represent?,"About 6.7%: U.S. STELARA sales of approximately $6.4 billion divided by total FY2022 sales to customers of $94,943 million.","The U.S. STELARA sales figure is about $6.4 billion, which is roughly 6.7% of total FY2022 sales. The total-sales denominator is less solid than the numerator, as explained below.
+
+**Inputs**
+
+- The latest-expiring U.S. STELARA patent expires in September 2023, as the question states. 
+- U.S. STELARA sales in fiscal 2022 were approximately $6.4 billion. 
+- Total FY2022 sales are given as $94,943M in an evidence note for pages 45–114, described as taken from the statements of earnings summary.  No filing block in the evidence contains this figure, so I cannot confirm it against the statements of earnings text.
+
+**Calculation**
+
+- U.S. STELARA share = $6.4B ÷ $94,943M
+- = 6,400 ÷ 94,943
+- ≈ 0.0674, or about 6.7%
+
+**Caveats**
+
+- The $6.4 billion is approximate, so the result is approximate too.
+- A separate evidence note on page 9 gives STELARA as about 10.2% of total fiscal 2022 revenues on a worldwide basis.  That is not the U.S.-only measure the question asks for, and the cited block text itself does not contain the 10.2% figure, so I have not used it.",correct,
+financebench_id_00724,C,"For Pfizer, which geographic region had the biggest drop in Q22023 year over year revenues (on a percentage basis)?",Developed Rest of the World,"The evidence does not answer this question. It contains only Pfizer's 2021 10-K, which reports annual revenue by region for 2019, 2020, and 2021. It has no Q2 2023 or quarterly data, and no 2023 figures of any kind. 
+
+The closest available comparison is 2021 versus 2020, and it does not show any regional decline. All four regions grew:
+
+- United States: $21,455 million to $29,746 million 
+- Developed Europe: $7,788 million to $18,336 million 
+- Developed Rest of World: $4,036 million to $12,506 million 
+- Emerging Markets: $8,372 million to $20,701 million 
+
+For the smallest of these increases, the United States, the calculation is (29,746 − 21,455) / 21,455 = 8,291 / 21,455 ≈ 38.6% growth. This is a 2021 figure, not a Q2 2023 change, so it cannot answer the question.
+
+To answer the question, you would need Pfizer's Q2 2023 quarterly report or the 2023 annual report (10-K), which should include revenue by geographic region for 2023 and 2022. Those filings would allow the year-over-year percentage change per region to be calculated.",incorrect,
+financebench_id_00216,A,"Does Verizon have a reasonably healthy liquidity profile based on its quick ratio for FY 2022? If the quick ratio is not relevant to measure liquidity, please state that and explain why.",No. The quick ratio was approximately 0.54 for Verizon. It indicated that Verizon does not have a healthy liquidity profile.,"The evidence does not support a quick ratio calculation for FY 2022, so it cannot answer whether Verizon's liquidity is reasonably healthy on that basis.
+
+**What the evidence provides:**
+- Cash and cash equivalents of $2.6 billion as of December 31, 2022 . This is one input to the quick ratio, which is typically (cash + marketable securities + receivables) / current liabilities.
+- Fixed income securities are described as consisting primarily of municipal bonds, but no balance is given .
+- Management states that its sources of funds are sufficient to meet operating and investing requirements over the next 12 months and beyond . This is a qualitative statement, not a ratio.
+- External financing includes credit facilities, commercial paper, and asset-backed debt transactions that monetize receivables . These sources are described but not quantified.
+
+**What is missing:**
+- Accounts receivable and other quick assets (the balance sheet is not included).
+- Total current liabilities as of December 31, 2022.
+- The amount of marketable securities, if any, held at year-end.
+- Any direct statement from the filing on the quick ratio or its relevance.
+
+**Calculation:** Cannot be performed. With only the $2.6 billion cash figure, the numerator is incomplete and the denominator is absent, so no ratio can be stated.
+
+**Relevance of the quick ratio:** The evidence does not say whether the quick ratio is relevant for Verizon. I cannot judge that from these excerpts. To assess liquidity, the co",incorrect,
+financebench_id_00566,C,Has Verizon increased its debt on balance sheet between 2022 and the 2021 fiscal period?,No. Verizon's debt decreased by $229 million.,"**No.** Total debt on the balance sheet was slightly lower at the end of 2022 than at the end of 2021. Only the current portion rose; long-term debt fell by more.
+
+Balance sheet figures (in millions):
+- Debt maturing within one year: ""$ 9,963"" (2022) vs ""$ 7,443"" (2021) 
+- Long-term debt: ""140,676"" (2022) vs ""143,425"" (2021) 
+
+Calculation of total debt (current plus long-term):
+- 2022: 9,963 + 140,676 = 150,639
+- 2021: 7,443 + 143,425 = 150,868
+- Change: 150,639 − 150,868 = −229
+
+The debt note reports ""Total debt"" as ""$ 150,639"" (2022) and ""$ 150,868"" (2021) , which matches the calculation above. The note's reconciliation adds commercial paper of ""150"" in 2022 and ""-"" in 2021 to the current maturities . That $150 million accounts for the difference between the note's ""Long-term debt maturing within one year"" of ""9,813"" and the balance sheet's ""9,963"" .
+
+Gross borrowing activity in 2022 was ""$17.8 billion of proceeds from long-term borrowings,"" and Verizon ""used $13.6 billion of cash to repay, redeem and repurchase long-term borrowings and finance lease obligations"" . The evidence does not show a reason for the small net decline beyond these figures.",correct,

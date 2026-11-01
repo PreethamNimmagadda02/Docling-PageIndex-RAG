@@ -1,6 +1,6 @@
 """FastAPI service: POST /chat (SSE), page images with block highlights, block lookups, documents.
 
-    uv run uvicorn api.main:app --port 8000
+    uv run uvicorn api.main:app --port 8077
 """
 from __future__ import annotations
 

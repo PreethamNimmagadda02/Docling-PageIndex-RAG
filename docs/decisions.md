@@ -1,0 +1,50 @@
+# Build decisions and review outcomes
+
+Recorded during the build (plan: `~/.opencode/plan/rag-docling-pageindex-local-plan.md`; spec: the Docling + PageIndex project PDF).
+
+- Spec: /Users/preethamnimmagadda/Downloads/Scalable RAG Architecture Docling + PageIndex (2).pdf (provided in conversation)
+- Pre-flight: day gates are sequential; shared interfaces = adapter output (Day1) -> loader/tools (Day1-3); AnswerResult (Day2) -> pipeline/eval (Day4-5).
+- Day 0: Ruling: Anthropic Python SDK instead of LiteLLM — plan dropped Bedrock so LiteLLM's only purpose is gone; claude-api skill requires official SDK — cost if wrong: swap one wrapper (rag/llm.py).
+- Day 0: Ruling: Postgres on host port 5433 (5432 occupied by another container) — cost if wrong: one env var.
+- Day 0: Ruling: Model IDs claude-haiku-5-5 (fast+answer) and claude-sonnet-5-5 (judge); base_url pinned to api.anthropic.com in .env so Claude Code's proxy env var is not inherited — cost if wrong: env edit.
+- Day 0: Ruling: No ANTHROPIC_API_KEY available in env and no ant profile — build + verify all non-LLM parts, LLM parts tested with a fake client; live LLM runs blocked on user key.
+- Day 1: Ruling: adapter adds a "Front matter" node (id "front") for items before the first heading — spec test requires every chunk linked to a section; spec code leaves them None — cost if wrong: one extra outline line per doc.
+- Day 1: Ruling: fallback rule = fewer than 3 headings (docs > 3 pages) -> 5-page windows; oversized leaves (>10 pages AND >20k tokens) split into 5-page windows, items remapped by page — spec gives criteria not numbers — cost if wrong: retune two constants.
+- Day 2: Ruling: keyword arm uses websearch_to_tsquery over OR'd content words instead of plainto_tsquery — plainto ANDs every word so 20-word questions match ~0 chunks and the keyword arm is dead — cost if wrong: one SQL line.
+- Day 2: Ruling: chunks gets a refs text[] column (Docling item refs per chunk) — fast-path evidence needs block ids for <cite block> and bbox highlights; schema otherwise as spec — cost if wrong: one column.
+- Day 3: Ruling: outline uses greedy expansion (largest collapsed section first, while its children fit the 80-line budget) instead of whole levels — spec rule collapsed most 10-Ks to 7-9 lines because one PART has 60-180 direct children — cost if wrong: revert one function.
+- Day 3: Ruling: adapter post-pass nests unnumbered siblings under the preceding 'Item N.' then 'Note N' heading when Docling leaves them flat (Boeing PART II had 180 siblings) — spec's mitigation for wrong heading levels; node ids unchanged so chunk links hold — cost if wrong: one function, filings-specific regexes.
+- Day 1: complete (AMD parsed+loaded, tree eyeballed, adapter tests green, 19 filings parsed in background; all 20 parsed, 0 failures, 2,720 pages, 8,796 chunks)
+- Day 2: complete except live LLM (fast path, hybrid SQL, rerank, assemble, answer, citations; questions built 74 FB = 37 tune/37 report, smoke 10; pipeline A verified with scripted Claude)
+- Day 3: complete except live LLM (tools, greedy outline, agent loop, shortlist; pipeline B verified with scripted Claude)
+- Day 4: complete except live LLM (Haiku router+gate, Jev router+gate w/ fake client, pipeline C, FastAPI SSE, Streamlit UI; headless UI test: follow-up + highlighted citation page)
+- Day 5: harness built (run_eval, judge, stats, handcheck); BLOCKED on ANTHROPIC_API_KEY for live runs
+- Retrieval check (no LLM, all 74 q): rerank@5 36%, hybrid@5 31%, gold doc in top-3 shortlist 91%
+- Day 5: Found+fixed: fake (RAG_FAKE_LLM) replies were cached under real request keys -> namespaced fake cache keys (test_fake_replies_never_served_to_real_backend RED->GREEN); purged data/cache/llm (4 entries, all fake; 0 real calls ever logged).
+- Day 2: Ruling: 20 hand-written questions drafted by an agent (label_source=draft-agent), figures verified on the listed pages; 3 alternate pages added where the same fact is printed twice — user to review eval/my_questions.yaml — cost if wrong: edit YAML + rebuild (FinanceBench split unaffected).
+- Final review: fresh reviewer (general-purpose, opus) — 0 Critical, 5 Important, 16 Minor.
+- Final: regraded to Important by effect: M1 ef_search caps vector arm at 40 (spec 50); M2 RRF ties unordered (non-reproducible runs, cache misses); M3 keyword arm drops "3M"; M6 shared cache tmp name / torn log crash; M7 no uncached latency run; M9 range cites -> page 4143 (false warnings); M10 parse_json IndexError / judge list crash; M11 README tells user to set an unread ROUTER_BACKEND; M12 gate sees <8 chunks; M13 run errors silently shrink n.
+- Final: minor (deferred): M4 final agent turn (tool_choice none) misses prompt cache — cost only.
+- Final: minor (deferred): M5 Haiku >100K-token price tier not applied — prompts stay far below 100K.
+- Final: minor (deferred): M8 sync psycopg calls inside async agent/API — single-user demo.
+- Final: minor (deferred): M11b swap_option_order not exercised by run_eval — Jev (system D) is a stretch goal.
+- Final: minor (deferred): M14 parse_pages builds a list before the length check on absurd ranges.
+- Final: minor (deferred): M15 run meta overwritten on resume, no dirty-tree flag.
+- Final: minor (deferred): M16 pyproject anthropic floor below the version relied on (uv.lock pins 2.3.0).
+- Final: fixed I1 rerank mutated hit scores (shortlist mixed scales) — test_rerank_does_not_mutate_hits RED→GREEN
+- Final: fixed I2 agent crash on non-list evidence / one agent failure killed the question — test_agent_survives_non_list_evidence, test_deep_path_survives_one_failing_agent RED→GREEN
+- Final: fixed I3 wrong-doc fallback pages + shortlist-order budget starvation — test_agent_explicit_empty_evidence_adds_no_pages, test_interleave_documents_round_robin RED→GREEN
+- Final: fixed I4 split unstable under relabel; stale rows; positional qids — test_split_frozen_when_a_label_changes, test_stats_drops_rows_not_in_the_split, test_mine_questions_require_explicit_qid RED→GREEN (split + smoke frozen in eval/split.json, adopted unchanged)
+- Final: fixed I5 judge truncation counted as incorrect — test_judge_failure_is_none_not_incorrect[x3], test_judge_gets_room_to_think RED→GREEN; answer max_tokens 8192 + stop_reason recorded
+- Final: fixed M1/M2/M3 ef_search, RRF tie-break, digit tokens — test_vector_arm_returns_50_candidates, test_rrf_ties_broken_by_chunk_id, test_keyword_query_keeps_short_tokens_with_digits RED→GREEN
+- Final: fixed M6/M7/M9/M10/M11/M12/M13 — test_concurrent_cache_writes_same_key, test_torn_log_line_tolerated, test_cache_read_can_be_disabled, test_range_page_and_reordered_attrs, test_parse_json_fence_without_newline, test_system_c_uses_configured_backends, test_run_errors_count_as_incorrect RED→GREEN; suite 57/57
+- Retrieval check after fixes (FinanceBench 74): rerank@5 35%, hybrid@5 32%, gold doc in shortlist 89% (earlier 91% was inflated by I1); hand-written 20: rerank@5 95% (they reuse filing wording — easier).
+- Day 3: Ruling: node-summary prompt adds 'start with the content; do not repeat company/document/pages/title' and section text is cut heading-block to next-section heading-block; heading-only sections and non-summary replies get an empty summary — first live pass wasted the 25 outline words on boilerplate and leaked neighbouring sections — cost if wrong: ~$1.5 re-run.
+- Day 5: Live finding: preserved-thinking 400 "thinking block bound to a different conversation" killed 1 agent in B and 1 in C (tune v1) — cause not reproducible from cache; recovery per API docs: agent sends thinking.block_binding.prefix_mismatch_behavior=drop_block (beta thinking-binding-controls-2026-08-01) and logs input_transformations — v2: 6 blocks dropped, 0 agent failures.
+- Day 5: Tuning (tune half only): GATE_THRESHOLD 0.6 -> 0.8 (wrong fast answers had gate 0.6-0.7, right ones >=0.88); agent rule added: verify the read pages hold the needed figures before stopping (7/16 B failures never read the gold page, most after 1 call). Tune v1 -> v2: B 66.0 -> 72.3, C 66.0 -> 74.5, A 55.3.
+- Day 5: FROZEN for report run (this commit). Report half is run once: A, B, C, A-norerank.
+- Day 5: complete — report half run once at 53682d7: A 38.3%, A-norerank 34.0%, B 53.2%, C 53.2%; B−A +14.9 [+2.1, +27.7]; analysis B−A +26.9 [+11.5, +46.2]; C cost −19% vs B.
+- Day 6: complete — error analysis (eval/results/error_analysis_report.md): A 23/29 retrieval misses; B/C top failure = gold filing not shortlisted (7/22).
+- Day 6: Ruling: API default port 8077 (8000 is held by a local DynamoDB on this machine) — cost if wrong: one env/flag.
+- Day 7: complete — README results + caveats, accuracy-vs-cost chart, live end-to-end check (API + headless UI with real Claude) passed. Total API spend ≈ $3.70.
+- Pending (user): fill eval/handcheck.csv `human` column; review eval/labels_review.csv and eval/my_questions.yaml.

@@ -1,6 +1,6 @@
 """Streamlit chat over the filings, with cited pages and highlighted blocks.
 
-    uv run streamlit run ui/app.py      (expects the API on RAG_API, default http://127.0.0.1:8000)
+    uv run streamlit run ui/app.py      (expects the API on RAG_API, default http://127.0.0.1:8077)
 """
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import re
 import httpx
 import streamlit as st
 
-API = os.environ.get("RAG_API", "http://127.0.0.1:8000")
+API = os.environ.get("RAG_API", "http://127.0.0.1:8077")
 CITE = re.compile(r"<cite[^>]*/?>(</cite>)?")
 
 st.set_page_config(page_title="Filing QA", layout="wide")
