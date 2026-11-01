@@ -1,0 +1,274 @@
+- qid: mine_00
+  doc_id: AMD_2022_10K
+  label: analysis
+  label_source: draft-agent
+  question: What percentage of the total goodwill on AMD's December 31, 2022 consolidated balance sheet arose from its acquisition
+    of Xilinx (FY2022 10-K)?
+  answer: 'About 94.2%: Xilinx goodwill of $22,784 million divided by total goodwill of $24,177 million at December 31, 2022.'
+  pages:
+  - 56
+  - 72
+  notes: 'page 56 (Consolidated Balance Sheets, December 31, 2022 column): ''| Goodwill | 24,177 | 289 |''; page 72 (Xilinx
+    purchase consideration allocation, in millions): ''| Goodwill | 22,784 |'' and ''| Total purchase consideration | $ 48,793
+    |''; calculation: 22,784 / 24,177 = 0.9424 -> 94.2%.'
+- qid: mine_01
+  doc_id: BOEING_2022_10K
+  label: analysis
+  label_source: draft-agent
+  question: According to Boeing's FY2022 10-K, roughly how much of its December 31, 2022 total backlog does Boeing expect
+    to convert to revenue through 2023, and how does that amount compare with Boeing's total revenues for 2022?
+  answer: About $68.7 billion (17% of the $404,381 million backlog = ~$68,745 million), which is roughly $2.1 billion (about
+    3%) more than 2022 total revenues of $66,608 million.
+  pages:
+  - 55
+  - 116
+  notes: 'page 116 (revenue note, dollars in millions): ''Our backlog at December 31, 2022 was $404,381. We expect approximately
+    17% to be converted to revenue through 2023 and approximately 71% through 2026''; page 55 (Consolidated Statements of
+    Operations, dollars in millions): ''| Total revenues | 66,608 | 62,286 | 58,158 |''; calculation: 0.17 x 404,381 = 68,745;
+    68,745 - 66,608 = 2,137; 68,745 / 66,608 = 1.032.'
+- qid: mine_02
+  doc_id: AMERICANEXPRESS_2022_10K
+  label: lookup
+  label_source: draft-agent
+  question: What was American Express's Membership Rewards Ultimate Redemption Rate (URR) for current program participants
+    at December 31, 2022, as reported in its 2022 10-K?
+  answer: 96 percent (rounded down), the same as at December 31, 2021.
+  pages:
+  - 49
+  notes: 'page 49 (MD&A, Expenses): ''The Membership Rewards Ultimate Redemption Rate (URR) for current program participants
+    was 96 percent (rounded down) at both December 31, 2022 and 2021.'''
+- qid: mine_03
+  doc_id: PEPSICO_2022_10K
+  label: analysis
+  label_source: draft-agent
+  question: Approximately how much of PepsiCo's FY2022 net revenue, in dollars, came from sales to Walmart and its affiliates?
+  answer: 'Roughly $12.1 billion: Walmart and affiliates (including Sam''s) were approximately 14% of FY2022 consolidated
+    net revenue of $86,392 million (0.14 x 86,392 = ~$12,095 million).'
+  pages:
+  - 9
+  - 62
+  - 75
+  notes: 'page 75 (Note 2, concentration of credit risk): ''In 2022, sales to Walmart and its affiliates (including Sam''s)
+    represented approximately 14% of our consolidated net revenue''; page 62 (Consolidated Statement of Income, in millions):
+    ''| Net Revenue | $ 86,392 | $ 79,474 | $ 70,372 |''; calculation: 0.14 x 86,392 = 12,094.9 million. (The same ~14% Walmart
+    figure is also stated in Item 1A risk factors on page 9, an alternate source for that input.)'
+- qid: mine_04
+  doc_id: ULTABEAUTY_2023Q4_EARNINGS
+  label: analysis
+  label_source: draft-agent
+  question: In Ulta Beauty's fourth quarter fiscal 2022 earnings release (fiscal year ended January 28, 2023), how does the
+    midpoint of its fiscal 2023 capital expenditures outlook compare with the capital expenditures it actually spent in fiscal
+    2022?
+  answer: The fiscal 2023 outlook of $400 million to $475 million has a midpoint of $437.5 million, about $125.4 million (roughly
+    40%) above fiscal 2022 capital expenditures of $312.1 million ($312,126 thousand).
+  pages:
+  - 3
+  - 8
+  notes: 'page 3 (Fiscal 2023 Outlook table): ''| Capital expenditures | $400 million to $475 million |''; page 8 (Condensed
+    Consolidated Statements of Cash Flows, in thousands, 52 Weeks Ended January 28, 2023): ''| Capital expenditures | (312,126)
+    | (172,187) |''; calculation: (400 + 475) / 2 = 437.5; 437.5 - 312.126 = 125.374; 437.5 / 312.126 = 1.402 -> +40.2% (range
+    +28.2% to +52.2%).'
+- qid: mine_05
+  doc_id: AMCOR_2023_10K
+  label: lookup
+  label_source: draft-agent
+  question: According to Amcor's fiscal 2023 10-K (year ended June 30, 2023), when did Amcor sell its Russian business, for
+    what net cash proceeds, and what pre-tax net gain did it record?
+  answer: The three Russian manufacturing facilities were sold on December 23, 2022 for net cash proceeds of $365 million,
+    and Amcor recorded a pre-tax net gain on sale of $215 million.
+  pages:
+  - 30
+  notes: 'page 30 (MD&A, Russia-Ukraine conflict): ''We also operated three manufacturing facilities in Russia ("Russian business")
+    until their sale on December 23, 2022, for net cash proceeds of $365 million. ... We recorded a pre-tax net gain on sale
+    of $215 million.'''
+- qid: mine_06
+  doc_id: MGMRESORTS_2022Q4_EARNINGS
+  label: lookup
+  label_source: draft-agent
+  question: In MGM Resorts' fourth quarter and full year 2022 earnings release, what average price per share did MGM pay for
+    the common stock it repurchased during Q4 2022, and what was the aggregate amount?
+  answer: About 11 million shares were repurchased at an average price of $32.96 per share, for an aggregate amount of $352
+    million.
+  pages:
+  - 6
+  notes: 'page 6 (MGM Resorts Share Repurchases): ''During the fourth quarter of 2022, the Company repurchased approximately
+    11 million shares of its common stock at an average price of $32.96 per share for an aggregate amount of $352 million''.'
+- qid: mine_07
+  doc_id: JOHNSON_JOHNSON_2023_8K_dated-2023-08-30
+  label: lookup
+  label_source: draft-agent
+  question: According to Johnson & Johnson's August 30, 2023 Form 8-K on completing the Kenvue separation, by approximately
+    how many shares did the Kenvue exchange offer reduce J&J's outstanding share count?
+  answer: By approximately 191 million shares (the shares accepted in the exchange offer); 2023 guidance reflects only a partial-year
+    benefit of approximately 73.5 million shares, or $0.28 to EPS.
+  pages:
+  - 4
+  - 6
+  notes: 'page 4 (Exhibit 99.1 headline bullets): ''Company reduced outstanding share count by approximately 191 million;
+    2023 guidance reflects only a partial-year benefit of approximately 73.5 million shares or $0.28 benefit to EPS''. Page
+    6 restates it: ''reduced its outstanding share count by the approximately 191 million shares of common stock accepted
+    in the exchange offer'' (either page answers).'
+- qid: mine_08
+  doc_id: BESTBUY_2024Q2_10Q
+  label: lookup
+  label_source: draft-agent
+  question: What was Best Buy's effective tax rate in the second quarter of fiscal 2024 (quarter ended July 29, 2023), how
+    did it compare with the second quarter of fiscal 2023, and why did it change?
+  answer: The ETR rose to 26.1% in Q2 fiscal 2024 from 15.6% in Q2 fiscal 2023, mainly because of the prior-year resolution
+    of certain discrete tax matters.
+  pages:
+  - 16
+  notes: 'page 16 (MD&A overview): ''Our effective tax rate ("ETR") increased to 26.1% in the second quarter of fiscal 2024
+    compared to 15.6% in the second quarter of fiscal 2023, primarily due to the prior year resolution of certain discrete
+    tax matters.'''
+- qid: mine_09
+  doc_id: Pfizer_2023Q2_10Q
+  label: lookup
+  label_source: draft-agent
+  question: According to Pfizer's Q2 2023 Form 10-Q (quarter ended July 2, 2023), what cash price per share and approximate
+    total enterprise value did Pfizer agree to pay to acquire Seagen?
+  answer: $229 in cash per Seagen share, for a total enterprise value of approximately $43 billion (expected to be financed
+    substantially through $31 billion of long-term debt issued in May 2023).
+  pages:
+  - 13
+  notes: 'page 13 (Note 1, basis of presentation): ''we will acquire Seagen ... for $229 in cash per Seagen share for a total
+    enterprise value of approximately $43 billion. We expect to finance the transaction substantially through $31 billion
+    of long-term debt issued in May 2023''.'
+- qid: mine_10
+  doc_id: BESTBUY_2023_10K
+  label: lookup
+  label_source: draft-agent
+  question: In Best Buy's fiscal 2023 10-K (fiscal year ended January 28, 2023), what share of total merchandise purchased
+    came from its five largest suppliers, and who were they?
+  answer: Approximately 57%, from Apple, Samsung, HP, LG and Sony (its 20 largest suppliers accounted for approximately 79%
+    of merchandise purchased).
+  pages:
+  - 5
+  - 12
+  notes: 'page 5 (Item 1, Suppliers): ''In fiscal 2023, our 20 largest suppliers accounted for approximately 79% of the merchandise
+    we purchased, with five suppliers - Apple, Samsung, HP, LG and Sony - representing approximately 57% of total merchandise
+    purchased.'' The identical sentence is repeated in Item 1A risk factors on page 12 (either page answers).'
+- qid: mine_11
+  doc_id: 3M_2023Q2_10Q
+  label: lookup
+  label_source: draft-agent
+  question: What pre-tax charge did 3M record in the second quarter of 2023 for the proposed PFAS public water systems (PWS)
+    settlement, and what nominal payment amount does that charge reflect?
+  answer: A pre-tax charge of $10.3 billion, reflecting the present value (discounted at an estimated 5.2%) of the expected
+    $12.5 billion nominal value of payments, which run annually from 2024 through 2036 (total payments of $10.5 billion to
+    $12.5 billion).
+  pages:
+  - 41
+  notes: 'page 41 (Note 18, AFFF/PWS Settlement): ''3M will pay $10.5 billion to $12.5 billion in total to resolve the claims
+    released by the PWS Settlement. 3M recorded a pre-tax charge of $10.3 billion in the second quarter of 2023. The charge
+    reflects the present value (discounted at an estimated 5.2% interest rate at time of proposed settlement) of the expected
+    $12.5 billion nominal value of 3M''s payments''; ''payments annually from 2024 through 2036''.'
+- qid: mine_12
+  doc_id: VERIZON_2022_10K
+  label: analysis
+  label_source: draft-agent
+  question: Using Verizon's FY2022 total operating revenues and the full-time-equivalent headcount it reports in its human
+    capital disclosure, what was Verizon's approximate 2022 revenue per FTE employee?
+  answer: 'About $1.17 million per FTE employee: total operating revenues of $136,835 million divided by approximately 117,100
+    FTE employees at December 31, 2022.'
+  pages:
+  - 12
+  - 54
+  notes: 'page 12 (Item 1, Human Capital): ''With approximately 117,100 employees on a full-time equivalent basis as of December
+    31, 2022, 89% of whom are based in the U.S.''; page 54 (Consolidated Statements of Income, dollars in millions): ''| Total
+    Operating Revenues | 136,835 | 133,613 | ...''; calculation: 136,835 / 117,100 = 1.1685 million.'
+- qid: mine_13
+  doc_id: PFIZER_2021_10K
+  label: analysis
+  label_source: draft-agent
+  question: In its FY2021 10-K, Pfizer gives a February 8, 2022 forecast of Comirnaty revenues for 2022. If that forecast
+    were met, by how much (in dollars and percent) would Comirnaty revenues change compared with actual 2021 Comirnaty revenues?
+  answer: 'They would fall by about $4.8 billion, or roughly 13%: forecast of approximately $32 billion for 2022 versus 2021
+    worldwide Comirnaty revenues of $36,781 million.'
+  pages:
+  - 35
+  - 41
+  notes: 'page 35 (MD&A overview): ''As of February 8, 2022, we forecasted approximately $32 billion in revenues for Comirnaty
+    in 2022, with gross profit to be split evenly with BioNTech''; page 41 (Revenues-Selected Product Discussion, millions):
+    ''| Comirnaty (a) | $36,781 * | U.S. Int''l. Worldwide | $ 7,809 28,972 $ 36,781 |''; calculation: 32,000 - 36,781 = -4,781;
+    -4,781 / 36,781 = -13.0%.'
+- qid: mine_14
+  doc_id: JOHNSON_JOHNSON_2022_10K
+  label: analysis
+  label_source: draft-agent
+  question: J&J's FY2022 10-K says the latest-expiring U.S. patent for STELARA expires in September 2023. What percentage
+    of J&J's total FY2022 sales did U.S. STELARA sales represent?
+  answer: 'About 6.7%: U.S. STELARA sales of approximately $6.4 billion divided by total FY2022 sales to customers of $94,943
+    million.'
+  pages:
+  - 31
+  - 47
+  notes: 'page 31 (MD&A, Pharmaceutical segment): ''The latest expiring United States patent for STELARA (ustekinumab) will
+    expire in September 2023. STELARA (ustekinumab) U.S. sales in fiscal 2022 were approximately $6.4 billion''; page 47 (Consolidated
+    Statements of Earnings, dollars in millions): ''| Sales to customers | $ 94,943 | 93,775 | 82,584 |''; calculation: 6,400
+    / 94,943 = 0.0674 -> 6.7%.'
+- qid: mine_15
+  doc_id: CVSHEALTH_2022_10K
+  label: lookup
+  label_source: draft-agent
+  question: How many Medicare Advantage medical members did CVS Health's Health Care Benefits segment have at December 31,
+    2022, according to its 2022 10-K?
+  answer: 3,270 thousand (about 3.27 million, all Insured), up from 2,971 thousand at December 31, 2021.
+  pages:
+  - 82
+  notes: 'page 82 (Health Care Benefits medical membership table, in thousands): ''| Medicare Advantage | 3,270 | - | 3,270
+    | 2,971 | - | 2,971 |''; total medical membership was 24,396 thousand (24.4 million).'
+- qid: mine_16
+  doc_id: 3M_2022_10K
+  label: analysis
+  label_source: draft-agent
+  question: What percentage of 3M's FY2022 net income attributable to 3M was paid out as cash dividends to shareholders, and
+    how does that compare with FY2021?
+  answer: About 58.3% in 2022 ($3,369 million of dividends paid / $5,777 million net income attributable to 3M) versus about
+    57.8% in 2021 ($3,420 million / $5,921 million).
+  pages:
+  - 48
+  - 52
+  notes: 'page 48 (Consolidated Statement of Income, millions): ''| Net income attributable to 3M | $ 5,777 | $ 5,921 | $
+    5,449 |''; page 52 (Consolidated Statement of Cash Flows, millions): ''| Dividends paid to shareholders | (3,369) | (3,420)
+    | (3,388) |''; calculation: 3,369 / 5,777 = 0.583; 3,420 / 5,921 = 0.578.'
+- qid: mine_17
+  doc_id: AES_2022_10K
+  label: analysis
+  label_source: draft-agent
+  question: What share of AES Corporation's total project backlog at the end of FY2022 is accounted for by the AES Clean Energy
+    (U.S. renewables) project backlog?
+  answer: 'Roughly 43%: AES Clean Energy''s backlog of 5.2 GW versus total company backlog of 12,179 MW (5,200 / 12,179 =
+    ~42.7%).'
+  pages:
+  - 8
+  - 22
+  notes: 'page 8 (2022 Strategic Highlights): ''Our backlog, which includes projects with signed contracts, but which are
+    not yet operational, is now 12,179 MW, consisting of: 5,453 MW under construction; and 6,726 MW with signed PPAs''; page
+    22 (AES Clean Energy overview): ''As of December 31, 2022, AES Clean Energy''s renewable project backlog includes 5.2
+    GW of projects for which long-term PPAs have been signed''; calculation: 5,200 / 12,179 = 0.427.'
+- qid: mine_18
+  doc_id: AMCOR_2023Q4_EARNINGS
+  label: lookup
+  label_source: draft-agent
+  question: In Amcor's fiscal 2023 results release, what was Amcor's net debt at June 30, 2023, and what leverage ratio did
+    it report?
+  answer: Net debt was $6,057 million; leverage (net debt divided by adjusted trailing twelve month EBITDA) was 3.0 times.
+  pages:
+  - 5
+  notes: 'page 5 (Adjusted Free Cash Flow section): ''Net debt was $6,057 million at June 30, 2023. Leverage, measured as
+    net debt divided by adjusted trailing twelve month EBITDA, was 3.0 times and in line with the Company''s expectations.'''
+- qid: mine_19
+  doc_id: PEPSICO_2023Q1_EARNINGS
+  label: analysis
+  label_source: draft-agent
+  question: In PepsiCo's first-quarter 2023 earnings release, what percentage of its planned full-year 2023 dividend payments
+    had PepsiCo already paid in cash during Q1 2023 (12 weeks ended March 25, 2023)?
+  answer: 'About 24%: cash dividends paid of $1,608 million in Q1 2023 versus planned 2023 dividends of $6.7 billion.'
+  pages:
+  - 3
+  - 7
+  notes: 'page 3 (Guidance and Outlook): ''Total cash returns to shareholders of approximately $7.7 billion, comprised of
+    dividends of $6.7 billion and share repurchases of $1.0 billion''; page 7 (Condensed Consolidated Statement of Cash Flows,
+    in millions, 12 Weeks Ended 3/25/2023): ''| Cash dividends paid | (1,608) | (1,505) |''; calculation: 1,608 / 6,700 =
+    0.240.'
