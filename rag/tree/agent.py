@@ -27,6 +27,8 @@ Tools:
 Rules:
 1. Pick the sections most likely to hold the answer from their titles and summaries.
 2. Read at most 3 pages per call. Stop as soon as what you have read answers the question.
+   Before you stop, check that the pages you read contain the specific figures or statements the
+   question needs; if they do not, read the next most likely section. Use your budget before giving up.
 3. You have {budget} tool calls. If you run out, report what you found and what is missing.
 4. Return evidence, not a final answer: for each useful passage give its block id, page,
    and one line on why it matters.
@@ -49,6 +51,7 @@ class TreeResult:
     output_tokens: int = 0
     missing: str = ""
     steps: list[dict] = field(default_factory=list)
+    thinking_dropped: int = 0
 
 
 def _conversation(history: list[dict] | None) -> str:
@@ -90,7 +93,9 @@ async def tree_search(doc_id: str, question: str, *, history: list[dict] | None 
         out_of_budget = res.calls >= budget
         r = await llm.acomplete(messages, model=config.FAST_MODEL, tools=TOOL_SCHEMAS, max_tokens=4096,
                                 effort="low", tag=f"tree:{doc_id}",
-                                tool_choice={"type": "none"} if out_of_budget else None, cache_prompt=True)
+                                tool_choice={"type": "none"} if out_of_budget else None, cache_prompt=True,
+                                drop_mismatched_thinking=True)
+        res.thinking_dropped += len(r.input_transformations)
         res.cost += r.cost
         res.input_tokens += r.input_tokens  # uncached part only; the usage scope counts all input
         res.output_tokens += r.output_tokens
@@ -150,4 +155,5 @@ def _resolve(doc_id: str, tree: list, items: list[dict], fallback_pages: list[in
 def summarize_steps(results: list[TreeResult]) -> list[dict]:
     return [{"doc_id": r.doc_id, "calls": r.calls, "pages_read": r.pages_read,
              "evidence_pages": [e.page for e in r.evidence], "missing": r.missing,
+             "thinking_dropped": r.thinking_dropped,
              "steps": json.loads(json.dumps(r.steps, default=str))} for r in results]

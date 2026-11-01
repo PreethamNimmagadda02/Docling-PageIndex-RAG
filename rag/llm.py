@@ -59,6 +59,7 @@ class LLMResult:
     cached: bool
     model: str
     tool_calls: list[dict] = field(default_factory=list)
+    input_transformations: list[dict] = field(default_factory=list)
 
 
 def set_backend(fn) -> None:
@@ -142,6 +143,16 @@ async def _call_api(req: dict, on_text=None) -> dict:
         return out
     client = _real_client()
     kwargs = {k: v for k, v in req.items() if v is not None}
+    if "betas" in kwargs:  # thinking-binding controls live in the beta namespace
+        resp = await client.beta.messages.create(**kwargs)
+        return {
+            "content": [b.model_dump(exclude_none=True) for b in resp.content],
+            "stop_reason": resp.stop_reason,
+            "usage": {"input_tokens": resp.usage.input_tokens, "output_tokens": resp.usage.output_tokens,
+                      "cache_read": resp.usage.cache_read_input_tokens or 0,
+                      "cache_write": resp.usage.cache_creation_input_tokens or 0},
+            "input_transformations": [t.model_dump(exclude_none=True) for t in (resp.input_transformations or [])],
+        }
     if on_text:
         async with client.messages.stream(**kwargs) as stream:
             async for delta in stream.text_stream:
@@ -169,7 +180,8 @@ def _semaphore() -> asyncio.Semaphore:
 async def acomplete(messages: list[dict], *, model: str | None = None, system: str | None = None,
                     tools: list[dict] | None = None, max_tokens: int = 2048, effort: str = "low",
                     thinking: str | None = None, tag: str = "", use_cache: bool = True,
-                    tool_choice: dict | None = None, on_text=None, cache_prompt: bool = False) -> LLMResult:
+                    tool_choice: dict | None = None, on_text=None, cache_prompt: bool = False,
+                    drop_mismatched_thinking: bool = False) -> LLMResult:
     """One Messages API call. effort: low|medium|high. thinking='disabled' turns thinking off
     (allowed on Haiku 5.5 at effort <= high); None leaves the model's adaptive default."""
     model = model or config.FAST_MODEL
@@ -178,6 +190,11 @@ async def acomplete(messages: list[dict], *, model: str | None = None, system: s
                            "thinking": {"type": "disabled"} if thinking == "disabled" else None,
                            "tool_choice": tool_choice,
                            "cache_control": {"type": "ephemeral"} if cache_prompt else None}
+    if drop_mismatched_thinking and thinking != "disabled":
+        # Preserved thinking: if a replayed thinking block fails the conversation-binding check, drop it
+        # (and report it in input_transformations) instead of failing the request with a 400.
+        req["betas"] = ["thinking-binding-controls-2026-08-01"]
+        req["thinking"] = {"type": "adaptive", "block_binding": {"prefix_mismatch_behavior": "drop_block"}}
     # Scripted (fake) replies live in their own cache namespace so they can never be replayed to real runs.
     key = _key(req) if _backend is None else _key({**req, "_backend": "fake"})
     t0 = time.time()
@@ -200,7 +217,8 @@ async def acomplete(messages: list[dict], *, model: str | None = None, system: s
     _log({"ts": time.time(), "tag": tag, "model": model, "input_tokens": u["input_tokens"],
           "cache_read": u.get("cache_read", 0), "cache_write": u.get("cache_write", 0),
           "output_tokens": u["output_tokens"], "cost": cost, "latency": round(latency, 3),
-          "cached": was_cached, "fake": _backend is not None})
+          "cached": was_cached, "fake": _backend is not None,
+          "input_transformations": len(resp.get("input_transformations") or [])})
     acc = _scope.get()
     if acc is not None:
         acc["cost"] += cost
@@ -215,7 +233,8 @@ async def acomplete(messages: list[dict], *, model: str | None = None, system: s
     calls = [b for b in content if b.get("type") == "tool_use"]
     return LLMResult(text=text, content=content, stop_reason=resp["stop_reason"],
                      input_tokens=u["input_tokens"], output_tokens=u["output_tokens"],
-                     cost=cost, latency=latency, cached=was_cached, model=model, tool_calls=calls)
+                     cost=cost, latency=latency, cached=was_cached, model=model, tool_calls=calls,
+                     input_transformations=resp.get("input_transformations") or [])
 
 
 def complete(messages: list[dict], **kw) -> LLMResult:

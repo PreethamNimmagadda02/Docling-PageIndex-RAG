@@ -66,7 +66,7 @@ ROUTER_BACKEND = _env("ROUTER_BACKEND", "haiku")
 GATE_BACKEND = _env("GATE_BACKEND", "haiku")
 ROUTER_MIN_CONFIDENCE = 0.5
 LONG_DOC_PAGES = 40
-GATE_THRESHOLD = 0.6
+GATE_THRESHOLD = 0.8   # tuned on the tune half: wrong fast answers scored 0.6-0.7
 
 # Generation
 CONTEXT_TOKEN_BUDGET = 12_000

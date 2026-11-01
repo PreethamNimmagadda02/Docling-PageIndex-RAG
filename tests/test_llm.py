@@ -67,3 +67,20 @@ def test_fake_replies_never_served_to_real_backend(monkeypatch):
     monkeypatch.setattr(llm, "_client", None)
     with pytest.raises(llm.LLMUnavailable):
         llm.complete(msgs)
+
+
+def test_drop_mismatched_thinking_uses_binding_beta():
+    seen = []
+    llm.set_backend(lambda req: seen.append(req) or {"content": [], "stop_reason": "end_turn",
+                                                       "usage": {"input_tokens": 1, "output_tokens": 1},
+                                                       "input_transformations": [{"type": "thinking_dropped"}]})
+    r = llm.complete([{"role": "user", "content": "x"}], drop_mismatched_thinking=True)
+    assert seen[0]["betas"] == ["thinking-binding-controls-2026-08-01"]
+    assert seen[0]["thinking"] == {"type": "adaptive", "block_binding": {"prefix_mismatch_behavior": "drop_block"}}
+    assert r.input_transformations == [{"type": "thinking_dropped"}]
+
+
+def test_agent_requests_drop_mismatched_thinking():
+    import inspect
+    from rag.tree import agent
+    assert "drop_mismatched_thinking=True" in inspect.getsource(agent.tree_search)
