@@ -54,3 +54,16 @@ def test_cache_prompt_sets_top_level_cache_control():
                                                        "usage": {"input_tokens": 1, "output_tokens": 1}})
     llm.complete([{"role": "user", "content": "x"}], cache_prompt=True)
     assert seen[0]["cache_control"] == {"type": "ephemeral"}
+
+
+def test_fake_replies_never_served_to_real_backend(monkeypatch):
+    """A scripted reply cached under a request must not be replayed once the real API is in use."""
+    llm.set_backend(lambda req: {"content": [{"type": "text", "text": "FAKE"}], "stop_reason": "end_turn",
+                                 "usage": {"input_tokens": 1, "output_tokens": 1}})
+    msgs = [{"role": "user", "content": "same request"}]
+    assert llm.complete(msgs).text == "FAKE"
+    llm.set_backend(None)
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setattr(llm, "_client", None)
+    with pytest.raises(llm.LLMUnavailable):
+        llm.complete(msgs)

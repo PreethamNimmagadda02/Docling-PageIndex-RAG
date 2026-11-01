@@ -172,7 +172,8 @@ async def acomplete(messages: list[dict], *, model: str | None = None, system: s
                            "thinking": {"type": "disabled"} if thinking == "disabled" else None,
                            "tool_choice": tool_choice,
                            "cache_control": {"type": "ephemeral"} if cache_prompt else None}
-    key = _key(req)
+    # Scripted (fake) replies live in their own cache namespace so they can never be replayed to real runs.
+    key = _key(req) if _backend is None else _key({**req, "_backend": "fake"})
     t0 = time.time()
     cached = _cache_get(key) if use_cache else None
     if cached is None:

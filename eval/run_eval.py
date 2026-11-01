@@ -10,14 +10,17 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import subprocess
 import time
 from dataclasses import asdict
 
+from pathlib import Path
+
 import config
 from eval.build_questions import load_questions
 
-RUNS = config.ROOT / "eval" / "runs"
+RUNS = Path(os.environ.get("RAG_RUNS_DIR") or config.ROOT / "eval" / "runs")
 
 
 def run_name(system: str, split: str, rerank: bool, doc_filter: bool) -> str:
