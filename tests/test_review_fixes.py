@@ -10,13 +10,7 @@ from rag import llm
 from tests.fakes import _reply
 
 
-@pytest.fixture(autouse=True)
-def isolated_llm(tmp_path, monkeypatch):
-    monkeypatch.setattr(llm, "CALL_LOG", tmp_path / "calls.jsonl")
-    monkeypatch.setattr(llm, "CACHE", tmp_path / "cache")
-    monkeypatch.setattr(llm, "_spent", None)
-    yield
-    llm.set_backend(None)
+pytestmark = pytest.mark.usefixtures("isolated_llm")
 
 
 # I1 — rerank must not overwrite the RRF scores the shortlist sums
@@ -215,10 +209,6 @@ def test_range_page_and_reordered_attrs():
     assert p[0][:3] == ("AMD_2022_10K", 41, None)
     assert p[1][:3] == ("BOEING_2022_10K", 12, "#/texts/3")
 
-
-# M10 — JSON parsing robustness
-def test_parse_json_fence_without_newline():
-    assert llm.parse_json('```json{"a": 1}```') == {"a": 1}
 
 
 # M11 — system C honours ROUTER_BACKEND / GATE_BACKEND

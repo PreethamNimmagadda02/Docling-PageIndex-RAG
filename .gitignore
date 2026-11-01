@@ -13,3 +13,4 @@ logs/
 .pytest_cache/
 eval/runs/
 *.egg-info/
+data/text/

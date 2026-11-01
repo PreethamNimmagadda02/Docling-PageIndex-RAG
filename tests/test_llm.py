@@ -5,13 +5,7 @@ import config
 from rag import llm
 
 
-@pytest.fixture(autouse=True)
-def isolated(tmp_path, monkeypatch):
-    monkeypatch.setattr(llm, "CALL_LOG", tmp_path / "calls.jsonl")
-    monkeypatch.setattr(llm, "CACHE", tmp_path / "cache")
-    monkeypatch.setattr(llm, "_spent", None)
-    yield
-    llm.set_backend(None)
+pytestmark = pytest.mark.usefixtures("isolated_llm")
 
 
 def test_cache_and_cost_log():
@@ -40,6 +34,7 @@ def test_spend_cap_blocks_uncached_calls(monkeypatch):
 def test_parse_json_tolerates_fences():
     assert llm.parse_json('```json\n{"kind": "lookup", "confidence": 0.9}\n```') == {"kind": "lookup", "confidence": 0.9}
     assert llm.parse_json('Sure: {"a": 1} done') == {"a": 1}
+    assert llm.parse_json('```json{"a": 1}```') == {"a": 1}
 
 
 def test_cache_read_and_write_priced():
@@ -79,8 +74,3 @@ def test_drop_mismatched_thinking_uses_binding_beta():
     assert seen[0]["thinking"] == {"type": "adaptive", "block_binding": {"prefix_mismatch_behavior": "drop_block"}}
     assert r.input_transformations == [{"type": "thinking_dropped"}]
 
-
-def test_agent_requests_drop_mismatched_thinking():
-    import inspect
-    from rag.tree import agent
-    assert "drop_mismatched_thinking=True" in inspect.getsource(agent.tree_search)

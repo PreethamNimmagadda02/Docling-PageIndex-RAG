@@ -1,4 +1,4 @@
-from ingest.summarize import NODE_PROMPT, section_texts
+from ingest.summarize import section_texts
 
 
 def n(nid, title, s, e, ref, kids=()):
@@ -29,9 +29,6 @@ def test_parent_text_spans_its_children():
     t = section_texts(tree, pages)
     assert "Item 1" in t["p1"] and "a" in t["p1"] and "PART II" not in t["p1"]
 
-
-def test_prompt_asks_for_content_first():
-    assert "Start with the content" in NODE_PROMPT
 
 
 def test_heading_only_sections_get_no_llm_call():

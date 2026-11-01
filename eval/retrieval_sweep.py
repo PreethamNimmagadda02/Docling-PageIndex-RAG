@@ -7,12 +7,9 @@ import numpy as np
 
 import config
 from eval.build_questions import load_questions
+from eval.retrieval_check import pages_of
 from rag.retrieval.hybrid import hybrid_search
 from rag.retrieval.rerank import rerank
-
-
-def pages(hits):
-    return list(dict.fromkeys((h.doc_id, p) for h in hits for p in h.pages))
 
 
 def main():
@@ -26,7 +23,7 @@ def main():
         for name, (top, k, rr) in configs.items():
             hits = base[:top]
             sel = rerank(q["question"], hits, top=k) if rr else hits
-            pg = pages(sel)
+            pg = pages_of(sel)
             res[name]["@5"].append(bool(gold & set(pg[:5])))
             res[name]["@ctx"].append(bool(gold & set(pg)))
     for name, r in res.items():

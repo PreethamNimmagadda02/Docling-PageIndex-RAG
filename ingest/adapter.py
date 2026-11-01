@@ -27,7 +27,7 @@ def _span_end(n: dict) -> int:
     return max([n["end_index"], *(_span_end(c) for c in n.get("nodes", []))])
 
 
-def nest_numbered(nodes: list) -> list:
+def nest_numbered(nodes: list) -> None:
     """Within any sibling list holding at least two 'Item N.' (then 'Note N') headings, move the
     unnumbered siblings that follow a numbered heading under it. Applied recursively."""
     for pattern in NUMBERED:
@@ -47,7 +47,6 @@ def nest_numbered(nodes: list) -> list:
         if n.get("nodes"):
             nest_numbered(n["nodes"])
             n["end_index"] = max(n["end_index"], _span_end(n))
-    return nodes
 
 
 def walk_nodes(nodes: list, depth: int = 0) -> Iterator[tuple[int, dict]]:

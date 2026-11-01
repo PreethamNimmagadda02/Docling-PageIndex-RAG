@@ -46,17 +46,10 @@ def load(split: str) -> dict[str, dict[str, dict]]:
     current question file (labels may have been reviewed after the run)."""
     from eval.build_questions import load_questions
     current = {q["qid"]: q for q in load_questions(split)}
-    runs = {}
-    for p in sorted(RUNS.glob(f"*_{split}.judged.jsonl")):
-        name = p.name.split(f"_{split}")[0]
-        rows = {}
-        for line in p.open():
-            r = json.loads(line)
-            if r["qid"] in current:
-                q = current[r["qid"]]
-                rows[r["qid"]] = {**r, "label": q["label"], "doc_id": q["doc_id"], "gold_pages": q["gold_pages"]}
-        runs[name] = rows
-    return runs
+    return {p.name.split(f"_{split}")[0]: {
+        r["qid"]: {**r, **{k: current[r["qid"]][k] for k in ("label", "doc_id", "gold_pages")}}
+        for r in map(json.loads, p.open()) if r["qid"] in current}
+        for p in sorted(RUNS.glob(f"*_{split}.judged.jsonl"))}
 
 
 def summarize(runs: dict[str, dict[str, dict]]) -> list[dict]:
@@ -109,8 +102,8 @@ def handcheck_agreement() -> dict | None:
     return {"n": len(rows), "agree": agree, "rate": agree / len(rows)}
 
 
-def fmt(x, pct=True):
-    return "–" if x is None or (isinstance(x, float) and np.isnan(x)) else (f"{100 * x:.1f}%" if pct else f"{x:.4f}")
+def fmt(x):
+    return "–" if x is None or (isinstance(x, float) and np.isnan(x)) else f"{100 * x:.1f}%"
 
 
 def write_report(split: str) -> Path:

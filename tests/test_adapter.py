@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 
 import pytest
 from docling_core.types.doc import (
@@ -12,17 +13,18 @@ import config
 from ingest.adapter import docling_to_pageindex, page_map, walk_nodes
 
 
-def _prov(page, top=700.0, bottom=680.0, text="x"):
-    return ProvenanceItem(page_no=page, charspan=(0, len(text)),
-                          bbox=BoundingBox(l=50, t=top, r=550, b=bottom, coord_origin=CoordOrigin.BOTTOMLEFT))
+def _prov(page):
+    return ProvenanceItem(page_no=page, charspan=(0, 1),
+                          bbox=BoundingBox(l=50, t=700, r=550, b=680, coord_origin=CoordOrigin.BOTTOMLEFT))
 
 
-def _synthetic(paginated: bool = True, pages: int = 6) -> DoclingDocument:
+def _synthetic(paginated: bool = True) -> DoclingDocument:
+    pages = 6
     doc = DoclingDocument(name="synth")
     if paginated:
         for p in range(1, pages + 1):
             doc.add_page(page_no=p, size=Size(width=600, height=800))
-    P = (lambda p, t="x": _prov(p, text=t)) if paginated else (lambda p, t="x": None)
+    P = _prov if paginated else (lambda p: None)
     doc.add_text(label=DocItemLabel.PARAGRAPH, text="cover page text", prov=P(1))
     doc.add_title(text="Annual Report", prov=P(1))
     doc.add_heading(text="Part I", level=1, prov=P(2))
@@ -123,10 +125,9 @@ def test_real_filing(doc_id):
     path = config.PARSED_DIR / f"{doc_id}.json"
     if not path.exists():
         pytest.skip(f"{doc_id} not parsed yet")
-    from docling_core.types.doc import DoclingDocument as DD
     from ingest.chunk_embed import chunk_document
 
-    doc = DD.load_from_json(path)
+    doc = DoclingDocument.load_from_json(path)
     r = docling_to_pageindex(doc)
     n_pages = doc.num_pages()
     nodes = [n for _, n in walk_nodes(r["structure"])]
@@ -148,10 +149,8 @@ def test_financebench_page_offset():
     path = config.PARSED_DIR / "AMD_2022_10K.json"
     if not path.exists():
         pytest.skip("AMD not parsed yet")
-    from docling_core.types.doc import DoclingDocument as DD
-    import re
 
-    doc = DD.load_from_json(path)
+    doc = DoclingDocument.load_from_json(path)
     r = docling_to_pageindex(doc)
     text = {p["page_index"]: re.sub(r"\W+", "", re.sub(r"<[^>]+>", "", p["markdown"])).lower() for p in r["pages"]}
     qs = [json.loads(l) for l in open(config.FB_DIR / "financebench_open_source.jsonl")]

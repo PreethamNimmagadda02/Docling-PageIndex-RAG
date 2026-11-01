@@ -38,11 +38,7 @@ CITE = re.compile(r"<cite[^>]*/?>(</cite>)?")
 
 
 def latest_rows(path: Path) -> dict[str, dict]:
-    rows = {}
-    for line in path.open():
-        r = json.loads(line)
-        rows[r["qid"]] = r  # later rows (reruns) win
-    return rows
+    return {r["qid"]: r for r in map(json.loads, path.open())}  # later rows (reruns) win
 
 
 async def grade(question: str, gold: str, justification: str, candidate: str) -> tuple[bool | None, str, float]:
@@ -95,9 +91,7 @@ def handcheck(paths: list[Path], n: int = 20, seed: int = 7) -> Path:
     pool = [r for p in paths for r in latest_rows(p.with_suffix(".judged.jsonl")).values() if r.get("correct") is not None]
     random.Random(seed).shuffle(pool)
     out = config.ROOT / "eval" / "handcheck.csv"
-    existing = {}
-    if out.exists():
-        existing = {(r["qid"], r["system"]): r for r in csv.DictReader(out.open())}
+    existing = {(r["qid"], r["system"]): r for r in csv.DictReader(out.open())} if out.exists() else {}
     with out.open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["qid", "system", "question", "gold", "candidate", "judge", "human"])
         w.writeheader()

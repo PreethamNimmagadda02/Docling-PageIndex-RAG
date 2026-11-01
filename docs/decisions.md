@@ -80,3 +80,23 @@ for both v1 (git worktree at 53682d7) and v2. Spend cap raised to $20 for these 
   candidates, one extra call); router accuracy on the report half 85.1 → 74.5; system A cost +$0.0008/q. Fixing latency
   now would be a v3 that the already-used fresh test cannot evaluate cleanly. Faster option to test on the tune half:
   rerank 40 → 12 (sweep: recall@5 60% vs 64%) and answer effort medium.
+
+## Ponytail pass (2026-11-02)
+
+Two read-only audits (rag/api/ui/config; ingest/eval/tests/scripts), then cuts applied with equivalence proofs:
+cached replay of 48 questions (A/B/C report + C fresh) identical, rebuilt question/split files and regenerated
+results byte-identical, one filing re-ingested into a scratch DB with every row identical, summary-prompt inputs for
+all 32 filings identical, $0 API spend.
+
+- Removed: unused cost/token fields on route/gate/selection/tree results and LLMResult; duplicate response builder in
+  llm.py; gate.py (merged into haiku_router.py); `/blocks` endpoint (no caller); `Evidence.node_id/score/pages`,
+  `AnswerResult.to_dict`; config `MERGE_CHUNKS_IN_DEEP`, `EMBED_DIM`, `ANTHROPIC_BASE_URL` (the SDK reads the env var);
+  `pandas` and `pytest-asyncio` deps; the one-off `scripts/dump_text.py`; `run_eval --doc-filter` and `--split all`;
+  the one-time split-adoption branch; dead params; 5 duplicate or source-text tests (assertions folded into twins).
+- Shared: one `page_blocks` page lookup; one `isolated_llm` fixture in `tests/conftest.py`; `RUNS` from eval.stats.
+- Fixed while there: `python -m eval.build_questions` now also writes `fresh_questions.jsonl` (README said it did).
+  `data/text/` (12 MB, committed by mistake) is untracked and ignored; the files stay on disk.
+- Ruling: kept Jev's `swap_option_order` — the plan requires it and the spec asks to run Jev's router in both option
+  orders — cost if wrong: ~5 lines.
+- Ruling: kept `opts.do_table_structure = True` although it is Docling's default — it mirrors the spec's parse settings
+  line for line — cost if wrong: 1 line.

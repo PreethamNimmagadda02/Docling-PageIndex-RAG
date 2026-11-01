@@ -16,7 +16,6 @@ import config
 
 
 def build_converter():
-    from docling.datamodel.accelerator_options import AcceleratorDevice, AcceleratorOptions
     from docling.datamodel.base_models import InputFormat
     from docling.datamodel.pipeline_options import HeadingHierarchyOptions, PdfPipelineOptions
     from docling.document_converter import DocumentConverter, PdfFormatOption
@@ -28,11 +27,10 @@ def build_converter():
     opts.images_scale = 1.5             # ~108 dpi
     opts.do_table_structure = True
     opts.do_ocr = False                 # FinanceBench filings all have a text layer
-    opts.accelerator_options = AcceleratorOptions(device=AcceleratorDevice.AUTO)
     return DocumentConverter(format_options={InputFormat.PDF: PdfFormatOption(pipeline_options=opts)})
 
 
-def parse_one(doc_id: str) -> dict:
+def parse_one(doc_id: str) -> None:
     from docling_core.types.doc import ImageRefMode
 
     pdf = config.PDF_DIR / f"{doc_id}.pdf"
@@ -51,7 +49,6 @@ def parse_one(doc_id: str) -> dict:
     tmp.rename(out_json)  # atomic: a JSON on disk means the parse finished
     stats = {"doc_id": doc_id, "pages": doc.num_pages(), "seconds": round(time.time() - t0, 1)}
     print(json.dumps(stats), flush=True)
-    return stats
 
 
 def parse_all(doc_ids: list[str]) -> None:

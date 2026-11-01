@@ -35,11 +35,8 @@ Outline:
 First page text:
 {first_page}"""
 
-_TAG = re.compile(r"</?block[^>]*>")
-
-
 def strip_tags(md: str) -> str:
-    return _TAG.sub("", md)
+    return re.sub(r"</?block[^>]*>", "", md)
 
 
 def _page_markdown(doc_id: str) -> dict[int, str]:
@@ -56,17 +53,10 @@ def section_texts(tree: list, pages_md: dict[int, str], limit: int = SECTION_CHA
     out = {}
     for i, n in enumerate(order):
         raw = "\n".join(pages_md.get(p, "") for p in range(n["start_index"], n["end_index"] + 1))
-        start = 0
-        if n.get("docling_ref"):
-            k = raw.find(f'<block id="{n["docling_ref"]}">')
-            start = max(k, 0)
-        end = len(raw)
+        start = max(raw.find(f'<block id="{n["docling_ref"]}">'), 0) if n.get("docling_ref") else 0
         nxt = next((m["docling_ref"] for m in order[i + 1 + size[id(n)]:] if m.get("docling_ref")), None)
-        if nxt:
-            k = raw.find(f'<block id="{nxt}">', start + 1)
-            if k != -1:
-                end = k
-        out[n["node_id"]] = " ".join(strip_tags(raw[start:end]).split())[:limit]
+        end = raw.find(f'<block id="{nxt}">', start + 1) if nxt else -1
+        out[n["node_id"]] = " ".join(strip_tags(raw[start:] if end == -1 else raw[start:end]).split())[:limit]
     return out
 
 
@@ -94,7 +84,7 @@ async def summarize_doc(doc_id: str) -> dict:
     async def one(n: dict) -> None:
         if n.get("summary_v") == 2:
             return
-        if not has_body(texts[n["node_id"]], " ".join(n["title"].split())):
+        if not has_body(texts[n["node_id"]], n["title"]):
             n["summary"], n["summary_v"] = "", 2  # title only: the outline shows its subsections instead
             return
         prompt = NODE_PROMPT.format(doc_title=title, title=n["title"], start=n["start_index"],

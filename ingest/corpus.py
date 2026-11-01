@@ -9,10 +9,10 @@ DOC_IDS = [
 ]
 
 COMPANY = {
-    "AMD": "AMD", "BOEING": "Boeing", "AMERICANEXPRESS": "American Express", "PEPSICO": "PepsiCo",
-    "ULTABEAUTY": "Ulta Beauty", "AMCOR": "Amcor", "MGMRESORTS": "MGM Resorts", "JOHNSON_JOHNSON": "Johnson & Johnson",
-    "BESTBUY": "Best Buy", "Pfizer": "Pfizer", "PFIZER": "Pfizer", "3M": "3M", "VERIZON": "Verizon",
-    "CVSHEALTH": "CVS Health", "AES": "AES",
+    "AMD": "AMD", "AMERICANEXPRESS": "American Express", "PEPSICO": "PepsiCo",
+    "ULTABEAUTY": "Ulta Beauty", "MGMRESORTS": "MGM Resorts", "JOHNSON_JOHNSON": "Johnson & Johnson",
+    "BESTBUY": "Best Buy", "CVSHEALTH": "CVS Health", "AES": "AES",
+    "ACTIVISIONBLIZZARD": "Activision Blizzard", "GENERALMILLS": "General Mills", "JPMORGAN": "JPMorgan Chase",
 }
 
 # Fresh held-out test (added after the v1 report run): the 12 remaining FinanceBench filings with two
@@ -22,5 +22,3 @@ FRESH_DOC_IDS = [
     "CORNING_2022_10K", "GENERALMILLS_2020_10K", "JOHNSON_JOHNSON_2022Q4_EARNINGS", "JPMORGAN_2021Q1_10Q",
     "PEPSICO_2023_8K_dated-2023-05-30", "ULTABEAUTY_2023_10K", "VERIZON_2021_10K",
 ]
-COMPANY.update({"ACTIVISIONBLIZZARD": "Activision Blizzard", "ADOBE": "Adobe", "AMAZON": "Amazon", "BLOCK": "Block",
-                "CORNING": "Corning", "GENERALMILLS": "General Mills", "JPMORGAN": "JPMorgan Chase"})

@@ -8,6 +8,7 @@ import numpy as np
 
 import config
 from eval.build_questions import load_questions
+from eval.stats import RESULTS
 from rag.retrieval.hybrid import hybrid_search
 from rag.retrieval.rerank import rerank
 from rag.retrieval.shortlist import shortlist
@@ -33,9 +34,8 @@ def main():
             "gold_doc_in_shortlist": q["doc_id"] in docs,
             "gold_doc_top1": bool(docs) and docs[0] == q["doc_id"],
         })
-    out = config.ROOT / "eval" / "results"
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "retrieval_check.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
+    RESULTS.mkdir(parents=True, exist_ok=True)
+    (RESULTS / "retrieval_check.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
     for label in (None, "lookup", "analysis"):
         sub = [r for r in rows if label is None or r["label"] == label]
         print(f"{label or 'all':9s} n={len(sub):3d} " + "  ".join(

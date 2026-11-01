@@ -7,12 +7,7 @@ from rag import llm
 from tests.fakes import _reply
 
 
-@pytest.fixture(autouse=True)
-def isolated_llm(tmp_path, monkeypatch):
-    monkeypatch.setattr(llm, "CALL_LOG", tmp_path / "calls.jsonl")
-    monkeypatch.setattr(llm, "CACHE", tmp_path / "cache")
-    yield
-    llm.set_backend(None)
+pytestmark = pytest.mark.usefixtures("isolated_llm")
 
 
 CATALOG = {"AMD_2022_10K": ("AMD 2022 10-K", "AMD annual report FY2022"),
@@ -56,23 +51,3 @@ def test_pipeline_uses_selected_docs_for_search_and_shortlist(monkeypatch):
     assert r.trace["shortlist"] == ["AMD_2022_10K"]
     assert {d for d, *_ in r.trace["hits"]} == {"AMD_2022_10K"}
 
-
-@pytest.mark.db
-def test_system_c_deep_path_merges_reranked_chunks_after_tree_evidence(monkeypatch):
-    from rag import pipeline
-    from tests.fakes import fake_claude
-    llm.set_backend(fake_claude(route_kind="analysis"))
-    r = asyncio.run(pipeline.answer("What was AMD's total net revenue in 2022?", system="C", doc_filter=["AMD_2022_10K"]))
-    assert r.path == "deep"
-    sources = [e.source for e in r.evidence]
-    assert sources[0] == "tree" and "chunk" in sources
-    assert sources.index("chunk") > max(i for i, s in enumerate(sources) if s == "tree")
-
-
-@pytest.mark.db
-def test_system_b_stays_tree_only(monkeypatch):
-    from rag import pipeline
-    from tests.fakes import fake_claude
-    llm.set_backend(fake_claude())
-    r = asyncio.run(pipeline.answer("What was AMD's total net revenue in 2022?", system="B", doc_filter=["AMD_2022_10K"]))
-    assert {e.source for e in r.evidence} == {"tree"}

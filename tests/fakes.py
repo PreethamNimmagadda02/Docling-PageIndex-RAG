@@ -10,19 +10,19 @@ def _text(req) -> str:
     return m if isinstance(m, str) else json.dumps(m)
 
 
-def _reply(text, usage=(100, 20), stop="end_turn", content=None):
+def _reply(text, stop="end_turn", content=None):
     return {"content": content or [{"type": "text", "text": text}], "stop_reason": stop,
-            "usage": {"input_tokens": usage[0], "output_tokens": usage[1]}}
+            "usage": {"input_tokens": 100, "output_tokens": 20}}
 
 
-def fake_claude(route_kind="lookup", gate_enough=True, page_to_read="54"):
+def fake_claude(route_kind="lookup", gate_enough=True):
     def fn(req):
         prompt = _text(req)
         if req.get("tools"):  # tree-search agent
             msgs = req["messages"]
             if len(msgs) == 1:
                 return _reply("", stop="tool_use", content=[{"type": "tool_use", "id": "t1", "name": "get_page_content",
-                                                             "input": {"pages": page_to_read}}])
+                                                             "input": {"pages": "54"}}])
             tool_out = msgs[-1]["content"][0]["content"]
             m = re.search(r'<page number="(\d+)">\s*<block id="([^"]+)">', tool_out)
             ev = [{"block": m.group(2), "page": int(m.group(1)), "why": "statement"}] if m else []

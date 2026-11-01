@@ -23,8 +23,8 @@ EVAL = config.ROOT / "eval"
 OUT = EVAL / "questions.jsonl"
 REVIEW = EVAL / "labels_review.csv"
 MINE = EVAL / "my_questions.yaml"
-SPLIT_FILE = EVAL / "split.json"
-FRESH_OUT = EVAL / "fresh_questions.jsonl"  # held-out test added after the v1 report run; never tuned on   # frozen assignments: a qid's split and the smoke set never change once written
+SPLIT_FILE = EVAL / "split.json"   # frozen assignments: a qid's split and the smoke set never change once written
+FRESH_OUT = EVAL / "fresh_questions.jsonl"  # held-out test added after the v1 report run; never tuned on
 SEED = 13
 
 # Draft labels for the 32 FinanceBench questions with no question_reasoning (spec definitions:
@@ -74,8 +74,6 @@ def load_financebench(doc_ids=DOC_IDS, drafts=DRAFT_LABELS) -> list[dict]:
 
 
 def load_mine() -> list[dict]:
-    if not MINE.exists():
-        return []
     items = yaml.safe_load(MINE.read_text()) or []
     out = []
     for i, q in enumerate(items):
@@ -92,13 +90,10 @@ def load_mine() -> list[dict]:
 
 def apply_review(qs: list[dict]) -> None:
     """Write/refresh the review CSV for draft labels; apply any label the user changed there."""
-    existing = {}
-    if REVIEW.exists():
-        for r in csv.DictReader(REVIEW.open()):
-            existing[r["qid"]] = r
+    existing = {r["qid"]: r for r in csv.DictReader(REVIEW.open())} if REVIEW.exists() else {}
     rows = []
     for q in qs:
-        if q["label_source"] not in ("draft", "reviewed"):
+        if q["label_source"] != "draft":
             continue
         r = existing.get(q["qid"])
         if r and r.get("label") in ("lookup", "analysis") and r["label"] != r.get("draft_label"):
@@ -115,13 +110,7 @@ def apply_review(qs: list[dict]) -> None:
 
 
 def _frozen() -> dict:
-    if SPLIT_FILE.exists():
-        return json.loads(SPLIT_FILE.read_text())
-    if OUT.exists():  # first run after this change: adopt the split already on disk
-        rows = [json.loads(l) for l in OUT.open()]
-        return {"split": {r["qid"]: r["split"] for r in rows},
-                "smoke": sorted(r["qid"] for r in rows if r.get("smoke"))}
-    return {"split": {}, "smoke": []}
+    return json.loads(SPLIT_FILE.read_text()) if SPLIT_FILE.exists() else {"split": {}, "smoke": []}
 
 
 def split(qs: list[dict], frozen: dict) -> None:
@@ -194,6 +183,7 @@ def load_questions(split_name: str | None = None, smoke: bool = False) -> list[d
 
 if __name__ == "__main__":
     import collections
+    build_fresh()
     qs = build()
     c = collections.Counter((q["source"], q["label"], q["split"]) for q in qs)
     for k in sorted(c):

@@ -47,8 +47,8 @@ def chunk_document(doc: DoclingDocument, item_node: dict[str, str]) -> list[dict
     return out
 
 
-def embed_passages(texts: list[str], batch_size: int = 32) -> np.ndarray:
-    return embedder().encode(texts, batch_size=batch_size, normalize_embeddings=True,
+def embed_passages(texts: list[str]) -> np.ndarray:
+    return embedder().encode(texts, normalize_embeddings=True,
                              show_progress_bar=False, convert_to_numpy=True)
 
 
