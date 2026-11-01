@@ -72,3 +72,11 @@ for both v1 (git worktree at 53682d7) and v2. Spend cap raised to $20 for these 
   stopped them. Lesson: wait on a PID or a done-file, not on a process-name grep.
 - Tune half v1 config → v2: A 55.3 → 57.4, B 72.3 → 76.6, C 74.5 → 78.7; C cost $0.0056 → $0.0044.
 - FROZEN v2 at the commit that adds this section.
+- Found: the held-out run script called Python through an unquoted path; the space in "Final Year Project" split it and
+  every step failed instantly (no spend). Quoted and re-ran.
+- Held-out results (v1 → v2). Fresh test, 24 q, once each: C 70.8 → 83.3, B 79.2 → 75.0, A 50.0 → 62.5; C recall@5
+  66.7 → 83.3; C cost $0.0050 → $0.0041. Report half (optimistic for v2): C 53.2 → 85.1, B 53.2 → 72.3, A 38.3 → 57.4.
+- Regressions, reported, not fixed: single-user latency (A p50 6.7 → 10.0s, C 9.5 → 11.3s; longer answers, 3× rerank
+  candidates, one extra call); router accuracy on the report half 85.1 → 74.5; system A cost +$0.0008/q. Fixing latency
+  now would be a v3 that the already-used fresh test cannot evaluate cleanly. Faster option to test on the tune half:
+  rerank 40 → 12 (sweep: recall@5 60% vs 64%) and answer effort medium.

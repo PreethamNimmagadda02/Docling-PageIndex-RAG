@@ -6,10 +6,14 @@ and an evaluation of when PageIndex-style tree search beats hybrid vector search
 Each filing is parsed once with Docling. One adapter turns the parsed document into everything both indexes need,
 so chunks, tree sections, pages and bounding boxes share one ID space:
 
-- **Fast path** — hybrid search (pgvector HNSW + Postgres full-text, fused with RRF) → bge-reranker → evidence gate.
+- **Document selection** — one Haiku call matches the company, form and period a question names against a catalog of
+  filing titles and descriptions; search is scoped to the chosen filing(s), corpus-wide when unsure.
+- **Fast path** — hybrid search (pgvector HNSW + Postgres full-text, fused with RRF, top 60) → bge-reranker (top 12)
+  → evidence gate.
 - **Deep path** — shortlist the top 3 documents → one tree-search agent per document, in parallel, navigating a
   PageIndex-format tree with two read-only tools (`get_document_structure`, `get_page_content`).
 - **Router** — Claude Haiku 5.5 classifier (Jev pluggable) picks the path; fast answers without enough evidence escalate.
+  On the deep path, system C keeps the reranked chunks as backup evidence behind the agent's pages.
 - **Answers** cite `<cite doc page block/>`; a code check confirms every cited block was retrieved; the UI draws the
   cited block's bounding box on the page image.
 
@@ -45,7 +49,13 @@ uv run python -m eval.judge eval/runs/*_report.jsonl
 uv run python -m eval.judge --handcheck eval/runs/{A,B,C}_report.jsonl   # fill the `human` column
 uv run python -m eval.run_eval --system C --split report --no-cache   # optional: real (uncached) latency
 uv run python -m eval.stats --split report            # eval/results/results_report.md + accuracy-vs-cost chart
+# fresh held-out test: 12 more filings, 24 questions, never tuned on
+./scripts/fetch_fresh.sh && uv run python -m eval.build_questions   # download + parse; eval/fresh_questions.jsonl
+for s in A B C; do RAG_CORPUS=fresh uv run python -m eval.run_eval --system $s --split fresh; done
 ```
+
+`RAG_CORPUS=core` restricts search and document selection to the original 20 filings (used for the tune and
+report halves); `fresh` adds the 12 held-out filings.
 
 | System | What it does |
 |---|---|
@@ -58,45 +68,86 @@ Metrics: answer accuracy (LLM judge, Sonnet 5.5, hand-checked on 20 answers), pa
 cost per question, p50/p95 latency; every difference is reported with a paired-bootstrap 95% interval.
 With ~37 reported questions the intervals are wide — treat results as a pilot.
 
-## Results (report half, 47 questions, run once at commit `53682d7`)
+## Results
 
-| System | Accuracy | Lookup (n=21) | Analysis (n=26) | Page recall@5 | Cost / question |
+Two versions of the system: **v1** (frozen at `53682d7`) and **v2** (frozen at `e9c4f08`), each tuned only on the
+47-question tune half. v2 adds document selection, wider retrieval (fuse 60 → rerank 12), an answer prompt with
+standard metric definitions, sharper router definitions, and chunk backup on system C's deep path
+(`docs/decisions.md`).
+
+### Fresh held-out test — 12 new filings, 24 FinanceBench questions, never tuned on, each version run once
+
+The cleanest comparison: v1 and v2 answered the same unseen questions over a 32-filing corpus.
+
+| System | Accuracy v1 → v2 | Page recall@5 v1 → v2 | Cost / question v1 → v2 |
+|---|---|---|---|
+| A · vector only | 50.0% → **62.5%** | 50.0% → 50.0% | $0.0011 → $0.0020 |
+| B · tree only | 79.2% → 75.0% | 62.5% → **75.0%** | $0.0064 → **$0.0036** |
+| C · routed | 70.8% → **83.3%** | 66.7% → **83.3%** | $0.0050 → **$0.0041** |
+
+C v2 − C v1 = +12.5 pts [−4.2, +29.2]; C − A (v2) = +20.8 [+0.0, +41.7]. Router accuracy 91.7% in both. B's drop is
+one question (two lost, one gained) and within noise. With 24 questions none of the v2 − v1 gaps is significant on its own;
+the direction matches the report half below.
+
+### Report half — 47 questions
+
+v1 was the original one-shot run. v2 re-ran the same questions after tuning on the tune half only, so it is
+**optimistic**: this half had been run and analysed once, and v1's error analysis suggested document selection.
+
+| System | Accuracy v1 → v2 | Lookup v1 → v2 | Analysis v1 → v2 | Page recall@5 v1 → v2 | Cost / question v1 → v2 |
 |---|---|---|---|---|---|
-| A · vector only | 38.3% | 52.4% | 26.9% | 40.4% | $0.0012 |
-| A without reranker | 34.0% | 52.4% | 19.2% | 44.7% | $0.0013 |
-| B · tree only | **53.2%** | 52.4% | **53.8%** | 61.7% | $0.0064 |
-| C · routed (Haiku router + gate) | **53.2%** | 57.1% | 50.0% | 59.6% | $0.0052 |
+| A · vector only | 38.3% → 57.4% | 52.4% → 61.9% | 26.9% → 53.8% | 40.4% → 53.2% | $0.0012 → $0.0019 |
+| A without reranker | 34.0% → 55.3% | 52.4% → 66.7% | 19.2% → 46.2% | 44.7% → 48.9% | $0.0013 → $0.0020 |
+| B · tree only | 53.2% → 72.3% | 52.4% → 61.9% | 53.8% → 80.8% | 61.7% → 85.1% | $0.0064 → $0.0041 |
+| C · routed | 53.2% → **85.1%** | 57.1% → 85.7% | 50.0% → 84.6% | 59.6% → **91.5%** | $0.0052 → $0.0045 |
 
-Paired bootstrap, 95% CI: **B − A = +14.9 pts [+2.1, +27.7]**; on analysis questions **+26.9 pts [+11.5, +46.2]**;
-on lookups +0.0 [−19.0, +19.0]. C − A = +14.9 [+2.1, +27.7]; C − B = +0.0 [−10.6, +10.6] at 19% lower cost
-(C sends 74% of questions down the deep path; router accuracy 85%). Reranker: +4.3 [−6.4, +14.9], not significant.
-FinanceBench only (n=37): A 27.0%, B 43.2%, C 40.5%; the 10 hand-written report questions are near ceiling.
+Paired bootstrap, 95% CI (v2): C − A = +27.7 pts [+14.9, +40.4]; C − B = +12.8 [+4.3, +23.4]; B − A on analysis
+questions = +26.9 [+7.7, +46.2]. v2 − v1: C +31.9 [+19.1, +46.8], B +19.1 [+4.3, +34.0], A +19.1 [+6.4, +31.9].
+FinanceBench only (n=37): C 40.5% → 81.1%, B 43.2% → 67.6%, A 27.0% → 48.6%.
 
-**Reading:** tree search wins on analysis questions, where the answer needs a section that is relevant but not
-similar to the question; on single-fact lookups vector search is as good and five times cheaper. Most vector-only
-failures are retrieval misses (23 of 29); the deep path's biggest single failure is a wrong shortlist (7 of 22: the
-gold filing never reached the top 3), which points at the next fix — match the company and period named in the
-question against document titles before shortlisting (not applied: it would be tuning on the report half).
+### Tune half (where all tuning happened)
 
-Full tables: `eval/results/results_report.md`, `eval/results/error_analysis_report.md`,
-`eval/results/accuracy_vs_cost_report.png`; tune-half history in `eval/results/results_tune.md`.
+C 74.5% → 78.7%, B 72.3% → 76.6%, A 55.3% → 57.4%; C page recall@5 76.6% → 85.1%; C cost $0.0056 → $0.0044.
 
-**Caveats.** A pilot: 47 reported questions give wide intervals. The judge (Sonnet 5.5) is not yet hand-checked —
-fill the `human` column of `eval/handcheck.csv` and rerun `eval.stats`. 32 FinanceBench lookup/analysis labels and the
-20 hand-written questions are drafts to review (`eval/labels_review.csv`, `eval/my_questions.yaml`). Latency was
-measured with four systems running at once (B 20% / C 9% of calls cached), so treat p50/p95 as upper bounds. Repeated
-deep-path runs of the same question can differ (LLM sampling), which adds noise beyond the bootstrap interval. Jev
-(system D) was not run — no TypeSafe key. Total API spend for the whole build and evaluation: about $3.70.
+### What got worse
+
+- **Latency.** Measured one question at a time, uncached, on 6 fresh questions: A p50 6.7s → 10.0s, C 9.5s → 11.3s.
+  The time goes to longer answers (step-by-step calculations and more context: about 1.2k → 1.6k output tokens),
+  reranking 3× more candidates (+~1.7s), and one extra Haiku call for document selection. (The p50/p95 columns in
+  `eval/results/results_*.md` were measured with several runs sharing the GPU; use these numbers instead.)
+- **Router accuracy** on the report half fell from 85.1% to 74.5% after the router definitions changed (tune half:
+  78.7% → 83.0%; fresh: unchanged at 91.7%). Routing errors now cost less, because C keeps the reranked chunks on the
+  deep path and the gate escalates weak fast answers.
+- **System A's cost** rose (+$0.0008/q) from the larger context; B and C got cheaper because document selection
+  sends one tree agent instead of three.
+
+### Reading
+
+Tree search wins where answers need a section that is relevant but not similar to the question: analysis questions
+on the report half (+26.9 pts for B over A). Most vector-only failures are retrieval misses. In v1 the deep path's
+biggest failure was searching the wrong filing; document selection now picks the gold filing first for 45/47 tune and
+22/24 fresh questions. The routed system with chunk backup (C) is the best overall system at below B's cost. Remaining C
+failures are mostly reasoning over evidence it already has (metric definitions, period conventions).
+
+Full tables: `eval/results/results_{tune,report,fresh}.md`, `eval/results/error_analysis_{report,fresh}.md`,
+`eval/results/accuracy_vs_cost_{report,fresh}.png`.
+
+**Caveats.** A pilot: 47 report questions and 24 fresh ones give wide intervals, and repeated deep-path runs can
+differ (LLM sampling). The judge (Sonnet 5.5) is not yet hand-checked: fill the `human` column of `eval/handcheck.csv`
+and rerun `eval.stats`. Draft labels still to review: 32 in `eval/labels_review.csv`, 9 fresh-test labels in
+`eval/build_questions.py` (`FRESH_DRAFT_LABELS`), and the 20 questions in `eval/my_questions.yaml`. Jev (system D) was
+not run, because there is no TypeSafe key. Total API spend for build, v1 and v2 evaluation: about $8.
 
 ## Layout
 
 ```
 ingest/   parse.py (Docling) · adapter.py (tree, block-tagged pages, bboxes, item→node) · chunk_embed.py · load.py · summarize.py · run.py
-rag/      llm.py (cache, cost log, spend cap) · retrieval/ (hybrid, rerank, shortlist) · tree/ (outline, tools, agent)
+rag/      llm.py (cache, cost log, spend cap) · retrieval/ (doc_select, hybrid, rerank, shortlist) · tree/ (outline, tools, agent)
           routing/ (Haiku router + gate, Jev router + gate) · generate/ (assemble, answer, citations) · pipeline.py
 api/      FastAPI: POST /chat (SSE), GET /page/{doc}/{n}?refs=… (highlighted PNG), GET /blocks/{doc}?ref=…
 ui/       Streamlit chat with citation panel
-eval/     build_questions · run_eval · judge · stats · questions.jsonl · labels_review.csv · my_questions.yaml
+eval/     build_questions · run_eval · judge · stats · error_analysis · retrieval_check/sweep · questions.jsonl ·
+          fresh_questions.jsonl · split.json · labels_review.csv · my_questions.yaml · results/
 tests/    adapter, outline, LLM wrapper, Jev router (fake client), pipeline A/B/C with a scripted Claude, UI, smoke set
 ```
 
