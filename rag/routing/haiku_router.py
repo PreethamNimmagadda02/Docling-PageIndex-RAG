@@ -6,8 +6,9 @@ from rag import llm
 from rag.routing.base import DocHit, RouteDecision, decide
 
 ROUTER_PROMPT = """Classify the question. Reply with JSON only: {{"kind": "lookup" or "analysis", "confidence": 0 to 1, "names_section": 0 to 1, "multi_doc": 0 to 1}}.
-lookup: one fact, figure or definition that a single passage can answer.
-analysis: comparing, combining or calculating across figures, or reasoning across sections or documents.
+lookup: one fact, figure, name or definition that a single passage states directly.
+analysis: comparing, ranking (which is highest, lowest, best or worst), combining or calculating across figures,
+judging a trend or a quality (e.g. "is X capital intensive?", "did X improve?"), or reasoning across sections or documents.
 names_section: probability the question points to a specific section, clause, note or table.
 multi_doc: probability that answering needs information from more than one document.
 

@@ -23,7 +23,8 @@ EVAL = config.ROOT / "eval"
 OUT = EVAL / "questions.jsonl"
 REVIEW = EVAL / "labels_review.csv"
 MINE = EVAL / "my_questions.yaml"
-SPLIT_FILE = EVAL / "split.json"   # frozen assignments: a qid's split and the smoke set never change once written
+SPLIT_FILE = EVAL / "split.json"
+FRESH_OUT = EVAL / "fresh_questions.jsonl"  # held-out test added after the v1 report run; never tuned on   # frozen assignments: a qid's split and the smoke set never change once written
 SEED = 13
 
 # Draft labels for the 32 FinanceBench questions with no question_reasoning (spec definitions:
@@ -46,11 +47,17 @@ def fb_label(reasoning: str | None) -> str | None:
     return "lookup" if reasoning.strip() == "Information extraction" else "analysis"
 
 
-def load_financebench() -> list[dict]:
+# Draft labels for the 9 unlabeled fresh-test questions (same definitions as above).
+FRESH_DRAFT_LABELS = {"00591": "analysis", "00651": "analysis", "01484": "analysis", "00299": "analysis",
+                      "02119": "analysis", "00705": "analysis", "00882": "analysis", "00859": "analysis",
+                      "02024": "lookup"}
+
+
+def load_financebench(doc_ids=DOC_IDS, drafts=DRAFT_LABELS) -> list[dict]:
     rows = [json.loads(l) for l in open(config.FB_DIR / "financebench_open_source.jsonl")]
     out = []
     for q in rows:
-        if q["doc_name"] not in DOC_IDS:
+        if q["doc_name"] not in doc_ids:
             continue
         short = q["financebench_id"][-5:]
         label = fb_label(q["question_reasoning"])
@@ -59,7 +66,7 @@ def load_financebench() -> list[dict]:
             "question": q["question"], "answer": q["answer"], "justification": q.get("justification") or "",
             # FinanceBench pages count from 0; Docling counts from 1.
             "gold_pages": sorted({e["evidence_page_num"] + 1 for e in q["evidence"] if e["doc_name"] == q["doc_name"]}),
-            "label": label or DRAFT_LABELS[short],
+            "label": label or drafts[short],
             "label_source": "question_reasoning" if label else "draft",
             "question_type": q["question_type"],
         })
@@ -163,7 +170,20 @@ def build() -> list[dict]:
     return qs
 
 
+def build_fresh() -> list[dict]:
+    from ingest.corpus import FRESH_DOC_IDS
+    qs = load_financebench(FRESH_DOC_IDS, FRESH_DRAFT_LABELS)
+    for q in qs:
+        q["split"], q["smoke"], q["source"] = "fresh", False, "financebench_fresh"
+    with FRESH_OUT.open("w") as f:
+        for q in sorted(qs, key=lambda q: q["qid"]):
+            f.write(json.dumps(q) + "\n")
+    return qs
+
+
 def load_questions(split_name: str | None = None, smoke: bool = False) -> list[dict]:
+    if split_name == "fresh":
+        return [json.loads(l) for l in FRESH_OUT.open()]
     qs = [json.loads(l) for l in OUT.open()]
     if split_name:
         qs = [q for q in qs if q["split"] == split_name]

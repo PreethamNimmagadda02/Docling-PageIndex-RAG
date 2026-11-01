@@ -18,6 +18,7 @@ from rag.db import connect
 from rag.generate.answer import generate, rewrite
 from rag.generate.assemble import assemble, hits_to_evidence
 from rag.generate.citations import check_citations
+from rag.retrieval.doc_select import corpus_docs, select_docs
 from rag.retrieval.hybrid import hybrid_search
 from rag.retrieval.shortlist import shortlist
 from rag.routing.base import DocHit, make_gate, make_router
@@ -58,13 +59,18 @@ def interleave(lists: list[list]) -> list:
     return out
 
 
+def hint_pages(hits: list, doc_id: str, n: int = 6) -> list[int]:
+    return list(dict.fromkeys(p for h in hits if h.doc_id == doc_id for p in h.pages))[:n]
+
+
 async def deep_path(q: str, hits: list, history, doc_filter, trace: dict) -> list[Evidence]:
     ranked = shortlist(hits)
-    if doc_filter:  # a document the user picked skips the shortlist step
+    if doc_filter:  # a document the user (or the document selector) picked skips the shortlist step
         hint_map = dict(ranked)
         ranked = [(d, hint_map.get(d, [])) for d in doc_filter[:config.SHORTLIST_DOCS]]
     docs = [d for d, _ in ranked]
-    outcomes = await asyncio.gather(*(tree_search(d, q, history=history, hints=h, allowed=set(docs))
+    outcomes = await asyncio.gather(*(tree_search(d, q, history=history, hints=h, hint_pages=hint_pages(hits, d),
+                                                  allowed=set(docs))
                                       for d, h in ranked), return_exceptions=True)
     for o in outcomes:  # spend-cap / missing-key errors must still stop the run
         if isinstance(o, (llm.SpendCapExceeded, llm.LLMUnavailable)):
@@ -89,7 +95,18 @@ async def answer(question: str, history: list[dict] | None = None, doc_filter: l
 
     q, _ = await rewrite(question, history)
     trace["standalone_question"] = q
-    hits = await asyncio.to_thread(_search, q, doc_filter)
+    pinned = doc_filter or None
+    if not pinned and config.DOC_SELECT:
+        sel = await select_docs(q)
+        trace["doc_select"] = {"doc_ids": sel.doc_ids, "confidence": sel.confidence}
+        pinned = sel.doc_ids or None
+    route_task = None
+    if system in ("C", "D"):
+        router = make_router("jev" if system == "D" else config.ROUTER_BACKEND)
+        if pinned:  # the filing is known: route concurrently with the search
+            meta = doc_meta()
+            route_task = asyncio.create_task(router.route(q, [meta[d] for d in pinned if d in meta]))
+    hits = await asyncio.to_thread(_search, q, pinned or corpus_docs())
     trace["hits"] = [(h.doc_id, h.pages, h.node_id, round(h.score, 4)) for h in hits]
 
     if system == "A":
@@ -99,7 +116,9 @@ async def answer(question: str, history: list[dict] | None = None, doc_filter: l
     else:
         meta = doc_meta()
         doc_hits = [meta[d] for d, _ in shortlist(hits, n=5) if d in meta]
-        decision = await make_router("jev" if system == "D" else config.ROUTER_BACKEND).route(q, doc_hits)
+        if route_task is None:
+            route_task = asyncio.create_task(router.route(q, doc_hits))
+        decision = await route_task
         path = decision.path
         trace["route"] = {"kind": decision.kind, "confidence": decision.confidence, **decision.signals}
     emit("route", path)
@@ -116,7 +135,16 @@ async def answer(question: str, history: list[dict] | None = None, doc_filter: l
                 path = "fast->deep"
                 emit("route", path)
     if path != "fast":
-        evidence = await deep_path(q, hits, history, doc_filter, trace)
+        if system in ("C", "D") and config.MERGE_CHUNKS_IN_DEEP:
+            # Routed systems keep the reranked chunks as backup evidence behind the tree agent's pages
+            # (reranking runs while the agents work, so it adds no latency).
+            chunk_task = None if evidence else asyncio.create_task(asyncio.to_thread(
+                lambda: hits_to_evidence(_rerank(q, hits))))
+            tree_ev = await deep_path(q, hits, history, pinned, trace)
+            chunk_ev = evidence or await chunk_task
+            evidence = tree_ev + chunk_ev
+        else:
+            evidence = await deep_path(q, hits, history, pinned, trace)
 
     context, included = await asyncio.to_thread(assemble, evidence)
     r = await generate(q, context, on_text=lambda t: emit("token", t))

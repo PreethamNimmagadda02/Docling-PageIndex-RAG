@@ -48,3 +48,27 @@ Recorded during the build (plan: `~/.opencode/plan/rag-docling-pageindex-local-p
 - Day 6: Ruling: API default port 8077 (8000 is held by a local DynamoDB on this machine) — cost if wrong: one env/flag.
 - Day 7: complete — README results + caveats, accuracy-vs-cost chart, live end-to-end check (API + headless UI with real Claude) passed. Total API spend ≈ $3.70.
 - Pending (user): fill eval/handcheck.csv `human` column; review eval/labels_review.csv and eval/my_questions.yaml.
+
+## v2 — "improve all the metrics" (2026-11-01/02)
+
+Evaluation protocol chosen by the user: tune on the tune half only; re-run the already-used report half as a labelled v2
+next to the original v1; add a never-seen fresh test (12 more FinanceBench filings, 1,586 pages, 24 questions) run once
+for both v1 (git worktree at 53682d7) and v2. Spend cap raised to $20 for these runs (env SPEND_CAP_USD=20).
+
+- Ruling: document selection — one Haiku call picks the filing(s) a question names from a catalog of titles and
+  descriptions; search and tree search are scoped to them; corpus-wide fallback below confidence 0.5. Tune half:
+  gold filing picked first 45/47 (v1 shortlist ranked it first 38/47). — cost if wrong: DOC_SELECT=0.
+- Ruling: retrieval widened to fuse 60 → rerank to 12 (was 20 → 8). LLM-free sweep on the tune half: recall@5 55% → 64%,
+  gold page in the answer context 62% → 68%. bge-reranker-v2-m3 tested: +4 pts in-context at 3× rerank time — not adopted.
+- Ruling: answer prompt — direct answer first; compute requested metrics from their inputs instead of declaring them
+  missing; standard metric definitions (quick ratio, gross margin, effective tax rate with signs, net income
+  attributable, capital intensity); one verdict for judgement questions. Answer effort medium → high (p50 answer
+  latency unchanged, cost per answer unchanged). Tune half, C: 70.2% → 78.7%.
+- Ruling: router definitions — ranking ("which is highest/worst") and judgement questions are analysis.
+- Ruling: system C keeps the reranked chunks as backup evidence after the tree agent's pages on the deep path (B stays
+  tree-only, so the B vs A comparison is unchanged in kind). Tune half, C recall@5 76.6% → 85.1%, +$0.0005/q.
+- Ruling: routing runs concurrently with search when the filing is already known.
+- Found: two wait loops matched their own command lines (`grep "[r]un_eval"` sees the waiting shell) and never ended;
+  stopped them. Lesson: wait on a PID or a done-file, not on a process-name grep.
+- Tune half v1 config → v2: A 55.3 → 57.4, B 72.3 → 76.6, C 74.5 → 78.7; C cost $0.0056 → $0.0044.
+- FROZEN v2 at the commit that adds this section.

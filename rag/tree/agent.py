@@ -75,7 +75,8 @@ def _run_tool(doc_id: str, name: str, args: dict, allowed: set[str], pages_read:
 
 
 async def tree_search(doc_id: str, question: str, *, history: list[dict] | None = None,
-                      hints: list[str] | None = None, budget: int = config.AGENT_TOOL_BUDGET,
+                      hints: list[str] | None = None, hint_pages: list[int] | None = None,
+                      budget: int = config.AGENT_TOOL_BUDGET,
                       allowed: set[str] | None = None) -> TreeResult:
     allowed = allowed if allowed is not None else {doc_id}
     tree = load_tree(doc_id)
@@ -84,7 +85,9 @@ async def tree_search(doc_id: str, question: str, *, history: list[dict] | None 
     with connect() as conn:
         num_pages = conn.execute("SELECT num_pages FROM documents WHERE doc_id = %s", (doc_id,)).fetchone()[0]
     prompt = AGENT_PROMPT.format(title=title, num_pages=num_pages, outline=outline_for_prompt(tree),
-                                 hint_node_ids=", ".join(hints or []) or "(none)", budget=budget,
+                                 hint_node_ids=(", ".join(hints or []) or "(none)")
+                                 + (f" (pages {', '.join(map(str, hint_pages))})" if hint_pages else ""),
+                                 budget=budget,
                                  conversation=_conversation(history), question=question)
     messages: list[dict] = [{"role": "user", "content": prompt}]
     res = TreeResult(doc_id=doc_id, evidence=[], pages_read=[], calls=0)

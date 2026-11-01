@@ -117,7 +117,8 @@ def write_report(split: str) -> Path:
     runs = load(split)
     table = summarize(runs)
     names = sorted(runs)
-    pairs = [(a, b) for a, b in [("B", "A"), ("C", "A"), ("C", "B"), ("D", "C"), ("A", "A-norerank")]]
+    pairs = [("B", "A"), ("C", "A"), ("C", "B"), ("D", "C"), ("A", "A-norerank"),
+             ("A", "A-v1"), ("B", "B-v1"), ("C", "C-v1"), ("C", "B-v1")]  # v2 vs the frozen v1 system
     comp = comparisons(runs, pairs)
     RESULTS.mkdir(parents=True, exist_ok=True)
     lines = [f"# Results — {split} split", "",

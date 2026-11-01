@@ -59,7 +59,7 @@ async def run(system: str, questions: list[dict], out_path, concurrency: int, do
                            retrieved_pages=[list(p) for p in r.retrieved_pages],
                            citations=[{k: v for k, v in asdict(c).items() if k != "block_text"} for c in r.citations],
                            cached_calls=r.trace["llm"]["cached_calls"], llm_calls=r.trace["llm"]["calls"],
-                           trace={k: r.trace.get(k) for k in ("standalone_question", "route", "gate", "shortlist", "tree", "tree_errors",
+                           trace={k: r.trace.get(k) for k in ("standalone_question", "doc_select", "route", "gate", "shortlist", "tree", "tree_errors",
                                                          "answer_stop_reason")})
             except Exception as e:  # recorded; rerun picks it up again
                 row.update(error=f"{type(e).__name__}: {e}", latency=time.time() - t0)
@@ -77,7 +77,7 @@ async def run(system: str, questions: list[dict], out_path, concurrency: int, do
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--system", required=True, choices=["A", "B", "C", "D"])
-    ap.add_argument("--split", default="tune", choices=["tune", "report", "all"])
+    ap.add_argument("--split", default="tune", choices=["tune", "report", "fresh", "all"])
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--no-rerank", action="store_true")
     ap.add_argument("--doc-filter", action="store_true", help="pin each question's gold filing")

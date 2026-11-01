@@ -47,9 +47,12 @@ RERANK_MODEL = "BAAI/bge-reranker-base"
 RERANK = _env("RERANK", "1") == "1"
 
 # Retrieval
+DOC_SELECT = _env("DOC_SELECT", "1") == "1"   # pick the filing(s) a question names before searching
+DOC_SELECT_MIN_CONFIDENCE = 0.5
+CORPUS = _env("RAG_CORPUS", "all")            # core (20 filings) | fresh (core + held-out) | all loaded
 HYBRID_K = 50          # per-arm candidates
-HYBRID_TOP = 20        # fused results
-RERANK_TOP = 8
+HYBRID_TOP = 60        # fused results (reranked down to RERANK_TOP); tune-half sweep: 20 -> 60
+RERANK_TOP = 12        # tune-half sweep: recall@5 55% -> 64%, gold page in context 62% -> 68%
 SHORTLIST_DOCS = 3
 RRF_K = 60
 
@@ -67,6 +70,8 @@ GATE_BACKEND = _env("GATE_BACKEND", "haiku")
 ROUTER_MIN_CONFIDENCE = 0.5
 LONG_DOC_PAGES = 40
 GATE_THRESHOLD = 0.8   # tuned on the tune half: wrong fast answers scored 0.6-0.7
+
+MERGE_CHUNKS_IN_DEEP = True  # C/D: reranked chunks follow tree evidence in the context
 
 # Generation
 CONTEXT_TOKEN_BUDGET = 12_000
