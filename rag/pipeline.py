@@ -49,17 +49,33 @@ def _rerank(q: str, hits: list):
         return rerank(q, hits)
 
 
+def interleave(lists: list[list]) -> list:
+    """Round-robin across documents so one filing cannot use up the context budget."""
+    out, i = [], 0
+    while any(i < len(x) for x in lists):
+        out.extend(x[i] for x in lists if i < len(x))
+        i += 1
+    return out
+
+
 async def deep_path(q: str, hits: list, history, doc_filter, trace: dict) -> list[Evidence]:
     ranked = shortlist(hits)
     if doc_filter:  # a document the user picked skips the shortlist step
         hint_map = dict(ranked)
         ranked = [(d, hint_map.get(d, [])) for d in doc_filter[:config.SHORTLIST_DOCS]]
     docs = [d for d, _ in ranked]
-    results = await asyncio.gather(*(tree_search(d, q, history=history, hints=h, allowed=set(docs))
-                                     for d, h in ranked))
+    outcomes = await asyncio.gather(*(tree_search(d, q, history=history, hints=h, allowed=set(docs))
+                                      for d, h in ranked), return_exceptions=True)
+    for o in outcomes:  # spend-cap / missing-key errors must still stop the run
+        if isinstance(o, (llm.SpendCapExceeded, llm.LLMUnavailable)):
+            raise o
+    results = [o for o in outcomes if not isinstance(o, BaseException)]
+    errors = {d: f"{type(o).__name__}: {o}" for (d, _), o in zip(ranked, outcomes) if isinstance(o, BaseException)}
     trace["shortlist"] = docs
     trace["tree"] = summarize_steps(results)
-    return [e for r in results for e in r.evidence]  # documents in shortlist order
+    if errors:
+        trace["tree_errors"] = errors
+    return interleave([r.evidence for r in results])  # shortlist order, round-robin
 
 
 async def answer(question: str, history: list[dict] | None = None, doc_filter: list[str] | None = None,
@@ -83,7 +99,7 @@ async def answer(question: str, history: list[dict] | None = None, doc_filter: l
     else:
         meta = doc_meta()
         doc_hits = [meta[d] for d, _ in shortlist(hits, n=5) if d in meta]
-        decision = await make_router("jev" if system == "D" else "haiku").route(q, doc_hits)
+        decision = await make_router("jev" if system == "D" else config.ROUTER_BACKEND).route(q, doc_hits)
         path = decision.path
         trace["route"] = {"kind": decision.kind, "confidence": decision.confidence, **decision.signals}
     emit("route", path)
@@ -93,7 +109,8 @@ async def answer(question: str, history: list[dict] | None = None, doc_filter: l
         top = await asyncio.to_thread(_rerank, q, hits)
         evidence = await asyncio.to_thread(hits_to_evidence, top)
         if system in ("C", "D"):
-            g = await make_gate("jev" if system == "D" else "haiku").enough(q, [e.text for e in evidence])
+            gate = make_gate("jev" if system == "D" else config.GATE_BACKEND)
+            g = await gate.enough(q, [h.text for h in top])  # the reranked chunks themselves
             trace["gate"] = {"enough": g.enough, "score": g.score}
             if not g.enough:
                 path = "fast->deep"
@@ -103,6 +120,7 @@ async def answer(question: str, history: list[dict] | None = None, doc_filter: l
 
     context, included = await asyncio.to_thread(assemble, evidence)
     r = await generate(q, context, on_text=lambda t: emit("token", t))
+    trace["answer_stop_reason"] = r.stop_reason  # "max_tokens" = truncated answer
     cites = await asyncio.to_thread(check_citations, r.text, included)
     retrieved = list(dict.fromkeys((e.doc_id, p) for e in evidence for p in (e.pages or [e.page])))
     res = AnswerResult(question=question, answer=r.text, citations=cites, retrieved_pages=retrieved, path=path,

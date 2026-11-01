@@ -113,17 +113,23 @@ async def tree_search(doc_id: str, question: str, *, history: list[dict] | None 
 
     try:
         parsed = llm.parse_json(final_text)
-        items = parsed.get("evidence", []) if isinstance(parsed, dict) else []
-        res.missing = parsed.get("missing", "") if isinstance(parsed, dict) else ""
     except ValueError:
-        items = []
-    res.evidence = _resolve(doc_id, tree, items, res.pages_read)
+        parsed = None
+    if isinstance(parsed, dict):
+        raw = parsed.get("evidence")
+        items = [it for it in raw if isinstance(it, dict)] if isinstance(raw, list) else []
+        res.missing = str(parsed.get("missing") or "")
+        fallback = False  # the agent answered: an empty list means "nothing relevant in this filing"
+    else:
+        items, fallback = [], True  # unparseable reply: keep the last pages it read
+    res.evidence = _resolve(doc_id, tree, items, res.pages_read if fallback else [])
     return res
 
 
-def _resolve(doc_id: str, tree: list, items: list[dict], pages_read: list[int]) -> list[Evidence]:
+def _resolve(doc_id: str, tree: list, items: list[dict], fallback_pages: list[int]) -> list[Evidence]:
     """Turn the agent's {block, page, why} list into page evidence (full block-tagged pages,
-    so the answer model sees the cited block in context). Falls back to the last pages read."""
+    so the answer model sees the cited block in context). `fallback_pages` (the last pages read)
+    are used only when the agent's reply could not be parsed."""
     notes: dict[int, list[str]] = {}
     for it in items:
         try:
@@ -131,8 +137,8 @@ def _resolve(doc_id: str, tree: list, items: list[dict], pages_read: list[int]) 
         except (TypeError, ValueError):
             continue
         notes.setdefault(page, []).append(f'{it.get("block", "")}: {it.get("why", "")}'.strip(": "))
-    pages = list(notes) or pages_read[-3:]
-    md = page_markdown(doc_id, pages)
+    pages = list(notes) or fallback_pages[-3:]
+    md = page_markdown(doc_id, pages) if pages else {}
     out = []
     for p in pages:
         if p in md:

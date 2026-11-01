@@ -33,7 +33,7 @@ No API key yet? `RAG_FAKE_LLM=1` swaps Claude for a scripted stand-in so the API
 ## Evaluation
 
 ```bash
-uv run python -m eval.build_questions                 # frozen 50/50 tune/report split (eval/questions.jsonl)
+uv run python -m eval.build_questions                 # split frozen in eval/split.json; relabeling never moves a question
 uv run pytest tests/test_smoke.py -m llm -s           # 10-question smoke set, after every prompt/threshold change
 for s in A B C; do uv run python -m eval.run_eval --system $s --split tune; done
 uv run python -m eval.judge eval/runs/*_tune.jsonl
@@ -43,6 +43,7 @@ for s in A B C; do uv run python -m eval.run_eval --system $s --split report; do
 uv run python -m eval.run_eval --system A --split report --no-rerank     # reranker ablation
 uv run python -m eval.judge eval/runs/*_report.jsonl
 uv run python -m eval.judge --handcheck eval/runs/{A,B,C}_report.jsonl   # fill the `human` column
+uv run python -m eval.run_eval --system C --split report --no-cache   # optional: real (uncached) latency
 uv run python -m eval.stats --split report            # eval/results/results_report.md + accuracy-vs-cost chart
 ```
 
@@ -50,8 +51,8 @@ uv run python -m eval.stats --split report            # eval/results/results_rep
 |---|---|
 | A. Vector only | Fast path for every question |
 | B. Tree only | Deep path for every question |
-| C. Routed (Haiku) | Haiku router + evidence gate |
-| D. Routed (Jev) | Jev router + gate — only when `typesafe-sdk` and `TYPESAFE_API_KEY` are present (`uv sync --extra jev`, `ROUTER_BACKEND=jev`) |
+| C. Routed (Haiku) | Router + evidence gate from `ROUTER_BACKEND` / `GATE_BACKEND` (default `haiku`) |
+| D. Routed (Jev) | Jev router + Jev gate — registered only when `typesafe-sdk` and `TYPESAFE_API_KEY` are present (`uv sync --extra jev`) |
 
 Metrics: answer accuracy (LLM judge, Sonnet 5.5, hand-checked on 20 answers), page recall@5, router accuracy,
 cost per question, p50/p95 latency; every difference is reported with a paired-bootstrap 95% interval.

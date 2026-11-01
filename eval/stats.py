@@ -28,29 +28,49 @@ def paired_bootstrap(a, b, n: int = 10_000, seed: int = 0):
 
 def page_hit(row: dict, k: int = 5) -> bool:
     """Evidence page (any gold page of the gold filing) among the first k retrieved pages."""
-    top = [tuple(p) for p in row.get("retrieved_pages", [])][:k]
-    return any((row["doc_id"], g) in top for g in row["gold_pages"])
+    top = [tuple(p) for p in row.get("retrieved_pages") or []][:k]
+    return any((row.get("doc_id"), g) in top for g in row.get("gold_pages") or [])
+
+
+def scored(r: dict) -> bool:
+    """Counts toward accuracy: judged rows, plus run errors (a crash is a wrong answer)."""
+    return bool(r.get("error")) or r.get("correct") is not None
+
+
+def is_correct(r: dict) -> bool:
+    return not r.get("error") and r.get("correct") is True
 
 
 def load(split: str) -> dict[str, dict[str, dict]]:
+    """Judged rows per run, restricted to questions currently in `split`; label/gold come from the
+    current question file (labels may have been reviewed after the run)."""
+    from eval.build_questions import load_questions
+    current = {q["qid"]: q for q in load_questions(split)}
     runs = {}
     for p in sorted(RUNS.glob(f"*_{split}.judged.jsonl")):
         name = p.name.split(f"_{split}")[0]
-        runs[name] = {json.loads(l)["qid"]: json.loads(l) for l in p.open()}
+        rows = {}
+        for line in p.open():
+            r = json.loads(line)
+            if r["qid"] in current:
+                q = current[r["qid"]]
+                rows[r["qid"]] = {**r, "label": q["label"], "doc_id": q["doc_id"], "gold_pages": q["gold_pages"]}
+        runs[name] = rows
     return runs
 
 
 def summarize(runs: dict[str, dict[str, dict]]) -> list[dict]:
     table = []
     for name, rows in runs.items():
-        ok = [r for r in rows.values() if r.get("correct") is not None]
-        row = {"system": name, "n": len(ok), "errors": len(rows) - len(ok)}
+        sc = [r for r in rows.values() if scored(r)]
+        ok = [r for r in sc if not r.get("error")]
+        row = {"system": name, "n": len(sc), "errors": len(sc) - len(ok), "judge_failures": len(rows) - len(sc)}
         for label in (None, "lookup", "analysis"):
-            sub = [r for r in ok if label is None or r["label"] == label]
+            sub = [r for r in sc if label is None or r["label"] == label]
             key = label or "all"
-            row[f"acc_{key}"] = np.mean([r["correct"] for r in sub]) if sub else float("nan")
+            row[f"acc_{key}"] = np.mean([is_correct(r) for r in sub]) if sub else float("nan")
             row[f"n_{key}"] = len(sub)
-        row["recall@5"] = np.mean([page_hit(r) for r in ok]) if ok else float("nan")
+        row["recall@5"] = np.mean([page_hit(r) for r in sc]) if sc else float("nan")
         row["cost_per_q"] = np.mean([r["cost"] for r in ok]) if ok else float("nan")
         lat = [r["latency"] for r in ok if r.get("cached_calls", 0) == 0] or [r["latency"] for r in ok]
         row["p50_s"], row["p95_s"] = (np.percentile(lat, 50), np.percentile(lat, 95)) if lat else (np.nan, np.nan)
@@ -69,11 +89,11 @@ def comparisons(runs: dict[str, dict[str, dict]], pairs: list[tuple[str, str]]) 
         if x not in runs or y not in runs:
             continue
         for label in (None, "lookup", "analysis"):
-            qids = sorted(q for q in runs[x] if q in runs[y] and runs[x][q].get("correct") is not None
-                          and runs[y][q].get("correct") is not None and (label is None or runs[x][q]["label"] == label))
+            qids = sorted(q for q in runs[x] if q in runs[y] and scored(runs[x][q]) and scored(runs[y][q])
+                          and (label is None or runs[x][q]["label"] == label))
             if len(qids) < 2:
                 continue
-            d, (lo, hi) = paired_bootstrap([runs[x][q]["correct"] for q in qids], [runs[y][q]["correct"] for q in qids])
+            d, (lo, hi) = paired_bootstrap([is_correct(runs[x][q]) for q in qids], [is_correct(runs[y][q]) for q in qids])
             out.append({"pair": f"{x} − {y}", "subset": label or "all", "n": len(qids), "diff": d, "lo": lo, "hi": hi})
     return out
 
@@ -103,12 +123,16 @@ def write_report(split: str) -> Path:
     lines = [f"# Results — {split} split", "",
              "| System | n | Accuracy | Lookup | Analysis | Page recall@5 | Router acc. | Deep share | Cost/q | p50 s | p95 s |",
              "|---|---|---|---|---|---|---|---|---|---|---|"]
+    notes = []
     for r in sorted(table, key=lambda r: r["system"]):
         lines.append(f"| {r['system']} | {r['n']} | {fmt(r['acc_all'])} | {fmt(r['acc_lookup'])} (n={r['n_lookup']}) | "
                      f"{fmt(r['acc_analysis'])} (n={r['n_analysis']}) | {fmt(r['recall@5'])} | {fmt(r.get('router_acc'))} | "
                      f"{fmt(r.get('deep_share'))} | ${r['cost_per_q']:.4f} | {r['p50_s']:.1f} | {r['p95_s']:.1f}"
                      f"{'' if r['latency_uncached'] else '*'} |")
-    lines += ["", "\\* latency includes cached LLM calls (re-run uncached for real latency).", "",
+        if r["errors"] or r["judge_failures"]:
+            notes.append(f"{r['system']}: {r['errors']} run error(s) counted as wrong; "
+                         f"{r['judge_failures']} judge failure(s) excluded (re-run eval.judge).")
+    lines += [""] + notes + ["", "\\* latency includes cached LLM calls (use run_eval --no-cache for real latency).", "",
               "## Paired bootstrap (95% CI, 10,000 resamples)", "", "| Difference | Subset | n | Δ accuracy | 95% CI |",
               "|---|---|---|---|---|"]
     for c in comp:

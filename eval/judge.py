@@ -45,33 +45,47 @@ def latest_rows(path: Path) -> dict[str, dict]:
     return rows
 
 
+async def grade(question: str, gold: str, justification: str, candidate: str) -> tuple[bool | None, str, float]:
+    """(correct, reason, cost). None = the judge failed (truncated or unparseable reply): excluded from
+    accuracy and reported, never silently counted as incorrect. Sonnet 5.5 thinks by default and thinking
+    counts toward max_tokens, so the budget is generous."""
+    res = await llm.acomplete([{"role": "user", "content": JUDGE_PROMPT.format(
+        question=question, gold=gold, justification=justification or "-", candidate=candidate[:6000])}],
+        model=config.JUDGE_MODEL, max_tokens=4000, effort="low", tag="judge")
+    if res.stop_reason == "max_tokens":
+        return None, "judge reply truncated (max_tokens)", res.cost
+    try:
+        v = llm.parse_json(res.text)
+    except ValueError:
+        v = None
+    verdict = str(v.get("verdict", "")).lower() if isinstance(v, dict) else ""
+    if verdict not in ("correct", "incorrect"):
+        return None, f"unparseable judge reply: {res.text[:100]!r}", res.cost
+    return verdict == "correct", str(v.get("reason", "")), res.cost
+
+
 async def judge_run(path: Path) -> Path:
     qs = {q["qid"]: q for q in load_questions()}
-    rows = latest_rows(path)
+    rows = {k: v for k, v in latest_rows(path).items() if k in qs}  # drop rows for removed questions
     out = path.with_suffix(".judged.jsonl")
 
     async def one(r):
         q = qs[r["qid"]]
         if r.get("error"):
-            return {**r, "correct": None, "judge_reason": "run error"}
-        res = await llm.acomplete([{"role": "user", "content": JUDGE_PROMPT.format(
-            question=q["question"], gold=q["answer"], justification=q.get("justification") or "-",
-            candidate=CITE.sub("", r["answer"]).strip()[:6000])}],
-            model=config.JUDGE_MODEL, max_tokens=300, effort="low", tag="judge")
-        try:
-            v = llm.parse_json(res.text)
-            ok = str(v.get("verdict", "")).lower().startswith("correct")
-            reason = v.get("reason", "")
-        except ValueError:
-            ok, reason = False, f"unparseable judge reply: {res.text[:100]}"
-        return {**r, "correct": ok, "judge_reason": reason, "judge_cost": res.cost}
+            return {**r, "correct": None, "judge_reason": "run error", "judge_error": None}
+        ok, reason, cost = await grade(q["question"], q["answer"], q.get("justification") or "",
+                                       CITE.sub("", r["answer"]).strip())
+        return {**r, "correct": ok, "judge_reason": reason, "judge_error": reason if ok is None else None,
+                "judge_cost": cost}
 
     judged = await asyncio.gather(*(one(r) for r in rows.values()))
     with out.open("w") as f:
         for r in judged:
             f.write(json.dumps(r) + "\n")
     acc = [r["correct"] for r in judged if r["correct"] is not None]
-    print(f"{out.name}: {sum(acc)}/{len(acc)} correct ({len(judged) - len(acc)} errors)")
+    fails = sum(1 for r in judged if r.get("judge_error"))
+    errs = sum(1 for r in judged if r.get("error"))
+    print(f"{out.name}: {sum(acc)}/{len(acc)} correct; {errs} run errors; {fails} judge failures")
     return out
 
 

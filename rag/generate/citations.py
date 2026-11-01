@@ -7,7 +7,8 @@ from rag.db import connect
 from rag.generate.assemble import blocks_of
 from rag.types import Citation
 
-CITE_RE = re.compile(r'<cite\s+doc="([^"]*)"\s+page="([^"]*)"(?:\s+block="([^"]*)")?\s*/?>(?:</cite>)?')
+CITE_RE = re.compile(r"<cite\b([^>]*?)/?>(?:</cite>)?")  # attributes in any order, either quote style
+ATTR_RE = re.compile(r"(\w+)\s*=\s*[\"']([^\"']*)[\"']")
 SENT_END = re.compile(r"(?<=[.!?:])\s+|\n+")
 
 
@@ -19,11 +20,10 @@ def parse_citations(answer: str) -> list[tuple[str, int, str | None, str]]:
         before = CITE_RE.sub("", answer[last:m.start()])
         sents = [s for s in SENT_END.split(before.strip()) if s.strip()]
         sentence = sents[-1].strip() if sents else (out[-1][3] if out else "")
-        try:
-            page = int(re.sub(r"\D", "", m.group(2)) or 0)
-        except ValueError:
-            page = 0
-        out.append((m.group(1), page, m.group(3) or None, sentence))
+        attrs = dict(ATTR_RE.findall(m.group(1)))
+        first = re.search(r"\d+", attrs.get("page", ""))  # page="41-43" -> 41
+        page = int(first.group()) if first else 0
+        out.append((attrs.get("doc", ""), page, attrs.get("block") or None, sentence))
         if before.strip():
             last = m.end()
     return out

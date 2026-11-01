@@ -23,6 +23,7 @@ EVAL = config.ROOT / "eval"
 OUT = EVAL / "questions.jsonl"
 REVIEW = EVAL / "labels_review.csv"
 MINE = EVAL / "my_questions.yaml"
+SPLIT_FILE = EVAL / "split.json"   # frozen assignments: a qid's split and the smoke set never change once written
 SEED = 13
 
 # Draft labels for the 32 FinanceBench questions with no question_reasoning (spec definitions:
@@ -71,9 +72,11 @@ def load_mine() -> list[dict]:
     items = yaml.safe_load(MINE.read_text()) or []
     out = []
     for i, q in enumerate(items):
+        if not q.get("qid"):
+            raise ValueError(f"my_questions.yaml entry {i} has no qid; qids must be explicit and stable")
         assert q["doc_id"] in DOC_IDS, f"unknown doc_id {q['doc_id']}"
         assert q["label"] in ("lookup", "analysis")
-        out.append({"qid": q.get("qid") or f"mine_{i:02d}", "source": "mine", "doc_id": q["doc_id"],
+        out.append({"qid": q["qid"], "source": "mine", "doc_id": q["doc_id"],
                     "question": q["question"], "answer": str(q["answer"]), "justification": q.get("notes", ""),
                     "gold_pages": sorted(int(p) for p in q["pages"]), "label": q["label"],
                     "label_source": q.get("label_source", "author"), "question_type": "hand-written"})
@@ -104,20 +107,31 @@ def apply_review(qs: list[dict]) -> None:
         w.writerows(rows)
 
 
-def split(qs: list[dict]) -> None:
-    """Stratified 50/50 by (source, label); tune gets the extra item of odd groups alternately."""
+def _frozen() -> dict:
+    if SPLIT_FILE.exists():
+        return json.loads(SPLIT_FILE.read_text())
+    if OUT.exists():  # first run after this change: adopt the split already on disk
+        rows = [json.loads(l) for l in OUT.open()]
+        return {"split": {r["qid"]: r["split"] for r in rows},
+                "smoke": sorted(r["qid"] for r in rows if r.get("smoke"))}
+    return {"split": {}, "smoke": []}
+
+
+def split(qs: list[dict], frozen: dict) -> None:
+    """Questions already in the frozen split keep it forever (relabeling never moves them). New questions
+    are assigned per (source, label) stratum to whichever half has fewer, ties by a seeded coin."""
     rng = random.Random(SEED)
-    groups: dict[tuple, list[dict]] = {}
-    for q in sorted(qs, key=lambda q: q["qid"]):
-        groups.setdefault((q["source"], q["label"]), []).append(q)
-    flip = 0
-    for key in sorted(groups):
-        g = groups[key]
-        rng.shuffle(g)
-        n_tune = len(g) // 2 + (len(g) % 2 if flip % 2 == 0 else 0)
-        flip += len(g) % 2
-        for i, q in enumerate(g):
-            q["split"] = "tune" if i < n_tune else "report"
+    assigned = frozen["split"]
+    for q in qs:
+        if q["qid"] in assigned:
+            q["split"] = assigned[q["qid"]]
+    new = sorted((q for q in qs if q["qid"] not in assigned), key=lambda q: q["qid"])
+    rng.shuffle(new)
+    for q in sorted(new, key=lambda q: (q["source"], q["label"])):
+        stratum = [x["split"] for x in qs if "split" in x and (x["source"], x["label"]) == (q["source"], q["label"])]
+        t, r = stratum.count("tune"), stratum.count("report")
+        q["split"] = "tune" if t < r else "report" if r < t else rng.choice(["tune", "report"])
+        assigned[q["qid"]] = q["split"]
 
 
 def smoke_ids(qs: list[dict], n: int = 10) -> list[str]:
@@ -135,10 +149,14 @@ def build() -> list[dict]:
     qs = load_financebench()
     apply_review(qs)
     qs += load_mine()
-    split(qs)
-    smoke = set(smoke_ids(qs))
+    frozen = _frozen()
+    split(qs, frozen)
+    if not frozen["smoke"]:
+        frozen["smoke"] = sorted(smoke_ids(qs))
+    smoke = set(frozen["smoke"])
     for q in qs:
         q["smoke"] = q["qid"] in smoke
+    SPLIT_FILE.write_text(json.dumps(frozen, indent=1, sort_keys=True))
     with OUT.open("w") as f:
         for q in sorted(qs, key=lambda q: (q["source"], q["qid"])):
             f.write(json.dumps(q) + "\n")

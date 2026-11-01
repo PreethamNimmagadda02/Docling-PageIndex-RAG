@@ -10,8 +10,10 @@ import asyncio
 import contextvars
 import hashlib
 import json
+import re
 import threading
 import time
+import uuid
 from dataclasses import dataclass, field
 from typing import Any, Awaitable, Callable
 
@@ -24,6 +26,7 @@ _spent: float | None = None
 _backend: Callable[[dict], Awaitable[dict] | dict] | None = None
 _sem: asyncio.Semaphore | None = None
 _sem_loop = None
+CACHE_READ = True  # eval --no-cache sets False to measure real latency (responses are still written)
 
 
 _scope: contextvars.ContextVar[dict | None] = contextvars.ContextVar("llm_usage_scope", default=None)
@@ -78,7 +81,10 @@ def spent() -> float:
             _spent = 0.0
             if CALL_LOG.exists():
                 for line in CALL_LOG.open():
-                    r = json.loads(line)
+                    try:
+                        r = json.loads(line)
+                    except json.JSONDecodeError:  # torn line from a killed process
+                        continue
                     if not r.get("cached") and not r.get("fake"):
                         _spent += r.get("cost", 0.0)
         return _spent
@@ -106,7 +112,7 @@ def _cache_get(key: str) -> dict | None:
 def _cache_put(key: str, resp: dict) -> None:
     p = CACHE / key[:2] / f"{key}.json"
     p.parent.mkdir(parents=True, exist_ok=True)
-    tmp = p.with_suffix(".tmp")
+    tmp = p.with_suffix(f".{uuid.uuid4().hex}.tmp")  # unique per writer: concurrent puts of one key are safe
     tmp.write_text(json.dumps(resp))
     tmp.replace(p)
 
@@ -175,7 +181,7 @@ async def acomplete(messages: list[dict], *, model: str | None = None, system: s
     # Scripted (fake) replies live in their own cache namespace so they can never be replayed to real runs.
     key = _key(req) if _backend is None else _key({**req, "_backend": "fake"})
     t0 = time.time()
-    cached = _cache_get(key) if use_cache else None
+    cached = _cache_get(key) if use_cache and CACHE_READ else None
     if cached is None:
         if _backend is None and spent() >= config.SPEND_CAP_USD:
             raise SpendCapExceeded(f"spend cap ${config.SPEND_CAP_USD:.2f} reached (${spent():.2f} spent)")
@@ -219,9 +225,7 @@ def complete(messages: list[dict], **kw) -> LLMResult:
 
 def parse_json(text: str) -> Any:
     """First JSON object/array in a model reply (tolerates code fences and prose)."""
-    s = text.strip()
-    if s.startswith("```"):
-        s = s.split("\n", 1)[1].rsplit("```", 1)[0]
+    s = re.sub(r"^```[A-Za-z]*\s*|\s*```$", "", text.strip())
     for opener, closer in (("{", "}"), ("[", "]")):
         i, j = s.find(opener), s.rfind(closer)
         if i != -1 and j > i:
