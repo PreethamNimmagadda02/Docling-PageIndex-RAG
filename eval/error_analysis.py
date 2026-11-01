@@ -42,7 +42,7 @@ def main(split: str) -> None:
     lines = [f"# Error analysis — {split} split", ""]
     lines += ["## Accuracy by question source", "", "| System | FinanceBench | Hand-written |", "|---|---|---|"]
     for name, rows in sorted(runs.items()):
-        fb = [is_correct(r) for q, r in rows.items() if qs[q]["source"] == "financebench"]
+        fb = [is_correct(r) for q, r in rows.items() if qs[q]["source"].startswith("financebench")]
         mine = [is_correct(r) for q, r in rows.items() if qs[q]["source"] == "mine"]
         lines.append(f"| {name} | {np.mean(fb):.1%} (n={len(fb)}) | {np.mean(mine):.1%} (n={len(mine)}) |")
     lines += ["", "Hand-written questions reuse the filings' wording, so they are easier for vector search; "

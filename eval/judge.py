@@ -65,7 +65,7 @@ async def grade(question: str, gold: str, justification: str, candidate: str) ->
 
 
 async def judge_run(path: Path) -> Path:
-    qs = {q["qid"]: q for q in load_questions()}
+    qs = {q["qid"]: q for q in load_questions() + load_questions("fresh")}
     rows = {k: v for k, v in latest_rows(path).items() if k in qs}  # drop rows for removed questions
     out = path.with_suffix(".judged.jsonl")
 

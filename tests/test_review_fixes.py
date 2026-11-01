@@ -257,3 +257,14 @@ def test_run_errors_count_as_incorrect():
             "q2": {"qid": "q2", "label": "lookup", "correct": None, "error": "RuntimeError: x", "latency": 1.0}}
     r = summarize({"A": rows})[0]
     assert r["acc_all"] == pytest.approx(0.5) and r["errors"] == 1 and r["n"] == 2
+
+
+def test_judge_handles_fresh_questions(tmp_path):
+    from eval import judge
+    from eval.build_questions import load_questions
+    q = load_questions("fresh")[0]
+    run = tmp_path / "A_fresh.jsonl"
+    run.write_text(json.dumps({"qid": q["qid"], "system": "A", "answer": "x", "error": None}) + "\n")
+    llm.set_backend(lambda req: _reply('{"verdict": "correct", "reason": "r"}'))
+    out = asyncio.run(judge.judge_run(run))
+    assert len(out.read_text().splitlines()) == 1
