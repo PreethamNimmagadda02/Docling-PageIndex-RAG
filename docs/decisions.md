@@ -100,3 +100,27 @@ all 32 filings identical, $0 API spend.
   orders — cost if wrong: ~5 lines.
 - Ruling: kept `opts.do_table_structure = True` although it is Docling's default — it mirrors the spec's parse settings
   line for line — cost if wrong: 1 line.
+
+## v3 (2026-11-02): why it exists, what changed, how it is tested
+
+**Failure analysis of v2** (C: 10 tune, 7 report, 4 fresh failures). In 19 of 21 the page with the expected answer was
+already in the context, and the best of A/B/C per question adds almost nothing over C, so routing and retrieval have
+little headroom. The failures were: metric definitions that differ from FinanceBench's (6), a different reading of the
+question (5), "the evidence is missing" for a ratio whose statements were not in the context (4), likely-wrong gold
+answers (2), other (4). FinanceBench golds also disagree with each other (quick ratio: tune golds use
+(CA - inventories)/CL, report golds use (cash + STI + AR)/CL), so no single definition fixes all.
+
+**Changes (tuned on the tune half only):**
+- Deep path adds the filing's primary statements (income, balance sheet, cash flows; 2 pages each, up to 2 filings),
+  found by section title in the tree (`rag/retrieval/statements.py`), plus 12k extra context tokens. Applies to B and C.
+- Answer prompt: financial firms (no COGS/inventory/operating margin) say so and name their metric; liquidation value
+  per share = tangible book value per share.
+- Tune half, system C: 37/47 → 39/47 (78.7% → 83.0%); B 36/47 → 37/47; C cost $0.0044 → $0.0048.
+- Rejected: Sonnet 5.5 for analysis-type answers (C 37/47, no gain, $0.032/q, 7×). Removed from the code.
+- Not done: changing the quick-ratio definition (swaps 2 right tune answers for 2 right report answers); router tuning.
+
+**Held-out test v3:** the 52 FinanceBench filings never used anywhere else, one question each
+(`eval/v3_questions.jsonl`, `RAG_CORPUS=all`, so search covers all 84 filings). v1, v2 and v3 are each run once.
+Caveat: 37 of the 52 questions are FinanceBench's "metrics-generated" calculation questions (imperative wording,
+mostly from the statements), a different mix from tune/report; read v3 results as a separate pilot, not as a
+continuation of the earlier tables. 9 questions have draft labels (`V3_DRAFT_LABELS`).

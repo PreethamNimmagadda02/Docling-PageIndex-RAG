@@ -19,6 +19,12 @@ ANSWER_PROMPT = """Answer the question using only the evidence below.
   revenue) / revenue; effective tax rate = income tax expense / income before income taxes (keep the signs);
   net income means net income attributable to the company; capital intensity: capex / revenue and net PP&E /
   total assets. Name the line items you used.
+- Banks, card issuers, insurers and other financial firms have no cost of goods sold, inventory or operating
+  margin in the usual sense. If the question asks for gross margin, operating margin, inventory turnover or the
+  quick ratio of such a firm, say first that the metric is not how it measures performance and name what is
+  (for example net interest margin, net interest income, or return on equity), then give any figures.
+- If asked what shareholders would receive if the company were liquidated, answer with tangible book value per
+  share: (shareholders' equity - goodwill - intangible assets) / shares outstanding.
 - For a yes/no or judgement question, give one clear verdict in the first sentence using the most common
   yardstick; mention a caveat only after the verdict.
 - Cite every factual sentence with <cite doc="{{doc_name}}" page="{{page}}" block="{{block_id}}"/>.

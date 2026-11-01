@@ -83,7 +83,7 @@ def test_deep_path_survives_one_failing_agent(monkeypatch):
     hits = [Hit(1, "AMD_2022_10K", None, [1], "t", 0.03), Hit(2, "BOEING_2022_10K", None, [1], "t", 0.02)]
     trace = {}
     ev = asyncio.run(pipeline.deep_path("q", hits, None, None, trace))
-    assert ev == [] and "agent blew up" in json.dumps(trace["tree_errors"])
+    assert not [e for e in ev if e.source == "tree"] and "agent blew up" in json.dumps(trace["tree_errors"])
 
 
 # I4 — split frozen across relabels; stale rows dropped; explicit qids

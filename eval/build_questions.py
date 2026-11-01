@@ -24,6 +24,7 @@ OUT = EVAL / "questions.jsonl"
 REVIEW = EVAL / "labels_review.csv"
 MINE = EVAL / "my_questions.yaml"
 SPLIT_FILE = EVAL / "split.json"   # frozen assignments: a qid's split and the smoke set never change once written
+V3_OUT = EVAL / "v3_questions.jsonl" # second held-out test: the 52 filings left over after the fresh test
 FRESH_OUT = EVAL / "fresh_questions.jsonl"  # held-out test added after the v1 report run; never tuned on
 SEED = 13
 
@@ -51,6 +52,10 @@ def fb_label(reasoning: str | None) -> str | None:
 FRESH_DRAFT_LABELS = {"00591": "analysis", "00651": "analysis", "01484": "analysis", "00299": "analysis",
                       "02119": "analysis", "00705": "analysis", "00882": "analysis", "00859": "analysis",
                       "02024": "lookup"}
+# Draft labels for the 9 unlabeled v3 held-out questions (same definitions above).
+V3_DRAFT_LABELS = {"01935": "lookup", "01936": "lookup", "00839": "analysis", "00822": "analysis",
+                   "01487": "analysis", "00394": "analysis", "02049": "analysis", "00407": "analysis",
+                   "01482": "lookup"}
 
 
 def load_financebench(doc_ids=DOC_IDS, drafts=DRAFT_LABELS) -> list[dict]:
@@ -159,20 +164,32 @@ def build() -> list[dict]:
     return qs
 
 
-def build_fresh() -> list[dict]:
-    from ingest.corpus import FRESH_DOC_IDS
-    qs = load_financebench(FRESH_DOC_IDS, FRESH_DRAFT_LABELS)
+def _build_heldout(ids: list[str], drafts: dict, out_path, split: str) -> list[dict]:
+    qs = load_financebench(ids, drafts)
     for q in qs:
-        q["split"], q["smoke"], q["source"] = "fresh", False, "financebench_fresh"
-    with FRESH_OUT.open("w") as f:
+        q["split"], q["smoke"], q["source"] = split, False, f"financebench_{split}"
+    with out_path.open("w") as f:
         for q in sorted(qs, key=lambda q: q["qid"]):
             f.write(json.dumps(q) + "\n")
     return qs
 
 
+def build_fresh() -> list[dict]:
+    from ingest.corpus import FRESH_DOC_IDS
+    return _build_heldout(FRESH_DOC_IDS, FRESH_DRAFT_LABELS, FRESH_OUT, "fresh")
+
+
+def build_v3() -> list[dict]:
+    from ingest.corpus import V3_DOC_IDS
+    return _build_heldout(V3_DOC_IDS, V3_DRAFT_LABELS, V3_OUT, "v3")
+
+
+HELDOUT = {"fresh": FRESH_OUT, "v3": V3_OUT}
+
+
 def load_questions(split_name: str | None = None, smoke: bool = False) -> list[dict]:
-    if split_name == "fresh":
-        return [json.loads(l) for l in FRESH_OUT.open()]
+    if split_name in HELDOUT:
+        return [json.loads(l) for l in HELDOUT[split_name].open()]
     qs = [json.loads(l) for l in OUT.open()]
     if split_name:
         qs = [q for q in qs if q["split"] == split_name]
@@ -184,6 +201,7 @@ def load_questions(split_name: str | None = None, smoke: bool = False) -> list[d
 if __name__ == "__main__":
     import collections
     build_fresh()
+    build_v3()
     qs = build()
     c = collections.Counter((q["source"], q["label"], q["split"]) for q in qs)
     for k in sorted(c):

@@ -40,7 +40,7 @@ def test_system_b_tree_path_reads_pages():
     seen, fake = [], fake_claude()
     llm.set_backend(lambda req: seen.append(req) or fake(req))
     r = run("B")
-    assert r.path == "deep" and {e.source for e in r.evidence} == {"tree"}
+    assert r.path == "deep" and {e.source for e in r.evidence} <= {"tree", "statements"} and r.evidence[0].source == "tree"
     assert all(q.get("betas") for q in seen if q.get("tools"))  # agent drops mismatched thinking blocks
     assert ("AMD_2022_10K", 54) in r.retrieved_pages
     assert r.trace["tree"][0]["pages_read"] == [54]

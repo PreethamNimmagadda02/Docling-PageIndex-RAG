@@ -3,6 +3,7 @@
     python -m eval.run_eval --system A --split tune
     python -m eval.run_eval --system C --smoke             # 10-question smoke set (tune half)
     python -m eval.run_eval --system A --split tune --no-rerank   # reranker ablation (run name A-norerank)
+    python -m eval.run_eval --system C --split tune --tag v3a      # run name C-v3a_tune
     python -m eval.run_eval --system D --split report      # skipped with a message unless Jev is available
 """
 from __future__ import annotations
@@ -19,8 +20,8 @@ from eval.build_questions import load_questions
 from eval.stats import RUNS
 
 
-def run_name(system: str, split: str, rerank: bool) -> str:
-    return f"{system}{'' if rerank or system == 'B' else '-norerank'}_{split}"
+def run_name(system: str, split: str, rerank: bool, tag: str = "") -> str:
+    return f"{system}{'' if rerank or system == 'B' else '-norerank'}{'-' + tag if tag else ''}_{split}"
 
 
 def git_commit() -> str | None:
@@ -70,11 +71,12 @@ async def run(system: str, questions: list[dict], out_path, concurrency: int) ->
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--system", required=True, choices=["A", "B", "C", "D"])
-    ap.add_argument("--split", default="tune", choices=["tune", "report", "fresh"])
+    ap.add_argument("--split", default="tune", choices=["tune", "report", "fresh", "v3"])
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--no-rerank", action="store_true")
     ap.add_argument("--concurrency", type=int, default=4)
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--tag", default="", help="run-name suffix, e.g. v3a -> C-v3a_tune")
     ap.add_argument("--no-cache", action="store_true", help="ignore cached LLM replies (real latency; spends again)")
     a = ap.parse_args()
 
@@ -93,11 +95,12 @@ def main():
     if a.limit:
         qs = qs[: a.limit]
     RUNS.mkdir(parents=True, exist_ok=True)
-    name = run_name(a.system, split, config.RERANK)
+    name = run_name(a.system, split, config.RERANK, a.tag)
     out = RUNS / f"{name}.jsonl"
     meta = {"name": name, "system": a.system, "split": split, "rerank": config.RERANK,
             "git_commit": git_commit(), "started": time.time(), "no_cache": a.no_cache, "models": {"fast": config.FAST_MODEL,
-            "answer": config.ANSWER_MODEL}, "thresholds": {"router_min_conf": config.ROUTER_MIN_CONFIDENCE,
+            "answer": config.ANSWER_MODEL},
+            "statements": config.STATEMENTS, "thresholds": {"router_min_conf": config.ROUTER_MIN_CONFIDENCE,
             "gate": config.GATE_THRESHOLD, "long_doc_pages": config.LONG_DOC_PAGES,
             "agent_budget": config.AGENT_TOOL_BUDGET}}
     (RUNS / f"{name}.meta.json").write_text(json.dumps(meta, indent=2))

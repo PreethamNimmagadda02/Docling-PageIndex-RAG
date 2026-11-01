@@ -71,3 +71,6 @@ GATE_THRESHOLD = 0.8   # tuned on the tune half: wrong fast answers scored 0.6-0
 
 # Generation
 CONTEXT_TOKEN_BUDGET = 12_000
+STATEMENTS = _env("STATEMENTS", "1") == "1"   # deep path adds the filing's primary financial statements
+STATEMENT_DOCS = 2                            # ... for at most this many shortlisted filings
+STATEMENTS_BUDGET = 12_000                    # extra context tokens when statements are added

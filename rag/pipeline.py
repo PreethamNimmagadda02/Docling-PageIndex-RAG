@@ -22,6 +22,7 @@ from rag.generate.citations import check_citations
 from rag.retrieval.doc_select import corpus_docs, select_docs
 from rag.retrieval.hybrid import hybrid_search
 from rag.retrieval.shortlist import shortlist
+from rag.retrieval.statements import statement_evidence
 from rag.routing.base import DocHit, make_gate, make_router
 from rag.tree.agent import summarize_steps, tree_search
 from rag.types import AnswerResult, Evidence
@@ -81,7 +82,8 @@ async def deep_path(q: str, hits: list, history, doc_filter, trace: dict) -> lis
     trace["tree"] = summarize_steps(results)
     if errors:
         trace["tree_errors"] = errors
-    return interleave([r.evidence for r in results])  # shortlist order, round-robin
+    tree_ev = interleave([r.evidence for r in results])  # shortlist order, round-robin
+    return tree_ev + (await asyncio.to_thread(statement_evidence, docs) if config.STATEMENTS else [])
 
 
 async def answer(question: str, history: list[dict] | None = None, doc_filter: list[str] | None = None,
@@ -146,7 +148,8 @@ async def answer(question: str, history: list[dict] | None = None, doc_filter: l
         else:
             evidence = await deep_path(q, hits, history, pinned, trace)
 
-    context, included = await asyncio.to_thread(assemble, evidence)
+    budget = config.CONTEXT_TOKEN_BUDGET + (config.STATEMENTS_BUDGET if any(e.source == "statements" for e in evidence) else 0)
+    context, included = await asyncio.to_thread(assemble, evidence, budget)
     r = await generate(q, context, on_text=lambda t: emit("token", t))
     trace["answer_stop_reason"] = r.stop_reason  # "max_tokens" = truncated answer
     cites = await asyncio.to_thread(check_citations, r.text, included)
