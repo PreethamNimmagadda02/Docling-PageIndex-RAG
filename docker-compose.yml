@@ -1,8 +1,8 @@
-name: finalyearproject  # pinned: compose derives volume names from this, so renaming the folder keeps the indexed data
+name: docling-pageindex-rag
 services:
   db:
     image: pgvector/pgvector:pg17
-    container_name: ragproject-db
+    container_name: docling-pageindex-rag-db
     environment:
       POSTGRES_USER: rag
       POSTGRES_PASSWORD: ragpass

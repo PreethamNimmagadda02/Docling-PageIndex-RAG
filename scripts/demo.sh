@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 docker compose up -d db
-until docker exec ragproject-db pg_isready -U rag -q; do sleep 1; done
+until docker exec docling-pageindex-rag-db pg_isready -U rag -q; do sleep 1; done
 uv run uvicorn api.main:app --port 8077 &
 API_PID=$!
 trap 'kill $API_PID 2>/dev/null' EXIT
