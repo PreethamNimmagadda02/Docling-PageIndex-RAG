@@ -1,0 +1,38 @@
+[project]
+name = "ragproject"
+version = "0.1.0"
+description = "RAG over long PDFs with Docling + PageIndex-style tree search"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "docling>=2.50",
+    "sentence-transformers>=3.0",
+    "psycopg[binary]>=3.2",
+    "pgvector>=0.3",
+    "anthropic>=0.70",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "streamlit>=1.35",
+    "httpx>=0.27",
+    "pyyaml>=6",
+    "pandas>=2.0",
+    "numpy>=1.26",
+    "python-dotenv>=1.0",
+    "pillow>=10",
+    "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+jev = ["typesafe-sdk"]
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.23"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = ["ignore::DeprecationWarning", "ignore::FutureWarning"]
+markers = ["db: needs Postgres", "llm: needs ANTHROPIC_API_KEY", "data: needs parsed filings"]
+
+[tool.uv]
+package = false

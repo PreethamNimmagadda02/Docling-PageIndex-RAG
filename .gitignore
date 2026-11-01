@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+data/pdfs/
+data/parsed/
+data/pages/
+data/cache/
+data/financebench/*.jsonl
+logs/
+.superpowers/
+.remember/
+.pytest_cache/
+eval/runs/
+*.egg-info/

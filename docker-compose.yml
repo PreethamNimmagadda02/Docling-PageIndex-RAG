@@ -1,0 +1,16 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    container_name: ragproject-db
+    environment:
+      POSTGRES_USER: rag
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-ragpass}
+      POSTGRES_DB: rag
+    command: postgres -c shared_buffers=256MB
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+volumes:
+  pgdata: {}

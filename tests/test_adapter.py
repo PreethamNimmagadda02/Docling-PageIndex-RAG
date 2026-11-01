@@ -1,0 +1,167 @@
+"""Adapter tests: synthetic DoclingDocuments always; real parsed filings when present."""
+from __future__ import annotations
+
+import json
+
+import pytest
+from docling_core.types.doc import (
+    BoundingBox, CoordOrigin, DocItemLabel, DoclingDocument, ProvenanceItem, Size,
+)
+
+import config
+from ingest.adapter import docling_to_pageindex, page_map, walk_nodes
+
+
+def _prov(page, top=700.0, bottom=680.0, text="x"):
+    return ProvenanceItem(page_no=page, charspan=(0, len(text)),
+                          bbox=BoundingBox(l=50, t=top, r=550, b=bottom, coord_origin=CoordOrigin.BOTTOMLEFT))
+
+
+def _synthetic(paginated: bool = True, pages: int = 6) -> DoclingDocument:
+    doc = DoclingDocument(name="synth")
+    if paginated:
+        for p in range(1, pages + 1):
+            doc.add_page(page_no=p, size=Size(width=600, height=800))
+    P = (lambda p, t="x": _prov(p, text=t)) if paginated else (lambda p, t="x": None)
+    doc.add_text(label=DocItemLabel.PARAGRAPH, text="cover page text", prov=P(1))
+    doc.add_title(text="Annual Report", prov=P(1))
+    doc.add_heading(text="Part I", level=1, prov=P(2))
+    doc.add_heading(text="Item 1. Business", level=2, prov=P(2))
+    doc.add_text(label=DocItemLabel.PARAGRAPH, text="business text " * 50, prov=P(2))
+    doc.add_heading(text="Item 1A. Risk Factors", level=2, prov=P(3))
+    doc.add_text(label=DocItemLabel.PARAGRAPH, text="risk text " * 50, prov=P(4))
+    doc.add_heading(text="Part II", level=1, prov=P(5))
+    doc.add_text(label=DocItemLabel.PARAGRAPH, text="financial text " * 50, prov=P(pages))
+    return doc
+
+
+def test_tree_shape_and_ranges_paginated():
+    r = docling_to_pageindex(_synthetic())
+    titles = [n["title"] for n in r["structure"]]
+    # front matter node first, then the title node that holds the two parts
+    assert titles[0] == "Front matter"
+    title_node = r["structure"][1]
+    assert title_node["title"] == "Annual Report"
+    assert [n["title"] for n in title_node["nodes"]] == ["Part I", "Part II"]
+    part1 = title_node["nodes"][0]
+    assert [n["title"] for n in part1["nodes"]] == ["Item 1. Business", "Item 1A. Risk Factors"]
+    for _, n in walk_nodes(r["structure"]):
+        assert 1 <= n["start_index"] <= n["end_index"] <= 6
+    # a section ends where the next heading at the same or higher level starts
+    business, risk = part1["nodes"]
+    assert (business["start_index"], business["end_index"]) == (2, 3)
+    assert (risk["start_index"], risk["end_index"]) == (3, 5)
+    assert part1["end_index"] == 5
+    assert r["structure"][1]["end_index"] == 6
+
+
+def test_every_item_linked_and_pages_block_tagged():
+    doc = _synthetic()
+    r = docling_to_pageindex(doc)
+    node_ids = {n["node_id"] for _, n in walk_nodes(r["structure"])}
+    for item, _ in doc.iterate_items():
+        assert r["item_node"][item.self_ref] in node_ids
+    # pre-heading cover text belongs to the front-matter node
+    assert r["item_node"]["#/texts/0"] == r["structure"][0]["node_id"]
+    p2 = next(p for p in r["pages"] if p["page_index"] == 2)["markdown"]
+    assert '<block id="#/texts/3">Item 1. Business</block>' in p2
+    # bboxes are fractions of the page with a top-left origin
+    b = next(b for b in r["blocks"] if b["ref"] == "#/texts/0")
+    x0, y0, x1, y1 = b["bbox"]
+    assert 0 <= x0 < x1 <= 1 and 0 <= y0 < y1 <= 1
+    assert y0 == pytest.approx(0.125, abs=1e-3)  # top=700 of 800 -> 100/800 from the top
+
+
+def test_non_paginated_gets_virtual_pages():
+    doc = _synthetic(paginated=False)
+    pm = page_map(doc, window_tokens=100)
+    assert max(pm.values()) > 1
+    r = docling_to_pageindex(doc)
+    assert r["blocks"] == []
+    assert all(n["start_index"] >= 1 for _, n in walk_nodes(r["structure"]))
+
+
+def test_oversized_leaf_split_into_page_windows():
+    doc = DoclingDocument(name="big")
+    for p in range(1, 41):
+        doc.add_page(page_no=p, size=Size(width=600, height=800))
+    doc.add_heading(text="Intro", level=1, prov=_prov(1))
+    doc.add_heading(text="Notes", level=1, prov=_prov(2))
+    for p in range(2, 41):
+        doc.add_text(label=DocItemLabel.PARAGRAPH, text="note words " * 400, prov=_prov(p))
+    doc.add_heading(text="Signatures", level=1, prov=_prov(40))
+    r = docling_to_pageindex(doc)
+    notes = next(n for n in r["structure"] if n["title"] == "Notes")
+    assert notes["nodes"], "Notes spans 39 pages and > 20k tokens, so it must be split"
+    spans = [(c["start_index"], c["end_index"]) for c in notes["nodes"]]
+    assert spans[0][0] == 2 and spans[-1][1] == 40
+    assert all(e - s + 1 <= config.LEAF_SPLIT_PAGES for s, e in spans)
+    # items inside the split leaf now map to the window node for their page
+    child_ids = {c["node_id"] for c in notes["nodes"]}
+    page20_ref = next(it.self_ref for it, _ in doc.iterate_items() if it.prov and it.prov[0].page_no == 20)
+    assert r["item_node"][page20_ref] in child_ids
+
+
+def test_no_headings_falls_back_to_page_windows():
+    doc = DoclingDocument(name="flat")
+    for p in range(1, 31):
+        doc.add_page(page_no=p, size=Size(width=600, height=800))
+        doc.add_text(label=DocItemLabel.PARAGRAPH, text=f"page {p} body", prov=_prov(p))
+    r = docling_to_pageindex(doc)
+    assert r["quality"]["fallback"] == "page_windows"
+    covered = sorted({p for n in r["structure"] for p in range(n["start_index"], n["end_index"] + 1)})
+    assert covered == list(range(1, 31))
+
+
+# ---------- real filings (skipped until parsed) ----------
+REAL = ["AMD_2022_10K", "BOEING_2022_10K"]
+
+
+@pytest.mark.data
+@pytest.mark.parametrize("doc_id", REAL)
+def test_real_filing(doc_id):
+    path = config.PARSED_DIR / f"{doc_id}.json"
+    if not path.exists():
+        pytest.skip(f"{doc_id} not parsed yet")
+    from docling_core.types.doc import DoclingDocument as DD
+    from ingest.chunk_embed import chunk_document
+
+    doc = DD.load_from_json(path)
+    r = docling_to_pageindex(doc)
+    n_pages = doc.num_pages()
+    nodes = [n for _, n in walk_nodes(r["structure"])]
+    assert len(nodes) >= 10
+    for n in nodes:
+        assert 1 <= n["start_index"] <= n["end_index"] <= n_pages
+    assert len(r["pages"]) == n_pages
+    assert sum('<block id="' in p["markdown"] for p in r["pages"]) >= 0.9 * n_pages
+    # every chunk is linked to a tree section
+    node_ids = {n["node_id"] for n in nodes}
+    chunks = chunk_document(doc, r["item_node"])
+    assert chunks and all(c["node_id"] in node_ids for c in chunks)
+    assert all(c["pages"] and min(c["pages"]) >= 1 for c in chunks)
+
+
+@pytest.mark.data
+def test_financebench_page_offset():
+    """FinanceBench evidence_page_num is 0-based; Docling pages are 1-based."""
+    path = config.PARSED_DIR / "AMD_2022_10K.json"
+    if not path.exists():
+        pytest.skip("AMD not parsed yet")
+    from docling_core.types.doc import DoclingDocument as DD
+    import re
+
+    doc = DD.load_from_json(path)
+    r = docling_to_pageindex(doc)
+    text = {p["page_index"]: re.sub(r"\W+", "", re.sub(r"<[^>]+>", "", p["markdown"])).lower() for p in r["pages"]}
+    qs = [json.loads(l) for l in open(config.FB_DIR / "financebench_open_source.jsonl")]
+    hits = misses = 0
+    for q in qs:
+        for ev in q["evidence"]:
+            if ev["doc_name"] != "AMD_2022_10K":
+                continue
+            probe = re.sub(r"\W+", "", ev["evidence_text"]).lower()[:60]
+            on_plus1 = probe in text.get(ev["evidence_page_num"] + 1, "")
+            hits += on_plus1
+            misses += not on_plus1
+    assert hits >= 1 and hits >= misses

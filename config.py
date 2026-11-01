@@ -1,0 +1,72 @@
+"""Central settings: paths, models, thresholds, budgets. Values come from .env when set."""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+ROOT = Path(__file__).resolve().parent
+load_dotenv(ROOT / ".env", override=False)
+
+
+def _env(name: str, default: str) -> str:
+    v = os.environ.get(name)
+    return v if v not in (None, "") else default
+
+
+# Paths (local stand-ins for S3)
+DATA = ROOT / "data"
+PDF_DIR = DATA / "pdfs"
+PARSED_DIR = DATA / "parsed"
+PAGES_DIR = DATA / "pages"
+FB_DIR = DATA / "financebench"
+CACHE_DIR = DATA / "cache"
+LOG_DIR = ROOT / "logs"
+
+DB_URL = _env("DB_URL", "postgresql://rag:ragpass@127.0.0.1:5433/rag")
+
+# Models
+FAST_MODEL = _env("FAST_MODEL", "claude-haiku-5-5")      # rewrite, router, gate, summaries, tree agent
+ANSWER_MODEL = _env("ANSWER_MODEL", "claude-haiku-5-5")  # same answer model in every system
+JUDGE_MODEL = _env("JUDGE_MODEL", "claude-sonnet-5-5")
+ANTHROPIC_BASE_URL = _env("ANTHROPIC_BASE_URL", "https://api.anthropic.com")
+# USD per million tokens (input, output); Haiku 5.5 price is for prompts <= 100K tokens
+PRICES = {
+    "claude-haiku-5-5": (0.10, 0.50),
+    "claude-sonnet-5-5": (2.00, 10.00),
+    "claude-opus-5-5": (4.00, 20.00),
+}
+SPEND_CAP_USD = float(_env("SPEND_CAP_USD", "10"))
+
+# Embeddings / reranker
+EMBED_MODEL = "BAAI/bge-small-en-v1.5"
+EMBED_DIM = 384
+EMBED_MAX_TOKENS = 512
+RERANK_MODEL = "BAAI/bge-reranker-base"
+RERANK = _env("RERANK", "1") == "1"
+
+# Retrieval
+HYBRID_K = 50          # per-arm candidates
+HYBRID_TOP = 20        # fused results
+RERANK_TOP = 8
+SHORTLIST_DOCS = 3
+RRF_K = 60
+
+# Tree search
+AGENT_TOOL_BUDGET = 8
+MAX_PAGES_PER_CALL = 3
+OUTLINE_MAX_NODES = 80
+OUTLINE_SUMMARY_WORDS = 25
+LEAF_SPLIT_PAGES = 10
+LEAF_SPLIT_TOKENS = 20_000
+
+# Routing / gate (placeholders, tuned on the tune half only)
+ROUTER_BACKEND = _env("ROUTER_BACKEND", "haiku")
+GATE_BACKEND = _env("GATE_BACKEND", "haiku")
+ROUTER_MIN_CONFIDENCE = 0.5
+LONG_DOC_PAGES = 40
+GATE_THRESHOLD = 0.6
+
+# Generation
+CONTEXT_TOKEN_BUDGET = 12_000
