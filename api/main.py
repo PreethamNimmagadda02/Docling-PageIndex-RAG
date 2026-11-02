@@ -28,12 +28,10 @@ from ingest import upload as uploads
 from rag import llm
 from rag.db import connect
 from rag.generate.citations import render
-from rag.routing.jev_router import jev_available
 from rag.storage import NotFound, page_key, pdf_key, store
 
 app = FastAPI(title="RAG over long PDFs: Docling + PageIndex")
 DOC_RE = re.compile(r"^[A-Za-z0-9_.\-]+$")
-NOT_UPLOAD = config.UPLOAD_PREFIX.replace("_", r"\_") + "%"  # LIKE pattern of upload ids
 UPLOAD_JOBS: dict[str, asyncio.Task] = {}  # running or queued indexing jobs of this server process
 _slot: asyncio.Semaphore | None = None
 
@@ -52,8 +50,8 @@ def _sse(event: str, data) -> bytes:
 @app.get("/health")
 def health():
     with connect() as conn:
-        docs = conn.execute("SELECT count(*) FROM documents WHERE doc_id NOT LIKE %s", (NOT_UPLOAD,)).fetchone()[0]
-    return {"ok": True, "documents": docs, "systems": ["A", "B", "C"] + (["D"] if jev_available() else []), "spent_usd": round(llm.spent(), 4),
+        docs = conn.execute("SELECT count(*) FROM documents WHERE doc_id NOT LIKE %s", (config.UPLOAD_LIKE,)).fetchone()[0]
+    return {"ok": True, "documents": docs, "systems": ["A", "B", "C"], "spent_usd": round(llm.spent(), 4),
             "spend_cap_usd": config.SPEND_CAP_USD}
 
 
@@ -61,7 +59,7 @@ def health():
 def documents():
     with connect() as conn:
         rows = conn.execute("SELECT doc_id, title, num_pages, description FROM documents WHERE doc_id NOT LIKE %s ORDER BY doc_id",
-                            (NOT_UPLOAD,)).fetchall()
+                            (config.UPLOAD_LIKE,)).fetchall()
     return [{"doc_id": d, "title": t, "num_pages": n, "description": desc} for d, t, n, desc in rows]
 
 

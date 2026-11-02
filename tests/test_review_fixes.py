@@ -194,9 +194,9 @@ def test_torn_log_line_tolerated():
 def test_cache_read_can_be_disabled(monkeypatch):
     calls = []
     llm.set_backend(lambda req: calls.append(1) or _reply("x"))
-    llm.complete([{"role": "user", "content": "same"}])
+    asyncio.run(llm.acomplete([{"role": "user", "content": "same"}]))
     monkeypatch.setattr(llm, "CACHE_READ", False)
-    r = llm.complete([{"role": "user", "content": "same"}])
+    r = asyncio.run(llm.acomplete([{"role": "user", "content": "same"}]))
     assert len(calls) == 2 and not r.cached
 
 
@@ -211,9 +211,9 @@ def test_range_page_and_reordered_attrs():
 
 
 
-# M11 — system C honours ROUTER_BACKEND / GATE_BACKEND
+# M11 — system C routes with the router and gate it is built from
 @pytest.mark.db
-def test_system_c_uses_configured_backends(monkeypatch):
+def test_system_c_uses_the_router_and_gate(monkeypatch):
     from rag import pipeline
     from rag.routing.base import GateDecision, RouteDecision
     from tests.fakes import fake_claude
@@ -221,6 +221,7 @@ def test_system_c_uses_configured_backends(monkeypatch):
 
     class R:
         async def route(self, q, hits):
+            seen.append("router")
             return RouteDecision(path="fast", kind="lookup", confidence=0.9)
 
     class G:
@@ -228,13 +229,11 @@ def test_system_c_uses_configured_backends(monkeypatch):
             seen.append(("passages", len(passages)))
             return GateDecision(enough=True, score=0.9)
 
-    monkeypatch.setattr(config, "ROUTER_BACKEND", "jev")
-    monkeypatch.setattr(config, "GATE_BACKEND", "jev")
-    monkeypatch.setattr(pipeline, "make_router", lambda b=None: seen.append(("router", b)) or R())
-    monkeypatch.setattr(pipeline, "make_gate", lambda b=None: seen.append(("gate", b)) or G())
+    monkeypatch.setattr(pipeline, "HaikuRouter", R)
+    monkeypatch.setattr(pipeline, "HaikuGate", G)
     llm.set_backend(fake_claude())
     asyncio.run(pipeline.answer("What was AMD's total net revenue in 2022?", system="C", doc_filter=["AMD_2022_10K"]))
-    assert ("router", "jev") in seen and ("gate", "jev") in seen
+    assert "router" in seen
     # M12 — the gate sees the same reranked chunks (8), not per-page fragments
     assert ("passages", config.RERANK_TOP) in seen
 

@@ -26,7 +26,7 @@ WITH v AS (
 )
 SELECT c.chunk_id, c.doc_id, c.node_id, c.pages, c.text, f.score
 FROM fused f JOIN chunks c USING (chunk_id) ORDER BY f.score DESC, c.chunk_id
-""".replace("{upload}", config.UPLOAD_PREFIX.replace("_", r"\_") + "%%")  # LIKE pattern of upload ids; %% = literal %
+""".replace("{upload}", config.UPLOAD_LIKE.replace("%", "%%"))  # %% = a literal % in a psycopg query
 
 
 @dataclass

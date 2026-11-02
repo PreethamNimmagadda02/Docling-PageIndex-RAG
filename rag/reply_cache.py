@@ -8,7 +8,6 @@ A broken cache must never break an answer, so a Redis error on get or put is a w
 uncached; evaluation runs check the cache first (`ping`), because a silent miss there means paying again.
 
     python -m rag.reply_cache stats
-    python -m rag.reply_cache migrate [--keep]     # data/cache/llm/*/*.json -> Redis, verified, then deleted
 """
 from __future__ import annotations
 
@@ -122,64 +121,11 @@ def reset() -> None:
         _cache = None
 
 
-def migrate(keep: bool = False, root: Path | None = None, batch: int = 500) -> dict:
-    """Copy every file of the old cache into Redis, check each value reads back identical, then delete the file."""
-    import redis
-
-    root = Path(root or config.CACHE_DIR / "llm")
-    target = RedisCache(config.REDIS_URL)
-    target.ping()
-    files = sorted(root.glob("*/*.json"))
-    stats = {"files": len(files), "moved": 0, "failed": 0}
-    for i in range(0, len(files), batch):
-        chunk, texts = [], []
-        for p in files[i:i + batch]:
-            t = p.read_text()
-            try:
-                json.loads(t)
-            except ValueError:  # a corrupt file is reported and kept, never copied
-                stats["failed"] += 1
-                print(f"  CORRUPT, kept: {p}", flush=True)
-                continue
-            chunk.append(p)
-            texts.append(t)
-        pipe = target.client.pipeline()
-        for p, t in zip(chunk, texts):
-            pipe.set(PREFIX + p.stem, t)
-        try:
-            pipe.execute()
-            back = target.client.mget([PREFIX + p.stem for p in chunk])
-        except (redis.RedisError, ValueError) as e:
-            stats["failed"] += len(chunk)
-            print(f"  batch at {i} failed: {type(e).__name__}: {e}", flush=True)
-            continue
-        for p, t, b in zip(chunk, texts, back):
-            if b is not None and b.decode() == t:
-                stats["moved"] += 1
-                if not keep:
-                    p.unlink()
-            else:
-                stats["failed"] += 1
-                print(f"  NOT VERIFIED, kept: {p}", flush=True)
-        print(f"  {min(i + batch, len(files))}/{len(files)}", flush=True)
-    if not keep:
-        for d in sorted(root.glob("**/"), reverse=True):
-            try:
-                d.rmdir()
-            except OSError:
-                pass
-    return stats
-
-
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "stats"
     if cmd == "stats":
         c = cache()
         c.ping()
         print(f"{config.CACHE_BACKEND} cache: {c.count()} replies")
-    elif cmd == "migrate":
-        res = migrate(keep="--keep" in sys.argv)
-        print(res)
-        sys.exit(1 if res["failed"] else 0)
     else:
         sys.exit(__doc__)

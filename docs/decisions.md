@@ -220,3 +220,27 @@ prompt or evaluation code changed.
 - Disk: after the move free space went 14 GB -> 6.5 GB instead of staying level: MinIO and Redis live in Docker's disk
   image (47 GB, grows, never shrinks by itself) and `~/.cache` holds 67 GB of Hugging Face models plus a 6 GB uv
   cache. Nothing outside the project was touched.
+
+## Ponytail pass 3 and one-command start
+
+- Ruling: `./scripts/demo.sh` is the single start command (Docker Desktop if needed, Postgres/MinIO/Redis, API, UI). It
+  reuses whatever is already running, and `.vscode/tasks.json` runs it when the folder is opened. Cost if wrong: one
+  prompt in VS Code ("allow automatic tasks"), or delete the `runOptions` block.
+- Ruling: removed Jev / system D. It was never run (no TypeSafe key), cost ~215 lines across 14 files and an optional
+  dependency, and `Router`/`EvidenceGate` protocols plus `make_router`/`make_gate` existed only to choose between
+  Haiku and Jev. `pipeline.answer` now builds `HaikuRouter` and `HaikuGate` directly; `ROUTER_BACKEND`, `GATE_BACKEND`,
+  `TYPESAFE_API_KEY` and the `jev` extra are gone, and the UI/API/`eval.run_eval` offer systems A, B and C. This
+  supersedes the Day 4 and "kept Jev's `swap_option_order`" rulings above. Recoverable from commit e409a57.
+- Removed finished one-off tooling: `ingest.migrate_storage` and `reply_cache.migrate` (the data/ -> MinIO/Redis move
+  is done and verified), the `md5` storage contract and 1 GB single-part transfer setting that only the migration
+  needed, the storage CLI verbs `ls`/`get`/`rm`; `scripts/heldout_compare.sh` and `scripts/ingest_group.sh`;
+  `eval/retrieval_check.py`, `eval/retrieval_sweep.py` and `eval/results/retrieval_check.jsonl` (tuning diagnostics,
+  summarised above).
+- Smaller cuts: the Streamlit reload persistence (`?up=` query parameter and resume loop; after a browser reload an
+  uploaded document is no longer listed, so remove it first with the ✕ button), `llm.complete` (tests keep a
+  three-line helper) and the unused `use_cache` argument, the bucket-creation lock (the bucket is now checked once when
+  the S3 client is built), one `config.UPLOAD_LIKE` instead of two copies of the pattern, three unused imports and an
+  unused variable.
+- Audited and kept: the `limit_upload_size` middleware (FastAPI parses the whole multipart body before the handler
+  runs, so the handler's own size check cannot stop a huge upload from being written to disk first; the middleware is
+  the only early refusal) and `import config` in `tests/test_smoke.py` (it loads `.env` on purpose).

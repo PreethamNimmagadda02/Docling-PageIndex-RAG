@@ -109,8 +109,7 @@ def fmt(x):
 def write_report(split: str) -> Path:
     runs = load(split)
     table = summarize(runs)
-    names = sorted(runs)
-    pairs = [("B", "A"), ("C", "A"), ("C", "B"), ("D", "C"), ("A", "A-norerank"),
+    pairs = [("B", "A"), ("C", "A"), ("C", "B"), ("A", "A-norerank"),
              ("A", "A-v1"), ("B", "B-v1"), ("C", "C-v1"), ("C", "B-v1"),  # current vs the frozen v1 system
              ("A", "A-v2"), ("B", "B-v2"), ("C", "C-v2"), ("C-v2", "C-v1")]  # v3 run names: A/B/C = v3
     comp = comparisons(runs, pairs)

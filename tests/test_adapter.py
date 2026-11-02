@@ -1,7 +1,6 @@
 """Adapter tests: synthetic DoclingDocuments always; real parsed filings when present."""
 from __future__ import annotations
 
-import json
 import re
 
 import pytest

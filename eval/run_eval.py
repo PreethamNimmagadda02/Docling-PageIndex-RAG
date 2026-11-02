@@ -4,7 +4,6 @@
     python -m eval.run_eval --system C --smoke             # 10-question smoke set (tune half)
     python -m eval.run_eval --system A --split tune --no-rerank   # reranker ablation (run name A-norerank)
     python -m eval.run_eval --system C --split tune --tag v3a      # run name C-v3a_tune
-    python -m eval.run_eval --system D --split report      # skipped with a message unless Jev is available
 """
 from __future__ import annotations
 
@@ -71,7 +70,7 @@ async def run(system: str, questions: list[dict], out_path, concurrency: int) ->
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--system", required=True, choices=["A", "B", "C", "D"])
+    ap.add_argument("--system", required=True, choices=["A", "B", "C"])
     ap.add_argument("--split", default="tune", choices=["tune", "report", "fresh", "v3"])
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--no-rerank", action="store_true")
@@ -81,11 +80,6 @@ def main():
     ap.add_argument("--no-cache", action="store_true", help="ignore cached LLM replies (real latency; spends again)")
     a = ap.parse_args()
 
-    if a.system == "D":
-        from rag.routing.jev_router import jev_available
-        if not jev_available():
-            print("D skipped: Jev unavailable (needs `uv sync --extra jev` and TYPESAFE_API_KEY)")
-            return
     if a.no_rerank:
         config.RERANK = False
     from rag import reply_cache

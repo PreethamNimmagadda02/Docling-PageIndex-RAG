@@ -36,15 +36,6 @@ def upload_status(doc_id: str) -> dict | None:
     return r.json() if r.status_code == 200 else None
 
 
-def remember_uploads():
-    """Keep the upload ids in the page URL so a browser reload finds the documents again."""
-    ids = list(st.session_state.uploads)
-    if ids:
-        st.query_params["up"] = ",".join(ids)
-    elif "up" in st.query_params:
-        del st.query_params["up"]
-
-
 def track(doc_id: str, box) -> dict:
     """Poll an indexing job until it ends (about a minute per 50 pages) and show its progress."""
     t0 = time.time()
@@ -62,11 +53,6 @@ def discard(doc_id: str):
         httpx.delete(f"{API}/upload/{doc_id}", timeout=30)
     except httpx.HTTPError:
         pass
-
-
-def add_upload(info: dict):
-    st.session_state.uploads[info["doc_id"]] = {"title": info["title"], "pages": info.get("pages")}
-    remember_uploads()
 
 
 def sse_events(payload: dict):
@@ -106,31 +92,12 @@ def show_citations(res: dict, key: str):
 h = health()
 docs = documents()
 st.session_state.setdefault("uploads", {})   # doc_id -> {title, pages} of this browser session's PDFs
-if "restored" not in st.session_state:       # a reload keeps the ids in the URL (?up=id1,id2)
-    st.session_state.restored = True
-    for d in filter(None, st.query_params.get("up", "").split(",")):
-        info = upload_status(d)
-        if info and info["stage"] != "failed":
-            add_upload(info)
-            if info["stage"] != "ready":
-                st.session_state.setdefault("tracking", []).append(d)
 with st.sidebar:
     st.header("Settings")
     system = st.radio("System", h["systems"], index=h["systems"].index("C"),
-                      format_func=lambda s: {"A": "A · vector only", "B": "B · tree only", "C": "C · routed (Haiku)",
-                                             "D": "D · routed (Jev)"}[s])
+                      format_func=lambda s: {"A": "A · vector only", "B": "B · tree only", "C": "C · routed (Haiku)"}[s])
     st.subheader("Your PDFs")
     box = st.empty()
-    for d in st.session_state.pop("tracking", []):   # finish watching a job started before a reload
-        res = track(d, box)
-        box.empty()
-        if res["stage"] == "ready":
-            st.session_state.pinned = [d]
-        else:
-            st.session_state.uploads.pop(d, None)
-            remember_uploads()
-            box.error(res["message"])
-            discard(d)
     nonce = st.session_state.get("uploader_n", 0)
     f = st.file_uploader("Upload a PDF and ask about it", type=["pdf"], key=f"uploader{nonce}",
                          help="Text PDFs up to 50 MB and 300 pages. Only you can ask about it; it never joins the shared filings.")
@@ -144,7 +111,7 @@ with st.sidebar:
                 box.error(r.json().get("detail", "Upload failed."))
             else:
                 info = r.json()
-                add_upload(info)
+                st.session_state.uploads[info["doc_id"]] = {"title": info["title"], "pages": info.get("pages")}
                 res = track(info["doc_id"], box)
                 if res["stage"] == "ready":
                     st.session_state.pinned = [info["doc_id"]]   # ask about the new document right away
@@ -153,7 +120,6 @@ with st.sidebar:
                         st.session_state.upload_note = res["warning"]
                     st.rerun()
                 st.session_state.uploads.pop(info["doc_id"], None)
-                remember_uploads()
                 box.error(res["message"])
                 discard(info["doc_id"])
     if note := st.session_state.pop("upload_note", None):
@@ -165,7 +131,6 @@ with st.sidebar:
             httpx.delete(f"{API}/upload/{d}", timeout=30)
             st.session_state.uploads.pop(d)
             st.session_state.pinned = [x for x in st.session_state.get("pinned", []) if x != d]
-            remember_uploads()
             st.rerun()
     titles = {d["doc_id"]: d["title"] for d in docs} | {d: u["title"] for d, u in st.session_state.uploads.items()}
     st.session_state.pinned = [d for d in st.session_state.get("pinned", []) if d in titles]

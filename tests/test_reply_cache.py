@@ -1,5 +1,4 @@
-"""Claude reply cache: file and Redis backends, Redis outage handling, and the migration from files."""
-import json
+"""Claude reply cache: file and Redis backends and Redis outage handling."""
 import threading
 
 import pytest
@@ -69,32 +68,3 @@ def test_factory_follows_the_configuration(tmp_path, monkeypatch):
     reply_cache.reset()
     with pytest.raises(ValueError):
         reply_cache.cache()
-
-
-def old_cache(tmp_path, n=5, corrupt=False):
-    root = tmp_path / "old" / "llm"
-    keys = [f"{i:02x}" + "c" * 62 for i in range(n)]
-    for k in keys:
-        (root / k[:2]).mkdir(parents=True, exist_ok=True)
-        (root / k[:2] / f"{k}.json").write_text(json.dumps({**RESP, "n": k}))
-    if corrupt:
-        (root / "zz").mkdir()
-        (root / "zz" / ("z" * 64 + ".json")).write_text('{"torn": ')
-    return root, keys
-
-
-def test_migration_copies_verifies_and_deletes_the_files(tmp_path, redis_db):
-    root, keys = old_cache(tmp_path)
-    res = reply_cache.migrate(root=root)
-    assert res == {"files": 5, "moved": 5, "failed": 0}
-    assert all(json.loads(redis_db.get(reply_cache.PREFIX + k))["n"] == k for k in keys)
-    assert not list(root.glob("*/*.json")) and not root.exists()      # files and empty folders gone
-
-
-def test_migration_keeps_corrupt_files_and_can_keep_everything(tmp_path, redis_db):
-    root, keys = old_cache(tmp_path, corrupt=True)
-    res = reply_cache.migrate(keep=True, root=root)
-    assert res["moved"] == 5 and res["failed"] == 1 and len(list(root.glob("*/*.json"))) == 6
-    res = reply_cache.migrate(root=root)                               # rerun: the 5 are already there, same bytes
-    assert res["moved"] == 5 and res["failed"] == 1
-    assert [p.parent.name for p in root.glob("*/*.json")] == ["zz"]    # only the corrupt file is left

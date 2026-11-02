@@ -88,7 +88,7 @@ def test_upload_a_pdf_pin_ask_and_remove(monkeypatch):
     (doc_id, info), = at.session_state.uploads.items()
     try:
         assert doc_id.startswith("UPLOAD_") and info["title"] == "Turbine report (test)"
-        assert at.session_state.pinned == [doc_id] and at.query_params["up"] == doc_id
+        assert at.session_state.pinned == [doc_id]
         assert "Turbine report (test)" in at.sidebar.multiselect[0].options and at.sidebar.multiselect[0].value == [doc_id]
         at.sidebar.radio[0].set_value("A")
         at.chat_input[0].set_value("How often is the Zanzibar turbine maintained?").run()

@@ -1,4 +1,6 @@
 """LLM wrapper: cache, cost log, spend cap, JSON parsing (fake backend; no network)."""
+import asyncio
+
 import pytest
 
 import config
@@ -6,6 +8,10 @@ from rag import llm
 
 
 pytestmark = pytest.mark.usefixtures("isolated_llm")
+
+
+def complete(messages, **kw):
+    return asyncio.run(llm.acomplete(messages, **kw))
 
 
 def test_cache_and_cost_log():
@@ -17,8 +23,8 @@ def test_cache_and_cost_log():
                 "usage": {"input_tokens": 1_000_000, "output_tokens": 0}}
 
     llm.set_backend(fake)
-    r1 = llm.complete([{"role": "user", "content": "x"}], model="claude-haiku-5-5")
-    r2 = llm.complete([{"role": "user", "content": "x"}], model="claude-haiku-5-5")
+    r1 = complete([{"role": "user", "content": "x"}], model="claude-haiku-5-5")
+    r2 = complete([{"role": "user", "content": "x"}], model="claude-haiku-5-5")
     assert r1.text == r2.text == "hi" and len(calls) == 1
     assert not r1.cached and r2.cached
     assert r1.cost == pytest.approx(0.10)
@@ -28,7 +34,7 @@ def test_cache_and_cost_log():
 def test_spend_cap_blocks_uncached_calls(monkeypatch):
     monkeypatch.setattr(llm, "_spent", config.SPEND_CAP_USD + 1)
     with pytest.raises(llm.SpendCapExceeded):
-        llm.complete([{"role": "user", "content": "never sent"}])
+        complete([{"role": "user", "content": "never sent"}])
 
 
 def test_parse_json_tolerates_fences():
@@ -47,7 +53,7 @@ def test_cache_prompt_sets_top_level_cache_control():
     seen = []
     llm.set_backend(lambda req: seen.append(req) or {"content": [], "stop_reason": "end_turn",
                                                        "usage": {"input_tokens": 1, "output_tokens": 1}})
-    llm.complete([{"role": "user", "content": "x"}], cache_prompt=True)
+    complete([{"role": "user", "content": "x"}], cache_prompt=True)
     assert seen[0]["cache_control"] == {"type": "ephemeral"}
 
 
@@ -56,12 +62,12 @@ def test_fake_replies_never_served_to_real_backend(monkeypatch):
     llm.set_backend(lambda req: {"content": [{"type": "text", "text": "FAKE"}], "stop_reason": "end_turn",
                                  "usage": {"input_tokens": 1, "output_tokens": 1}})
     msgs = [{"role": "user", "content": "same request"}]
-    assert llm.complete(msgs).text == "FAKE"
+    assert complete(msgs).text == "FAKE"
     llm.set_backend(None)
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.setattr(llm, "_client", None)
     with pytest.raises(llm.LLMUnavailable):
-        llm.complete(msgs)
+        complete(msgs)
 
 
 def test_drop_mismatched_thinking_uses_binding_beta():
@@ -69,7 +75,7 @@ def test_drop_mismatched_thinking_uses_binding_beta():
     llm.set_backend(lambda req: seen.append(req) or {"content": [], "stop_reason": "end_turn",
                                                        "usage": {"input_tokens": 1, "output_tokens": 1},
                                                        "input_transformations": [{"type": "thinking_dropped"}]})
-    r = llm.complete([{"role": "user", "content": "x"}], drop_mismatched_thinking=True)
+    r = complete([{"role": "user", "content": "x"}], drop_mismatched_thinking=True)
     assert seen[0]["betas"] == ["thinking-binding-controls-2026-08-01"]
     assert seen[0]["thinking"] == {"type": "adaptive", "block_binding": {"prefix_mismatch_behavior": "drop_block"}}
     assert r.input_transformations == [{"type": "thinking_dropped"}]

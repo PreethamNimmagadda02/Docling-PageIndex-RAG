@@ -1,8 +1,7 @@
-"""Router and evidence-gate interfaces. Backend chosen by config (ROUTER_BACKEND / GATE_BACKEND)."""
+"""Router and evidence-gate result types, and the shared routing rule."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Protocol
 
 import config
 
@@ -29,14 +28,6 @@ class GateDecision:
     score: float
 
 
-class Router(Protocol):
-    async def route(self, question: str, doc_hits: list[DocHit]) -> RouteDecision: ...
-
-
-class EvidenceGate(Protocol):
-    async def enough(self, question: str, passages: list[str]) -> GateDecision: ...
-
-
 def decide(kind: str, confidence: float, multi_doc: float, names_section: float,
            doc_hits: list[DocHit]) -> str:
     """Shared routing rule (spec sketch); numbers such as page counts stay in code."""
@@ -48,23 +39,3 @@ def decide(kind: str, confidence: float, multi_doc: float, names_section: float,
     if names_section > 0.7 and long_docs:
         return "deep"
     return "fast"
-
-
-def make_router(backend: str) -> Router:
-    if backend == "haiku":
-        from rag.routing.haiku_router import HaikuRouter
-        return HaikuRouter()
-    if backend == "jev":
-        from rag.routing.jev_router import JevRouter
-        return JevRouter()
-    raise ValueError(f"unknown ROUTER_BACKEND {backend!r} (haiku|jev)")
-
-
-def make_gate(backend: str) -> EvidenceGate:
-    if backend == "haiku":
-        from rag.routing.haiku_router import HaikuGate
-        return HaikuGate()
-    if backend == "jev":
-        from rag.routing.jev_router import JevGate
-        return JevGate()
-    raise ValueError(f"unknown GATE_BACKEND {backend!r} (haiku|jev)")

@@ -23,9 +23,6 @@ dependencies = [
     "redis>=8.1.0",
 ]
 
-[project.optional-dependencies]
-jev = ["typesafe-sdk"]
-
 [dependency-groups]
 dev = ["pytest>=8"]
 

@@ -14,7 +14,6 @@ import os
 import re
 import threading
 import time
-import uuid
 from dataclasses import dataclass, field
 from typing import Any, Awaitable, Callable
 
@@ -162,7 +161,7 @@ def _semaphore() -> asyncio.Semaphore:
 
 async def acomplete(messages: list[dict], *, model: str | None = None, system: str | None = None,
                     tools: list[dict] | None = None, max_tokens: int = 2048, effort: str = "low",
-                    thinking: str | None = None, tag: str = "", use_cache: bool = True,
+                    thinking: str | None = None, tag: str = "",
                     tool_choice: dict | None = None, on_text=None, cache_prompt: bool = False,
                     drop_mismatched_thinking: bool = False) -> LLMResult:
     """One Messages API call. effort: low|medium|high. thinking='disabled' turns thinking off
@@ -181,14 +180,13 @@ async def acomplete(messages: list[dict], *, model: str | None = None, system: s
     # Scripted (fake) replies live in their own cache namespace so they can never be replayed to real runs.
     key = _key(req) if _backend is None else _key({**req, "_backend": "fake"})
     t0 = time.time()
-    cached = _cache_get(key) if use_cache and CACHE_READ else None
+    cached = _cache_get(key) if CACHE_READ else None
     if cached is None:
         if _backend is None and spent() >= config.SPEND_CAP_USD:
             raise SpendCapExceeded(f"spend cap ${config.SPEND_CAP_USD:.2f} reached (${spent():.2f} spent)")
         async with _semaphore():
             resp = await _call_api(req, on_text)
-        if use_cache:
-            _cache_put(key, resp)
+        _cache_put(key, resp)
         was_cached = False
     else:
         resp, was_cached = cached, True
@@ -216,11 +214,6 @@ async def acomplete(messages: list[dict], *, model: str | None = None, system: s
     return LLMResult(text=text, content=content, stop_reason=resp["stop_reason"], cost=cost, cached=was_cached,
                      tool_calls=[b for b in content if b.get("type") == "tool_use"],
                      input_transformations=resp.get("input_transformations") or [])
-
-
-def complete(messages: list[dict], **kw) -> LLMResult:
-    """Sync wrapper for scripts (not for use inside a running event loop)."""
-    return asyncio.run(acomplete(messages, **kw))
 
 
 def parse_json(text: str) -> Any:

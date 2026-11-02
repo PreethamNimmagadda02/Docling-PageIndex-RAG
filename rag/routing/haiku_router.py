@@ -1,4 +1,4 @@
-"""Haiku router (spec prompt, extended with the two yes/no signals Jev's router asks) and evidence gate."""
+"""Haiku router (spec prompt plus the names_section and multi_doc signals) and evidence gate."""
 from __future__ import annotations
 
 import config

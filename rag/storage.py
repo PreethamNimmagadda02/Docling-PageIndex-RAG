@@ -8,7 +8,7 @@ Keys (the same strings the database keeps in documents.s3_key and pages.image_ke
 
     pdfs/<doc_id>.pdf    parsed/<doc_id>.json    pages/<doc_id>/<n>.png    uploads/<doc_id>.json
 
-    python -m rag.storage ls [PREFIX] | exists KEY | put KEY FILE | get KEY FILE | rm KEY
+    python -m rag.storage exists KEY | put KEY FILE
 """
 from __future__ import annotations
 
@@ -80,10 +80,6 @@ class Store(ABC):
     @abstractmethod
     def delete(self, key: str) -> None: ...
 
-    @abstractmethod
-    def md5(self, key: str) -> str | None:
-        """MD5 hex of the content (single-part objects), or None when the key does not exist."""
-
     def exists(self, key: str) -> bool:
         return self.size(key) is not None
 
@@ -142,11 +138,6 @@ class LocalStore(Store):
         p = self._path(key)
         return p.stat().st_size if p.is_file() else None
 
-    def md5(self, key):
-        import hashlib
-        p = self._path(key)
-        return hashlib.md5(p.read_bytes()).hexdigest() if p.is_file() else None
-
     def list(self, prefix=""):
         base = self.root.resolve()
         return sorted(str(p.relative_to(base)) for p in base.rglob("*")
@@ -166,8 +157,8 @@ class LocalStore(Store):
 class S3Store(Store):
     def __init__(self, endpoint: str, bucket: str, access_key: str, secret_key: str):
         import boto3
-        from boto3.s3.transfer import TransferConfig
         from botocore.config import Config
+        from botocore.exceptions import ClientError
 
         self.bucket = bucket
         self.client = boto3.client(
@@ -175,24 +166,12 @@ class S3Store(Store):
             region_name="us-east-1",
             config=Config(signature_version="s3v4", s3={"addressing_style": "path"}, max_pool_connections=32,
                           retries={"max_attempts": 5, "mode": "standard"}))
-        # one PUT per file up to 1 GB, so the ETag is the file's MD5 (the migration verifies with it)
-        self.transfer = TransferConfig(multipart_threshold=1024 ** 3, multipart_chunksize=64 * 1024 ** 2)
-        self._ready = False
-        self._lock = threading.Lock()
-
-    def _bucket(self) -> str:
-        if not self._ready:
-            with self._lock:
-                if not self._ready:
-                    from botocore.exceptions import ClientError
-                    try:
-                        self.client.head_bucket(Bucket=self.bucket)
-                    except ClientError as e:
-                        if e.response["Error"]["Code"] not in ("404", "NoSuchBucket", "NotFound"):
-                            raise
-                        self.client.create_bucket(Bucket=self.bucket)
-                    self._ready = True
-        return self.bucket
+        try:  # the bucket is created on first use; this runs once per process, before any thread shares the client
+            self.client.head_bucket(Bucket=bucket)
+        except ClientError as e:
+            if not self._missing(e):
+                raise
+            self.client.create_bucket(Bucket=bucket)
 
     @staticmethod
     def _missing(e) -> bool:
@@ -200,16 +179,16 @@ class S3Store(Store):
 
     def put_file(self, key, path):
         ctype = mimetypes.guess_type(key)[0] or "application/octet-stream"
-        self.client.upload_file(str(path), self._bucket(), key, ExtraArgs={"ContentType": ctype}, Config=self.transfer)
+        self.client.upload_file(str(path), self.bucket, key, ExtraArgs={"ContentType": ctype})
 
     def put_bytes(self, key, data):
         ctype = mimetypes.guess_type(key)[0] or "application/octet-stream"
-        self.client.put_object(Bucket=self._bucket(), Key=key, Body=data, ContentType=ctype)
+        self.client.put_object(Bucket=self.bucket, Key=key, Body=data, ContentType=ctype)
 
     def get_bytes(self, key):
         from botocore.exceptions import ClientError
         try:
-            return self.client.get_object(Bucket=self._bucket(), Key=key)["Body"].read()
+            return self.client.get_object(Bucket=self.bucket, Key=key)["Body"].read()
         except ClientError as e:
             if self._missing(e):
                 raise NotFound(key) from None
@@ -218,7 +197,7 @@ class S3Store(Store):
     def download(self, key, dest):
         from botocore.exceptions import ClientError
         try:
-            self.client.download_file(self._bucket(), key, str(dest), Config=self.transfer)
+            self.client.download_file(self.bucket, key, str(dest))
         except ClientError as e:
             if self._missing(e):
                 raise NotFound(key) from None
@@ -227,17 +206,7 @@ class S3Store(Store):
     def size(self, key):
         from botocore.exceptions import ClientError
         try:
-            return self.client.head_object(Bucket=self._bucket(), Key=key)["ContentLength"]
-        except ClientError as e:
-            if self._missing(e):
-                return None
-            raise
-
-    def md5(self, key) -> str | None:
-        """The ETag, which is the content MD5 for the single-part objects put_file writes."""
-        from botocore.exceptions import ClientError
-        try:
-            return self.client.head_object(Bucket=self._bucket(), Key=key)["ETag"].strip('"')
+            return self.client.head_object(Bucket=self.bucket, Key=key)["ContentLength"]
         except ClientError as e:
             if self._missing(e):
                 return None
@@ -245,17 +214,17 @@ class S3Store(Store):
 
     def list(self, prefix=""):
         keys = []
-        for page in self.client.get_paginator("list_objects_v2").paginate(Bucket=self._bucket(), Prefix=prefix):
+        for page in self.client.get_paginator("list_objects_v2").paginate(Bucket=self.bucket, Prefix=prefix):
             keys += [o["Key"] for o in page.get("Contents", [])]
         return keys
 
     def delete(self, key):
-        self.client.delete_object(Bucket=self._bucket(), Key=key)
+        self.client.delete_object(Bucket=self.bucket, Key=key)
 
     def delete_prefix(self, prefix):
         keys = self.list(prefix)
         for i in range(0, len(keys), 1000):
-            self.client.delete_objects(Bucket=self._bucket(),
+            self.client.delete_objects(Bucket=self.bucket,
                                        Delete={"Objects": [{"Key": k} for k in keys[i:i + 1000]], "Quiet": True})
 
 
@@ -294,9 +263,5 @@ if __name__ == "__main__":
         sys.exit(0 if s.exists(args[0]) else 1)
     elif cmd == "put":
         s.put_file(args[0], Path(args[1]))
-    elif cmd == "get":
-        s.download(args[0], Path(args[1]))
-    elif cmd == "rm":
-        s.delete(args[0])
     else:
         sys.exit(__doc__)

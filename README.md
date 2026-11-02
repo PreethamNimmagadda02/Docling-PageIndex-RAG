@@ -12,7 +12,7 @@ so chunks, tree sections, pages and bounding boxes share one ID space:
   → evidence gate.
 - **Deep path** — shortlist the top 3 documents → one tree-search agent per document, in parallel, navigating a
   PageIndex-format tree with two read-only tools (`get_document_structure`, `get_page_content`).
-- **Router** — Claude Haiku 5.5 classifier (Jev pluggable) picks the path; fast answers without enough evidence escalate.
+- **Router** — Claude Haiku 5.5 classifier picks the path; fast answers without enough evidence escalate.
   On the deep path, system C keeps the reranked chunks as backup evidence behind the agent's pages.
 - **Answers** cite `<cite doc page block/>`; a code check confirms every cited block was retrieved; the UI draws the
   cited block's bounding box on the page image.
@@ -22,16 +22,22 @@ so chunks, tree sections, pages and bounding boxes share one ID space:
 ```bash
 cp .env.example .env              # add ANTHROPIC_API_KEY
 uv sync
-docker compose up -d db minio redis   # Postgres 17 + pgvector :5433; MinIO (S3 :9100, console :9101); Redis :6380
+./scripts/demo.sh                 # the whole stack in one command (below)
 
-# one-time ingestion (≈40 min parse on an M2 Pro). The PDFs go into storage (pdfs/<id>.pdf), e.g.
+# one-time ingestion, in a second terminal while the stack is up (≈40 min parse on an M2 Pro).
+# The PDFs go into storage (pdfs/<id>.pdf), e.g.
 #   uv run python -m rag.storage put pdfs/AMD_2022_10K.pdf path/to/AMD_2022_10K.pdf   (or ./scripts/fetch_fresh.sh)
 uv run python -m ingest.parse --all                 # Docling → storage: parsed/<id>.json + pages/<id>/<n>.png
 uv run python -m ingest.run --all                   # adapter → chunks → bge-small embeddings → Postgres
 uv run python -m ingest.run --all --skip-load --summarize   # Haiku node summaries + descriptions (≈$1)
-
-./scripts/demo.sh                 # API on :8077 + Streamlit UI
 ```
+
+**One command starts everything.** `./scripts/demo.sh` starts Docker Desktop if it is not running, brings up Postgres 17 +
+pgvector (:5433), MinIO (S3 :9100, console :9101) and Redis (:6380), then the API (:8077) and the Streamlit UI
+(:8501), and prints the URLs. It is safe to run again: anything already up is reused. Ctrl-C stops the API and UI it
+started; the containers keep running (`docker compose stop` stops them). Ports can be changed with `API_PORT` and
+`UI_PORT`. In VS Code the same script runs by itself whenever the folder is opened (`.vscode/tasks.json`, task
+"Start RAG stack"); VS Code asks once to allow automatic tasks. Run it by hand with *Terminal → Run Task*.
 
 **Where things are stored.** Postgres holds everything the search needs (page text, block boxes, chunks and
 embeddings, the section tree, descriptions). Object storage (MinIO) holds the files: source PDFs, Docling's parsed JSON
@@ -41,8 +47,7 @@ http://127.0.0.1:9101 (user `rag`, password `ragminio123`); it also holds the Fi
 (`llmcache:<hash>` keys, persisted, never evicted), so an evaluation rerun costs nothing. The project has no `data/`
 folder any more. Settings: `STORAGE`, `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` (point them at AWS S3,
 or set `STORAGE=local` for a folder with no MinIO) and `CACHE_BACKEND`, `REDIS_URL` (`CACHE_BACKEND=file` for a folder
-cache). An older checkout can be moved with `python -m ingest.migrate_storage` (files; verifies each one before deleting
-the local copy) and `python -m rag.reply_cache migrate` (cache). If Redis is down, answers still work but every call
+cache). If Redis is down, answers still work but every call
 is billed; `eval.run_eval` refuses to start without the cache.
 
 No API key yet? `RAG_FAKE_LLM=1` swaps Claude for a scripted stand-in so the API, UI and eval plumbing run offline.
@@ -88,8 +93,8 @@ uv run python -m eval.stats --split report            # eval/results/results_rep
 # fresh held-out test: 12 more filings, 24 questions, never tuned on
 ./scripts/fetch_fresh.sh && uv run python -m eval.build_questions   # download + parse; eval/fresh_questions.jsonl
 for s in A B C; do RAG_CORPUS=fresh uv run python -m eval.run_eval --system $s --split fresh; done
-# v3 held-out test: 52 more filings, 52 questions; runs the current code plus frozen v2 and v1 once each, then judges
-SPEND_CAP_USD=20 ./scripts/heldout_compare.sh v3 all  # needs >= 5 GB free disk; retries rows that hit API rate limits
+# v3 held-out test: 52 more filings, 52 questions, run once for the current code and the frozen v2 and v1 (results in
+# eval/results/). The one-shot script that ran it (scripts/heldout_compare.sh) is in git history, commit e409a57.
 ```
 
 `RAG_CORPUS=core` restricts search and document selection to the original 20 filings (used for the tune and
@@ -99,8 +104,7 @@ report halves); `fresh` adds the 12 held-out filings of the second test; `all` i
 |---|---|
 | A. Vector only | Fast path for every question |
 | B. Tree only | Deep path for every question |
-| C. Routed (Haiku) | Router + evidence gate from `ROUTER_BACKEND` / `GATE_BACKEND` (default `haiku`) |
-| D. Routed (Jev) | Jev router + Jev gate — registered only when `typesafe-sdk` and `TYPESAFE_API_KEY` are present (`uv sync --extra jev`) |
+| C. Routed (Haiku) | Haiku router + evidence gate |
 
 Metrics: answer accuracy (LLM judge, Sonnet 5.5, hand-checked on 20 answers), page recall@5, router accuracy,
 cost per question, p50/p95 latency; every difference is reported with a paired-bootstrap 95% interval.
@@ -205,21 +209,21 @@ runs can differ (LLM sampling). FinanceBench's gold answers also disagree with e
 (quick ratio, working capital, capital intensity), which caps the reachable accuracy. The judge (Sonnet 5.5) is not yet hand-checked: fill the `human` column of `eval/handcheck.csv`
 and rerun `eval.stats`. Draft labels still to review: 32 in `eval/labels_review.csv`, 9 fresh-test labels in
 `eval/build_questions.py` (`FRESH_DRAFT_LABELS`, `V3_DRAFT_LABELS`), and the 20 questions in `eval/my_questions.yaml`.
-Jev (system D) was not run, because there is no TypeSafe key. Total API spend for build and the v1, v2 and v3
+Total API spend for build and the v1, v2 and v3
 evaluations: about $14 (the global counter reads $14.03).
 
 ## Layout
 
 ```
-ingest/   migrate_storage.py (data/ → storage) · parse.py (Docling) · adapter.py (tree, block-tagged pages, bboxes, item→node) · chunk_embed.py · load.py · summarize.py · run.py · upload.py (user PDFs)
+ingest/   parse.py (Docling) · adapter.py (tree, block-tagged pages, bboxes, item→node) · chunk_embed.py · load.py · summarize.py · run.py · upload.py (user PDFs)
 rag/      storage.py (MinIO/S3 or folder) · reply_cache.py (Redis or folder) · llm.py (cost log, spend cap) · retrieval/ (doc_select, hybrid, rerank, shortlist) · tree/ (outline, tools, agent)
-          routing/ (base, haiku_router: router + gate, jev_router: router + gate) · generate/ (assemble, answer,
+          routing/ (base, haiku_router: router + gate) · generate/ (assemble, answer,
           citations) · pipeline.py
 api/      FastAPI: POST /chat (SSE), GET /page/{doc}/{n}?refs=… (highlighted PNG), GET /documents, POST/GET/DELETE /upload
 ui/       Streamlit chat with citation panel and PDF upload
-eval/     build_questions · run_eval · judge · stats · error_analysis · retrieval_check/sweep · questions.jsonl ·
+eval/     build_questions · run_eval · judge · stats · error_analysis · questions.jsonl ·
           fresh_questions.jsonl · v3_questions.jsonl · split.json · labels_review.csv · my_questions.yaml · results/
-tests/    conftest (isolated LLM fixture), adapter, outline, LLM wrapper, Jev router (fake client), pipeline A/B/C with a
+tests/    conftest (isolated LLM fixture), adapter, outline, LLM wrapper, pipeline A/B/C with a
           scripted Claude, UI, smoke set
 ```
 

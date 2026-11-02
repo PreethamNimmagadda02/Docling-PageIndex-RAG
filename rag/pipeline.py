@@ -3,7 +3,6 @@
 A  vector only   fast path for every question
 B  tree only     deep path for every question
 C  routed        Haiku router + evidence gate
-D  routed        Jev router + Jev gate (only when the SDK and key are available)
 """
 from __future__ import annotations
 
@@ -23,11 +22,12 @@ from rag.retrieval.doc_select import corpus_docs, select_docs
 from rag.retrieval.hybrid import hybrid_search
 from rag.retrieval.shortlist import shortlist
 from rag.retrieval.statements import statement_evidence
-from rag.routing.base import DocHit, make_gate, make_router
+from rag.routing.base import DocHit
+from rag.routing.haiku_router import HaikuGate, HaikuRouter
 from rag.tree.agent import summarize_steps, tree_search
 from rag.types import AnswerResult, Evidence
 
-SYSTEMS = ("A", "B", "C", "D")
+SYSTEMS = ("A", "B", "C")
 _model_lock = threading.Lock()  # embedding / reranker models are shared across threads
 
 
@@ -112,8 +112,8 @@ async def answer(question: str, history: list[dict] | None = None, doc_filter: l
         trace["doc_select"] = {"doc_ids": sel.doc_ids, "confidence": sel.confidence}
         pinned = sel.doc_ids or None
     route_task = None
-    if system in ("C", "D"):
-        router = make_router("jev" if system == "D" else config.ROUTER_BACKEND)
+    if system == "C":
+        router = HaikuRouter()
         if pinned:  # the filing is known: route concurrently with the search
             meta = doc_meta(pinned)
             route_task = asyncio.create_task(router.route(q, [meta[d] for d in pinned if d in meta]))
@@ -138,16 +138,15 @@ async def answer(question: str, history: list[dict] | None = None, doc_filter: l
     if path == "fast":
         top = await asyncio.to_thread(_rerank, q, hits)
         evidence = await asyncio.to_thread(hits_to_evidence, top)
-        if system in ("C", "D"):
-            gate = make_gate("jev" if system == "D" else config.GATE_BACKEND)
-            g = await gate.enough(q, [h.text for h in top])  # the reranked chunks themselves
+        if system == "C":
+            g = await HaikuGate().enough(q, [h.text for h in top])  # the reranked chunks themselves
             trace["gate"] = {"enough": g.enough, "score": g.score}
             if not g.enough:
                 path = "fast->deep"
                 emit("route", path)
     if path != "fast":
-        if system in ("C", "D"):
-            # Routed systems keep the reranked chunks as backup evidence behind the tree agent's pages
+        if system == "C":
+            # The routed system keeps the reranked chunks as backup evidence behind the tree agent's pages
             # (reranking runs while the agents work, so it adds no latency).
             chunk_task = None if evidence else asyncio.create_task(asyncio.to_thread(
                 lambda: hits_to_evidence(_rerank(q, hits))))
