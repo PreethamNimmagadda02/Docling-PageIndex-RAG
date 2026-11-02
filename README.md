@@ -52,10 +52,12 @@ uv run python -m eval.stats --split report            # eval/results/results_rep
 # fresh held-out test: 12 more filings, 24 questions, never tuned on
 ./scripts/fetch_fresh.sh && uv run python -m eval.build_questions   # download + parse; eval/fresh_questions.jsonl
 for s in A B C; do RAG_CORPUS=fresh uv run python -m eval.run_eval --system $s --split fresh; done
+# v3 held-out test: 52 more filings, 52 questions; runs the current code plus frozen v2 and v1 once each, then judges
+SPEND_CAP_USD=20 ./scripts/heldout_compare.sh v3 all  # needs >= 5 GB free disk; retries rows that hit API rate limits
 ```
 
 `RAG_CORPUS=core` restricts search and document selection to the original 20 filings (used for the tune and
-report halves); `fresh` adds the 12 held-out filings.
+report halves); `fresh` adds the 12 held-out filings of the second test; `all` is every ingested filing (84).
 
 | System | What it does |
 |---|---|
@@ -70,10 +72,34 @@ With ~37 reported questions the intervals are wide — treat results as a pilot.
 
 ## Results
 
-Two versions of the system: **v1** (frozen at `53682d7`) and **v2** (frozen at `e9c4f08`), each tuned only on the
-47-question tune half. v2 adds document selection, wider retrieval (fuse 60 → rerank 12), an answer prompt with
-standard metric definitions, sharper router definitions, and chunk backup on system C's deep path
-(`docs/decisions.md`).
+Three versions of the system: **v1** (frozen at `53682d7`), **v2** (frozen at `e9c4f08`) and **v3** (frozen at
+`656aafe`), each tuned only on the 47-question tune half. v2 adds document selection, wider retrieval (fuse 60 →
+rerank 12), an answer prompt with standard metric definitions, sharper router definitions, and chunk backup on system
+C's deep path. v3 adds the filing's primary financial statements to the deep path's context and prompt rules for
+financial firms and liquidation value (`docs/decisions.md`).
+
+### v3 held-out test — 52 new filings, 52 FinanceBench questions, never tuned on, each version run once
+
+The newest and largest unseen set: v1, v2 and v3 answered the same questions over all 84 filings.
+
+| System | Accuracy v1 → v2 → v3 | Page recall@5 v1 → v2 → v3 | Cost / question v1 → v2 → v3 |
+|---|---|---|---|
+| A · vector only | 34.6% → 78.8% → 78.8% | 34.6% → 73.1% → 73.1% | $0.0013 → $0.0027 → $0.0027 |
+| B · tree only | 55.8% → 80.8% → **94.2%** | 57.7% → 78.8% → **92.3%** | $0.0056 → $0.0042 → $0.0048 |
+| C · routed | 55.8% → **92.3%** → **92.3%** | 55.8% → 90.4% → 90.4% | $0.0055 → $0.0051 → $0.0053 |
+
+C v3 − C v1 = +36.5 pts [+23.1, +50.0]; B v3 − B v2 = +13.5 [+5.8, +23.1] (7 questions gained, none lost); C v3 − C v2 =
+0.0 [−5.8, +5.8]; C − A (v3) = +13.5 [+5.8, +23.1]. Router accuracy 100%. v3 mainly helps system B, which has no chunk
+backup; C already kept the reranked chunks, which often carried the statement pages, so v3 left it level with v2.
+C's four misses: Paypal working capital ($12.4B against a gold of $1.6B, an operating-items definition), a Foot Locker
+proxy-vote question whose page was never retrieved, American Water Works dividends ($0.39B against $0.40B), and a
+Walmart three-year EBITDA margin the model said it lacked data for.
+
+**Read this set as a pilot, not a continuation of the tables below.** 37 of the 52 questions are FinanceBench's
+"metrics-generated" calculation questions (imperative wording, answers mostly in the financial statements), so absolute
+accuracy is higher than on the tune and report halves and compares only across versions. Latency columns in
+`eval/results/results_v3.md` are not comparable (runs hit API rate limits and were partly cached). Nine questions have
+draft lookup/analysis labels (`V3_DRAFT_LABELS`), which only affect the per-type columns, not overall accuracy.
 
 ### Fresh held-out test — 12 new filings, 24 FinanceBench questions, never tuned on, each version run once
 
@@ -107,7 +133,9 @@ FinanceBench only (n=37): C 40.5% → 81.1%, B 43.2% → 67.6%, A 27.0% → 48.6
 
 ### Tune half (where all tuning happened)
 
-C 74.5% → 78.7%, B 72.3% → 76.6%, A 55.3% → 57.4%; C page recall@5 76.6% → 85.1%; C cost $0.0056 → $0.0044.
+v1 → v2: C 74.5% → 78.7%, B 72.3% → 76.6%, A 55.3% → 57.4%; C page recall@5 76.6% → 85.1%; C cost $0.0056 → $0.0044.
+v3 (statements in context, prompt rules): C 78.7% → 83.0% (37 → 39 of 47), B 76.6% → 78.7%, C cost $0.0044 → $0.0048.
+Rejected: using Sonnet 5.5 for analysis answers (no gain at about 7× the cost).
 
 ### What got worse
 
@@ -129,14 +157,20 @@ biggest failure was searching the wrong filing; document selection now picks the
 22/24 fresh questions. The routed system with chunk backup (C) is the best overall system at below B's cost. Remaining C
 failures are mostly reasoning over evidence it already has (metric definitions, period conventions).
 
-Full tables: `eval/results/results_{tune,report,fresh}.md`, `eval/results/error_analysis_{report,fresh}.md`,
-`eval/results/accuracy_vs_cost_{report,fresh}.png`.
+Across all three test sets, 19 of C's 21 failures on the tune, report and fresh sets had the gold page in the context;
+the headroom is in answer reasoning (metric definitions, committing to one headline figure) and evidence completeness,
+not retrieval or routing.
 
-**Caveats.** A pilot: 47 report questions and 24 fresh ones give wide intervals, and repeated deep-path runs can
-differ (LLM sampling). The judge (Sonnet 5.5) is not yet hand-checked: fill the `human` column of `eval/handcheck.csv`
+Full tables: `eval/results/results_{tune,report,fresh,v3}.md`, `eval/results/error_analysis_{report,fresh,v3}.md`,
+`eval/results/accuracy_vs_cost_{report,fresh,v3}.png`.
+
+**Caveats.** A pilot: 47 report questions, 24 fresh ones and 52 v3 ones give wide intervals, and repeated deep-path
+runs can differ (LLM sampling). FinanceBench's gold answers also disagree with each other on some metric definitions
+(quick ratio, working capital, capital intensity), which caps the reachable accuracy. The judge (Sonnet 5.5) is not yet hand-checked: fill the `human` column of `eval/handcheck.csv`
 and rerun `eval.stats`. Draft labels still to review: 32 in `eval/labels_review.csv`, 9 fresh-test labels in
-`eval/build_questions.py` (`FRESH_DRAFT_LABELS`), and the 20 questions in `eval/my_questions.yaml`. Jev (system D) was
-not run, because there is no TypeSafe key. Total API spend for build, v1 and v2 evaluation: about $8.
+`eval/build_questions.py` (`FRESH_DRAFT_LABELS`, `V3_DRAFT_LABELS`), and the 20 questions in `eval/my_questions.yaml`.
+Jev (system D) was not run, because there is no TypeSafe key. Total API spend for build and the v1, v2 and v3
+evaluations: about $14 (the global counter reads $14.03).
 
 ## Layout
 
@@ -148,7 +182,7 @@ rag/      llm.py (cache, cost log, spend cap) · retrieval/ (doc_select, hybrid,
 api/      FastAPI: POST /chat (SSE), GET /page/{doc}/{n}?refs=… (highlighted PNG), GET /documents
 ui/       Streamlit chat with citation panel
 eval/     build_questions · run_eval · judge · stats · error_analysis · retrieval_check/sweep · questions.jsonl ·
-          fresh_questions.jsonl · split.json · labels_review.csv · my_questions.yaml · results/
+          fresh_questions.jsonl · v3_questions.jsonl · split.json · labels_review.csv · my_questions.yaml · results/
 tests/    conftest (isolated LLM fixture), adapter, outline, LLM wrapper, Jev router (fake client), pipeline A/B/C with a
           scripted Claude, UI, smoke set
 ```

@@ -124,3 +124,30 @@ answers (2), other (4). FinanceBench golds also disagree with each other (quick 
 Caveat: 37 of the 52 questions are FinanceBench's "metrics-generated" calculation questions (imperative wording,
 mostly from the statements), a different mix from tune/report; read v3 results as a separate pilot, not as a
 continuation of the earlier tables. 9 questions have draft labels (`V3_DRAFT_LABELS`).
+
+## v3 held-out result (2026-11-02, 52 unused filings, one question each, RAG_CORPUS=all)
+
+v1, v2 and v3 each run once on `eval/v3_questions.jsonl`; judged by Sonnet 5.5; full tables in `eval/results/results_v3.md`.
+
+| System | v1 | v2 | v3 |
+|---|---|---|---|
+| A | 34.6% | 78.8% | 78.8% (A is unchanged between v2 and v3) |
+| B | 55.8% | 80.8% | 94.2% |
+| C | 55.8% | 92.3% | 92.3% |
+
+- C − C-v1 +36.5 pts [+23.1, +50.0]; B − B-v2 +13.5 pts [+5.8, +23.1] (7 gains, 0 losses: the primary statements are now in
+  the deep-path context); C − C-v2 0.0 [-5.8, +5.8] (one question gained, one lost).
+- Why C did not gain over v2: C already kept the reranked chunks as backup evidence, which often carried the statement
+  pages. The statements injection mainly rescues B, which has no chunk backup.
+- C failures (4): Paypal working capital $12.4B vs gold $1.6B (operating-items definition); Foot Locker proxy-vote
+  question (gold page never retrieved); American Water Works dividends $0.39B vs gold $0.40B (rounding choice);
+  Walmart 3-year EBITDA margin (model said FY2020 data missing).
+- Caveats: 37 of 52 questions are FinanceBench's metrics-generated calculation questions (imperative wording, answer
+  mostly in the statements), so absolute accuracy is higher than on tune/report; read the v1 → v2 → v3 deltas, not the
+  level. Router accuracy is 100% on this mix. The latency columns are not comparable across versions: runs were
+  throttled by 429s and partly served from cache.
+- Incident: the first attempt crashed at 04:33 (disk full, 52 filings parsed + Docker VM growth). Recovery on 08:20:
+  disk freed, Docker restarted, DB verified intact (84 filings, 40,344 chunks, none without an embedding), partial runs
+  discarded. The rerun hit API 429s at concurrency 4 x 3 systems (crashes count as wrong answers), so errored rows were
+  dropped and re-run at concurrency 2 with a retry loop. No pipeline code changed; v3 stays frozen at 656aafe.
+  The judge step needs `SPEND_CAP_USD=20` when run by hand (default cap is $10; spend so far $14.03).

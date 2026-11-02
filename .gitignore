@@ -14,3 +14,4 @@ logs/
 eval/runs/
 *.egg-info/
 data/text/
+.worktrees/
