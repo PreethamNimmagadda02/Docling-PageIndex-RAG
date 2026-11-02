@@ -9,7 +9,7 @@ Core is the spec's adapter. Additions (see ledger rulings):
 from __future__ import annotations
 
 import re
-from typing import Iterator
+from typing import Any, Iterator
 
 from docling_core.types.doc import DoclingDocument, SectionHeaderItem, TableItem, TitleItem
 
@@ -62,7 +62,8 @@ def page_map(doc: DoclingDocument, window_tokens: int = 800) -> dict[str, int]:
     pages, page, used = {}, 1, 0
     for item, _ in doc.iterate_items():
         if paginated:
-            page = item.prov[0].page_no if getattr(item, "prov", None) else page
+            prov = getattr(item, "prov", None)
+            page = prov[0].page_no if prov else page
         else:
             used += len(getattr(item, "text", "") or "") // 4  # rough token count
             if used > window_tokens:
@@ -123,7 +124,7 @@ def docling_to_pageindex(doc: DoclingDocument) -> dict:
 
     nest_numbered(root)
     leaves = [n for _, n in walk_nodes(root) if not n["nodes"]]
-    quality = {
+    quality: dict[str, Any] = {
         "n_heads": len(heads),
         "depth": max((d for d, _ in walk_nodes(root)), default=-1) + 1,
         "max_leaf_share": round(max(((n["end_index"] - n["start_index"] + 1) / last_page for n in leaves),

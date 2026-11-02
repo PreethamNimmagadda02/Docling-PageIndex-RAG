@@ -21,6 +21,7 @@ dependencies = [
     "python-multipart>=0.0.9",
     "boto3>=1.43.123",
     "redis>=8.1.0",
+    "watchdog>=6.0.0",
 ]
 
 [dependency-groups]

@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 
 import numpy as np
+from psycopg import sql
 from psycopg.types.json import Jsonb
 
 from ingest.corpus import COMPANY
@@ -29,7 +30,7 @@ def load_document(doc_id: str, result: dict, chunks: list[dict], embeddings: np.
     images = set(store().list(pages_prefix(doc_id)))  # which pages have an image in storage
     with connect() as conn, conn.cursor() as cur:
         for table in ("chunks", "blocks", "pages"):
-            cur.execute(f"DELETE FROM {table} WHERE doc_id = %s", (doc_id,))
+            cur.execute(sql.SQL("DELETE FROM {} WHERE doc_id = %s").format(sql.Identifier(table)), (doc_id,))
         cur.execute("DELETE FROM documents WHERE doc_id = %s", (doc_id,))
         cur.execute(
             "INSERT INTO documents (doc_id, title, s3_key, num_pages, tree) VALUES (%s,%s,%s,%s,%s)",

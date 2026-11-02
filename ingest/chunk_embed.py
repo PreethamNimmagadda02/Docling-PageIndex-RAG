@@ -4,6 +4,7 @@ from __future__ import annotations
 from functools import lru_cache
 
 import numpy as np
+from docling_core.transforms.chunker.doc_chunk import DocMeta
 from docling_core.types.doc import DoclingDocument
 
 import config
@@ -36,7 +37,7 @@ def chunk_document(doc: DoclingDocument, item_node: dict[str, str]) -> list[dict
     chunker = _chunker()
     out = []
     for chunk in chunker.chunk(dl_doc=doc):
-        items = chunk.meta.doc_items
+        items = chunk.meta.doc_items if isinstance(chunk.meta, DocMeta) else []
         node_id = next((item_node[it.self_ref] for it in items if it.self_ref in item_node), None)
         pages = sorted({p.page_no for it in items for p in (it.prov or [])})
         text = chunker.contextualize(chunk=chunk)

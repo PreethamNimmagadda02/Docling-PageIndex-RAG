@@ -79,7 +79,8 @@ async def tree_search(doc_id: str, question: str, *, history: list[dict] | None 
     tree = load_tree(doc_id)
     title, _ = doc_title(doc_id)
     with connect() as conn:
-        num_pages = conn.execute("SELECT num_pages FROM documents WHERE doc_id = %s", (doc_id,)).fetchone()[0]
+        row = conn.execute("SELECT num_pages FROM documents WHERE doc_id = %s", (doc_id,)).fetchone()
+        num_pages = row[0] if row else 0
     prompt = AGENT_PROMPT.format(title=title, num_pages=num_pages, outline=outline_for_prompt(tree),
                                  hint_node_ids=(", ".join(hints or []) or "(none)")
                                  + (f" (pages {', '.join(map(str, hint_pages))})" if hint_pages else ""),
@@ -133,8 +134,11 @@ def _resolve(doc_id: str, tree: list, items: list[dict], fallback_pages: list[in
     are used only when the agent's reply could not be parsed."""
     notes: dict[int, list[str]] = {}
     for it in items:
+        val = it.get("page")
+        if val is None:
+            continue
         try:
-            page = int(it.get("page"))
+            page = int(val)
         except (TypeError, ValueError):
             continue
         notes.setdefault(page, []).append(f'{it.get("block", "")}: {it.get("why", "")}'.strip(": "))

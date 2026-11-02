@@ -62,7 +62,8 @@ def get_page_content(doc_id: str, pages: str, *, allowed: set[str] | None = None
     got = [p for p in nums if p in rows]
     if not got:
         with connect() as conn:
-            n_pages = conn.execute("SELECT num_pages FROM documents WHERE doc_id = %s", (doc_id,)).fetchone()[0]
+            row = conn.execute("SELECT num_pages FROM documents WHERE doc_id = %s", (doc_id,)).fetchone()
+            n_pages = row[0] if row else 0
         raise ToolError(f"pages {nums} do not exist (document has {n_pages} pages)")
     return "\n".join(f'<page number="{p}">\n{rows[p]}\n</page>' for p in got), got
 

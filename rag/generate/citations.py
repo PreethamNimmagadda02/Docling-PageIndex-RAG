@@ -45,7 +45,7 @@ def check_citations(answer: str, included: dict) -> list[Citation]:
     out = []
     for doc, page, block, sentence in parsed:
         ok = (doc, block) in blocks if block else (doc, page) in pages
-        page, bbox = boxes.get((doc, block), (page, None))  # a known block's real page wins
+        page, bbox = boxes.get((doc, block), (page, None)) if block else (page, None)  # a known block's real page wins
         out.append(Citation(doc_id=doc, page=page, block=block, sentence=sentence, in_context=ok, bbox=bbox))
     _attach_block_text(out)
     return out
