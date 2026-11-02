@@ -21,6 +21,7 @@ PARSED_DIR = DATA / "parsed"
 PAGES_DIR = DATA / "pages"
 FB_DIR = DATA / "financebench"
 CACHE_DIR = DATA / "cache"
+UPLOAD_DIR = DATA / "uploads"   # status files of user-uploaded PDFs
 LOG_DIR = ROOT / "logs"
 
 DB_URL = _env("DB_URL", "postgresql://rag:ragpass@127.0.0.1:5433/rag")
@@ -68,6 +69,14 @@ ROUTER_MIN_CONFIDENCE = 0.5
 LONG_DOC_PAGES = 40
 GATE_THRESHOLD = 0.8   # tuned on the tune half: wrong fast answers scored 0.6-0.7
 
+
+# User uploads: ids start with UPLOAD_PREFIX and never join the shared corpus (search/catalog with no document
+# scope skip them); they are searched only when named in doc_filter.
+UPLOAD_PREFIX = "UPLOAD_"
+UPLOAD_MAX_MB = int(_env("UPLOAD_MAX_MB", "50"))
+UPLOAD_MAX_PAGES = int(_env("UPLOAD_MAX_PAGES", "300"))
+UPLOAD_MAX_PENDING = 3          # queued + running jobs; the next upload is refused with 429
+UPLOAD_MIN_CHARS_PER_PAGE = 40  # below this the PDF has no text layer (scan) and OCR is off
 
 # Generation
 CONTEXT_TOKEN_BUDGET = 12_000

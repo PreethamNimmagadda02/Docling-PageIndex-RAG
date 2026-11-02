@@ -1,4 +1,10 @@
+import asyncio
+
+import pytest
+
 from ingest.summarize import section_texts
+from rag import llm
+from tests.fakes import _reply
 
 
 def n(nid, title, s, e, ref, kids=()):
@@ -43,3 +49,43 @@ def test_non_summary_replies_are_dropped():
     assert clean_summary("I don't have the section text in this conversation.") == ""
     assert clean_summary("I can't summarize this section yet.") == ""
     assert clean_summary("Net revenue $23,601M; segment table for 2022 and 2021.") == "Net revenue $23,601M; segment table for 2022 and 2021."
+
+
+@pytest.fixture
+def described(isolated_llm, monkeypatch):
+    """summarize_doc on a one-section document with a scripted model; returns (description, prompts)."""
+    import ingest.summarize as S
+
+    def run(doc_id, reply):
+        tree = [n("0001", "Introduction", 1, 2, "#/texts/1")]
+        pages = {1: '<block id="#/texts/1">Introduction</block>\n<block id="#/texts/2">' + "Some body text. " * 20 + "</block>", 2: ""}
+        saved, prompts = {}, []
+        monkeypatch.setattr(S, "load_tree", lambda d: tree)
+        monkeypatch.setattr(S, "_page_markdown", lambda d: pages)
+        monkeypatch.setattr(S, "update_tree", lambda d, t, desc: saved.update(desc=desc))
+
+        def backend(req):
+            prompt = req["messages"][0]["content"]
+            prompts.append(prompt)
+            return _reply("A short section summary." if prompt.startswith("Summarize this section") else reply)
+        llm.set_backend(backend)
+        asyncio.run(S.summarize_doc(doc_id, title="My doc"))
+        return saved["desc"], prompts
+    return run
+
+
+def test_uploads_get_the_neutral_description_prompt_and_filings_keep_theirs(described):
+    _, up_prompts = described("UPLOAD_ab12cd34ef56", "A maintenance report.")
+    _, filing_prompts = described("AMD_2022_10K", "AMD annual report.")
+    assert "Say what kind of document it is" in up_prompts[-1] and "form type" not in up_prompts[-1]
+    assert "Name the company, form type, fiscal period" in filing_prompts[-1]
+
+
+def test_description_is_stored_when_the_model_answers(described):
+    desc, _ = described("UPLOAD_ab12cd34ef56", "A  maintenance\nreport for the Zanzibar turbine.")
+    assert desc == "A maintenance report for the Zanzibar turbine."
+
+
+def test_a_refusal_is_not_stored_as_the_description(described):
+    desc, _ = described("UPLOAD_ab12cd34ef56", "I can't give you a description that meets your requirements from what's shown.")
+    assert desc == "My doc (2 pages). Sections: Introduction."

@@ -34,6 +34,29 @@ uv run python -m ingest.run --all --skip-load --summarize   # Haiku node summari
 
 No API key yet? `RAG_FAKE_LLM=1` swaps Claude for a scripted stand-in so the API, UI and eval plumbing run offline.
 
+## Ask about your own PDF
+
+In the UI sidebar, **Your PDFs → Upload a PDF and ask about it → Upload and index**. The file is parsed and indexed in
+the background (about 20 seconds for a 5-page filing, roughly a minute per 50 pages; a progress line shows the stage),
+then pinned automatically, so the next question searches only that document. ✕ removes it.
+
+- **Limits:** text PDFs only, up to 50 MB and 300 pages (`UPLOAD_MAX_MB`, `UPLOAD_MAX_PAGES`). A scanned PDF is
+  refused with a clear message because OCR is off. Password-protected and damaged files are refused too. DOCX is not
+  supported: Docling's DOCX reader has no page numbers or bounding boxes, and the citations are page-based.
+- **Isolation:** an upload gets an id like `UPLOAD_1a77be68a4dd` and is searched **only** when named in `doc_filter`
+  (the UI does this for you). It is not listed in `/documents`, never enters the shared corpus or document selection,
+  and cannot change any evaluation result. Anyone who knows the id can query it: there is no login, so treat the API
+  as local.
+- **Failures:** a PDF that cannot be indexed (for example a scan) is refused with the reason, and its PDF, parsed
+  data and page images are deleted; the UI also clears the leftover status file.
+- **Queue:** one document is processed at a time (Docling is memory-heavy); a fourth pending upload gets HTTP 429.
+- **Answers:** the answer prompts are written for financial filings, so expect weaker results on other kinds of PDF; this
+  was not evaluated. The stored description of an upload uses a neutral prompt (and falls back to title plus sections
+  if the model declines), because the filing prompt made the model refuse to describe a non-filing.
+
+API: `POST /upload` (multipart `file`, returns 202 and a `doc_id`), `GET /upload/{doc_id}` (stage, message, pages),
+`DELETE /upload/{doc_id}`; then `POST /chat` with `"doc_filter": ["<doc_id>"]`. Code: `ingest/upload.py`.
+
 ## Evaluation
 
 ```bash
@@ -175,12 +198,12 @@ evaluations: about $14 (the global counter reads $14.03).
 ## Layout
 
 ```
-ingest/   parse.py (Docling) · adapter.py (tree, block-tagged pages, bboxes, item→node) · chunk_embed.py · load.py · summarize.py · run.py
+ingest/   parse.py (Docling) · adapter.py (tree, block-tagged pages, bboxes, item→node) · chunk_embed.py · load.py · summarize.py · run.py · upload.py (user PDFs)
 rag/      llm.py (cache, cost log, spend cap) · retrieval/ (doc_select, hybrid, rerank, shortlist) · tree/ (outline, tools, agent)
           routing/ (base, haiku_router: router + gate, jev_router: router + gate) · generate/ (assemble, answer,
           citations) · pipeline.py
-api/      FastAPI: POST /chat (SSE), GET /page/{doc}/{n}?refs=… (highlighted PNG), GET /documents
-ui/       Streamlit chat with citation panel
+api/      FastAPI: POST /chat (SSE), GET /page/{doc}/{n}?refs=… (highlighted PNG), GET /documents, POST/GET/DELETE /upload
+ui/       Streamlit chat with citation panel and PDF upload
 eval/     build_questions · run_eval · judge · stats · error_analysis · retrieval_check/sweep · questions.jsonl ·
           fresh_questions.jsonl · v3_questions.jsonl · split.json · labels_review.csv · my_questions.yaml · results/
 tests/    conftest (isolated LLM fixture), adapter, outline, LLM wrapper, Jev router (fake client), pipeline A/B/C with a

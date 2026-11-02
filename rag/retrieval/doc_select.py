@@ -32,7 +32,7 @@ class Selection:
 
 
 def corpus_docs() -> list[str] | None:
-    """Documents in scope (RAG_CORPUS=core|fresh|all); None means every loaded document."""
+    """Documents in scope (RAG_CORPUS=core|fresh|all); None means every loaded corpus document (user uploads excluded)."""
     from ingest.corpus import DOC_IDS, FRESH_DOC_IDS
     return {"core": list(DOC_IDS), "fresh": list(DOC_IDS) + list(FRESH_DOC_IDS)}.get(config.CORPUS)
 
@@ -41,7 +41,8 @@ def corpus_docs() -> list[str] | None:
 def load_catalog(scope: tuple[str, ...] | None = None) -> dict[str, tuple[str, str]]:
     with connect() as conn:
         rows = conn.execute("SELECT doc_id, title, coalesce(description, '') FROM documents ORDER BY doc_id").fetchall()
-    return {d: (t, desc) for d, t, desc in rows if scope is None or d in scope}
+    return {d: (t, desc) for d, t, desc in rows
+            if (d in scope if scope is not None else not d.startswith(config.UPLOAD_PREFIX))}
 
 
 async def select_docs(question: str, catalog: dict[str, tuple[str, str]] | None = None) -> Selection:

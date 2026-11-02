@@ -32,10 +32,19 @@ _model_lock = threading.Lock()  # embedding / reranker models are shared across 
 
 
 @lru_cache(maxsize=1)
-def doc_meta() -> dict[str, DocHit]:
+def _doc_meta() -> dict[str, DocHit]:
     with connect() as conn:
         rows = conn.execute("SELECT doc_id, title, num_pages FROM documents").fetchall()
     return {d: DocHit(doc_id=d, title=t, doc_type=doc_title(d)[1], pages=n or 0) for d, t, n in rows}
+
+
+def doc_meta(need: list[str] | tuple = ()) -> dict[str, DocHit]:
+    """Document metadata, cached; reloaded once when a named document is missing (a PDF uploaded since)."""
+    meta = _doc_meta()
+    if any(d not in meta for d in need):
+        _doc_meta.cache_clear()
+        meta = _doc_meta()
+    return meta
 
 
 def _search(q: str, docs: list[str] | None):
@@ -106,7 +115,7 @@ async def answer(question: str, history: list[dict] | None = None, doc_filter: l
     if system in ("C", "D"):
         router = make_router("jev" if system == "D" else config.ROUTER_BACKEND)
         if pinned:  # the filing is known: route concurrently with the search
-            meta = doc_meta()
+            meta = doc_meta(pinned)
             route_task = asyncio.create_task(router.route(q, [meta[d] for d in pinned if d in meta]))
     hits = await asyncio.to_thread(_search, q, pinned or corpus_docs())
     trace["hits"] = [(h.doc_id, h.pages, h.node_id, round(h.score, 4)) for h in hits]

@@ -24,8 +24,8 @@ def doc_title(doc_id: str) -> tuple[str, str]:
 
 
 def load_document(doc_id: str, result: dict, chunks: list[dict], embeddings: np.ndarray,
-                  num_pages: int) -> dict:
-    title, _ = doc_title(doc_id)
+                  num_pages: int, title: str | None = None) -> dict:
+    title = title or doc_title(doc_id)[0]
     with connect() as conn, conn.cursor() as cur:
         for table in ("chunks", "blocks", "pages"):
             cur.execute(f"DELETE FROM {table} WHERE doc_id = %s", (doc_id,))

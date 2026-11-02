@@ -1,5 +1,5 @@
 """Hybrid search: top-50 by vector distance + top-50 by keyword rank, fused with RRF (spec SQL),
-with an optional doc_id filter ($3)."""
+with an optional doc_id filter. No filter = every corpus document (user uploads are only searched when named)."""
 from __future__ import annotations
 
 import re
@@ -12,12 +12,12 @@ from rag.db import connect
 HYBRID_SQL = """
 WITH v AS (
   SELECT chunk_id, row_number() OVER (ORDER BY embedding <=> %(emb)s, chunk_id) AS r
-  FROM chunks WHERE (%(docs)s::text[] IS NULL OR doc_id = ANY(%(docs)s::text[]))
+  FROM chunks WHERE ((%(docs)s::text[] IS NULL AND doc_id NOT LIKE '{upload}') OR doc_id = ANY(%(docs)s::text[]))
   ORDER BY embedding <=> %(emb)s, chunk_id LIMIT %(k)s
 ), k AS (
   SELECT c.chunk_id, row_number() OVER (ORDER BY ts_rank(c.tsv, q) DESC, c.chunk_id) AS r
   FROM chunks c, websearch_to_tsquery('english', %(q)s) AS q
-  WHERE c.tsv @@ q AND (%(docs)s::text[] IS NULL OR c.doc_id = ANY(%(docs)s::text[]))
+  WHERE c.tsv @@ q AND ((%(docs)s::text[] IS NULL AND c.doc_id NOT LIKE '{upload}') OR c.doc_id = ANY(%(docs)s::text[]))
   ORDER BY ts_rank(c.tsv, q) DESC, c.chunk_id LIMIT %(k)s
 ), fused AS (
   SELECT chunk_id, sum(1.0 / (%(rrf)s + r)) AS score
@@ -26,7 +26,7 @@ WITH v AS (
 )
 SELECT c.chunk_id, c.doc_id, c.node_id, c.pages, c.text, f.score
 FROM fused f JOIN chunks c USING (chunk_id) ORDER BY f.score DESC, c.chunk_id
-"""
+""".replace("{upload}", config.UPLOAD_PREFIX.replace("_", r"\_") + "%%")  # LIKE pattern of upload ids; %% = literal %
 
 
 @dataclass

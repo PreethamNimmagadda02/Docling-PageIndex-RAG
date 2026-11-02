@@ -35,6 +35,19 @@ Outline:
 First page text:
 {first_page}"""
 
+# Uploaded PDFs are not necessarily filings, so they get a neutral prompt (the filing prompt above is unchanged).
+DOC_PROMPT_GENERIC = """Describe this document in at most 60 words for someone choosing which document to search.
+Say what kind of document it is, who wrote it or what it is about, its date or period if shown, and its main topics.
+Do not add facts that are not shown.
+
+Document: {doc_title} ({num_pages} pages)
+Outline:
+{outline}
+
+First page text:
+{first_page}"""
+
+
 def strip_tags(md: str) -> str:
     return re.sub(r"</?block[^>]*>", "", md)
 
@@ -69,13 +82,19 @@ def clean_summary(text: str) -> str:
     return "" if NOT_A_SUMMARY.match(t) else t
 
 
+def fallback_description(title: str, num_pages: int, tree: list) -> str:
+    """Used when the model declines to describe the document: its title, size and top-level sections."""
+    heads = [n["title"] for d, n in walk_nodes(tree) if d == 0][:6]
+    return f"{title} ({num_pages} pages)." + (f" Sections: {'; '.join(heads)}." if heads else "")
+
+
 def has_body(text: str, title: str) -> bool:
     body = text[len(title):] if text.startswith(title) else text
     return len(body.strip()) >= MIN_BODY_CHARS
 
 
-async def summarize_doc(doc_id: str) -> dict:
-    title, _ = doc_title(doc_id)
+async def summarize_doc(doc_id: str, title: str | None = None) -> dict:
+    title = title or doc_title(doc_id)[0]
     tree = load_tree(doc_id)
     pages_md = _page_markdown(doc_id)
     texts = section_texts(tree, pages_md)
@@ -96,9 +115,11 @@ async def summarize_doc(doc_id: str) -> dict:
     await asyncio.gather(*(one(n) for n in nodes))
     outline = "\n".join(f'{"  " * d}{n["title"]} (pp. {n["start_index"]}-{n["end_index"]})'
                         for d, n in walk_nodes(tree) if d <= 1)[:4000]
-    r = await llm.acomplete([{"role": "user", "content": DOC_PROMPT.format(
+    prompt = DOC_PROMPT_GENERIC if doc_id.startswith(config.UPLOAD_PREFIX) else DOC_PROMPT
+    r = await llm.acomplete([{"role": "user", "content": prompt.format(
         doc_title=title, num_pages=len(pages_md), outline=outline,
         first_page=strip_tags(pages_md.get(1, ""))[:3000])}],
         model=config.FAST_MODEL, max_tokens=200, thinking="disabled", tag="description")
-    update_tree(doc_id, tree, " ".join(r.text.split()))
-    return {"doc_id": doc_id, "nodes": len(nodes), "description": r.text[:120]}
+    description = clean_summary(r.text) or fallback_description(title, len(pages_md), tree)
+    update_tree(doc_id, tree, description)
+    return {"doc_id": doc_id, "nodes": len(nodes), "description": description[:120]}

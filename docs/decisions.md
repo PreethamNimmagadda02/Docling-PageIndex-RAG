@@ -151,3 +151,38 @@ v1, v2 and v3 each run once on `eval/v3_questions.jsonl`; judged by Sonnet 5.5; 
   discarded. The rerun hit API 429s at concurrency 4 x 3 systems (crashes count as wrong answers), so errored rows were
   dropped and re-run at concurrency 2 with a retry loop. No pipeline code changed; v3 stays frozen at 656aafe.
   The judge step needs `SPEND_CAP_USD=20` when run by hand (default cap is $10; spend so far $14.03).
+
+## PDF upload (2026-11-02)
+
+Added after v3 was frozen; it does not change retrieval, prompts or any evaluation result (see the checks below).
+
+- Ruling: an upload is a document with id `UPLOAD_<12 hex>` that is searched only when named in `doc_filter`. "No
+  document scope" now means "every corpus document" in the two places that interpret it (the hybrid SQL and the
+  document catalog), so uploads cannot leak into shared search or document selection, and the 84-filing corpus the
+  evals run on cannot change. Cost if wrong: a document uploaded by one person is queryable by id by another (no login).
+- Ruling: PDF only. Docling's DOCX backend creates no page numbers or bounding boxes, and tree, page store and
+  citations are page-based; DOCX would need a LibreOffice conversion (not installed). Cost if wrong: a PDF export step.
+- Ruling: OCR stays off, as for the filings; a PDF with under 40 characters per page is refused as a scan instead of
+  being indexed as nothing.
+- Ruling: the job runs in its own process (Docling needs gigabytes), one at a time, at most 3 pending (then 429);
+  progress is a small JSON file per upload, so a server restart shows an orphaned job as failed instead of stuck.
+- Ruling: summaries are best effort. If the Haiku step fails (for example the spend cap), the document is still
+  ready and the status carries a warning.
+- Checks: 22 new tests (validation, job success/failure/scan, API errors, queue limits, deletion safety, isolation
+  against the real database, a headless UI run of upload -> pin -> ask -> remove); old and new hybrid SQL return
+  identical results on 34 questions, unscoped and pinned; the pre-existing 66 tests pass unchanged. Live: a real
+  5-page 8-K uploaded, indexed in 22 s, cited with a highlighted page image, and removed with no rows or files left.
+- Found by testing: removing a document within a second of `ready` was refused with 409 because the job process had
+  not exited yet; the API now waits for it. A test fails without the fix.
+- Not done: login or per-user ownership, automatic expiry, OCR, DOCX, evaluation on non-financial PDFs.
+
+- Found after the first real use (the project spec PDF was uploaded): the document description used the filing prompt
+  ("name the company, form type, fiscal period"), the model answered "I can't give you a description...", and that
+  refusal was stored. Fixed: uploads use a neutral description prompt, a reply that asks for text instead of describing
+  is dropped (the same guard the section summaries already had) and replaced by "title (N pages). Sections: ...". The
+  filing prompt is unchanged, so the corpus descriptions and the evals are unaffected. The stored description of that
+  upload was regenerated (one Haiku call).
+- Also fixed: a failed upload (for example a scan) kept its PDF, up to 50 MB, and a status file forever. Now the job
+  deletes the PDF with the rest of the index, and the UI deletes the status file once the reason has been shown. Tests
+  for both fail without their fix. A test that asserted "no upload rows exist" broke as soon as a real upload existed;
+  it now checks only its own row.

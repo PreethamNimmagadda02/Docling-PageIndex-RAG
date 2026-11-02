@@ -1,6 +1,10 @@
 """FastAPI service: POST /chat (SSE), page images with block highlights, documents.
 
     uv run uvicorn api.main:app --port 8077
+
+Uploads: POST /upload (a PDF) starts a background indexing job; GET /upload/{id} reports progress; the document is
+then searched by passing its id in /chat's doc_filter. DELETE /upload/{id} removes it. Uploads are not listed in
+/documents and never join the shared corpus.
 """
 from __future__ import annotations
 
@@ -8,13 +12,16 @@ import asyncio
 import io
 import json
 import re
+import sys
+import time
 from dataclasses import asdict
 
-from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import Response, StreamingResponse
+from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 
 import config
+from ingest import upload as uploads
 from rag import llm
 from rag.db import connect
 from rag.generate.citations import render
@@ -22,6 +29,9 @@ from rag.routing.jev_router import jev_available
 
 app = FastAPI(title="RAG over long PDFs: Docling + PageIndex")
 DOC_RE = re.compile(r"^[A-Za-z0-9_.\-]+$")
+NOT_UPLOAD = config.UPLOAD_PREFIX.replace("_", r"\_") + "%"  # LIKE pattern of upload ids
+UPLOAD_JOBS: dict[str, asyncio.Task] = {}  # running or queued indexing jobs of this server process
+_slot: asyncio.Semaphore | None = None
 
 
 class ChatRequest(BaseModel):
@@ -38,7 +48,7 @@ def _sse(event: str, data) -> bytes:
 @app.get("/health")
 def health():
     with connect() as conn:
-        docs = conn.execute("SELECT count(*) FROM documents").fetchone()[0]
+        docs = conn.execute("SELECT count(*) FROM documents WHERE doc_id NOT LIKE %s", (NOT_UPLOAD,)).fetchone()[0]
     return {"ok": True, "documents": docs, "systems": ["A", "B", "C"] + (["D"] if jev_available() else []), "spent_usd": round(llm.spent(), 4),
             "spend_cap_usd": config.SPEND_CAP_USD}
 
@@ -46,8 +56,109 @@ def health():
 @app.get("/documents")
 def documents():
     with connect() as conn:
-        rows = conn.execute("SELECT doc_id, title, num_pages, description FROM documents ORDER BY doc_id").fetchall()
+        rows = conn.execute("SELECT doc_id, title, num_pages, description FROM documents WHERE doc_id NOT LIKE %s ORDER BY doc_id",
+                            (NOT_UPLOAD,)).fetchall()
     return [{"doc_id": d, "title": t, "num_pages": n, "description": desc} for d, t, n, desc in rows]
+
+
+@app.middleware("http")
+async def limit_upload_size(request: Request, call_next):
+    """Refuse an oversized upload from its Content-Length before the body is read."""
+    if request.method == "POST" and request.url.path == "/upload":
+        try:
+            declared = int(request.headers.get("content-length", "0"))
+        except ValueError:
+            declared = 0
+        if declared > config.UPLOAD_MAX_MB * 1024 * 1024 + 65536:
+            return JSONResponse({"detail": f"The file is larger than the {config.UPLOAD_MAX_MB} MB limit."}, status_code=413)
+    return await call_next(request)
+
+
+def _active_jobs() -> list[str]:
+    return [d for d, t in UPLOAD_JOBS.items() if not t.done()]
+
+
+async def _run_upload_job(doc_id: str) -> None:
+    """One indexing job at a time (Docling is memory heavy); the job writes its own progress file."""
+    global _slot
+    _slot = _slot or asyncio.Semaphore(1)
+    async with _slot:
+        config.LOG_DIR.mkdir(exist_ok=True)
+        with (config.LOG_DIR / f"upload_{doc_id}.log").open("wb") as log:
+            proc = await asyncio.create_subprocess_exec(sys.executable, "-m", "ingest.upload", doc_id,
+                                                        cwd=config.ROOT, stdout=log, stderr=log)
+            try:
+                code = await proc.wait()
+            except asyncio.CancelledError:  # server shutting down: do not leave an orphan holding gigabytes
+                proc.kill()
+                raise
+    st = uploads.read_status(doc_id)
+    if code != 0 and (st is None or st["stage"] not in uploads.TERMINAL):
+        uploads.write_status(doc_id, stage="failed", message=f"Indexing stopped unexpectedly (exit code {code}).")
+
+
+def _upload_view(doc_id: str) -> dict:
+    st = uploads.read_status(doc_id)
+    if st is None:
+        raise HTTPException(404, "unknown upload")
+    job = UPLOAD_JOBS.get(doc_id)
+    if st["stage"] not in uploads.TERMINAL and (job is None or job.done()):  # e.g. the server restarted mid-job
+        st = uploads.write_status(doc_id, stage="failed", message="Indexing was interrupted. Please upload the PDF again.")
+    return {"doc_id": doc_id, "title": st.get("title"), "stage": st["stage"], "message": st.get("message"),
+            "pages": st.get("pages"), "warning": st.get("warning"), "elapsed": round(time.time() - st["created"], 1)}
+
+
+@app.post("/upload", status_code=202)
+async def upload_pdf(file: UploadFile = File(...)):
+    """Accept a PDF, validate it, and start indexing in the background. Poll GET /upload/{doc_id}."""
+    if len(_active_jobs()) >= config.UPLOAD_MAX_PENDING:
+        raise HTTPException(429, "Too many documents are being processed. Try again in a few minutes.")
+    limit = config.UPLOAD_MAX_MB * 1024 * 1024
+    doc_id = uploads.new_doc_id()
+    dest = uploads.pdf_path(doc_id)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        size = 0
+        with dest.open("wb") as out:
+            while chunk := await file.read(1024 * 1024):
+                size += len(chunk)
+                if size > limit:
+                    raise HTTPException(413, f"The file is larger than the {config.UPLOAD_MAX_MB} MB limit.")
+                out.write(chunk)
+        pages = await asyncio.to_thread(uploads.validate_pdf, dest)
+    except uploads.UploadError as e:
+        dest.unlink(missing_ok=True)
+        raise HTTPException(400, str(e)) from e
+    except BaseException:
+        dest.unlink(missing_ok=True)
+        raise
+    title = uploads.clean_title(file.filename)
+    uploads.write_status(doc_id, stage="queued", title=title, pages=pages, message="Waiting to start.")
+    UPLOAD_JOBS[doc_id] = asyncio.create_task(_run_upload_job(doc_id))
+    return _upload_view(doc_id)
+
+
+@app.get("/upload/{doc_id}")
+def upload_status(doc_id: str):
+    if not uploads.is_upload_id(doc_id):
+        raise HTTPException(404, "unknown upload")
+    return _upload_view(doc_id)
+
+
+@app.delete("/upload/{doc_id}", status_code=204)
+async def delete_upload(doc_id: str):
+    """Remove an uploaded document (index, PDF and page images). Refused while it is still being indexed."""
+    if not uploads.is_upload_id(doc_id) or uploads.read_status(doc_id) is None:
+        raise HTTPException(404, "unknown upload")
+    job = UPLOAD_JOBS.get(doc_id)
+    if job and not job.done():
+        if uploads.read_status(doc_id)["stage"] in uploads.TERMINAL:  # final status is written just before the process exits
+            await asyncio.wait({job}, timeout=15)
+        if not job.done():
+            raise HTTPException(409, "The document is still being processed.")
+    await asyncio.to_thread(uploads.delete_upload, doc_id)
+    UPLOAD_JOBS.pop(doc_id, None)
+    return Response(status_code=204)
 
 
 @app.post("/chat")

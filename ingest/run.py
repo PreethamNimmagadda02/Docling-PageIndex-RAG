@@ -20,13 +20,13 @@ from ingest.load import load_document
 from rag.db import apply_schema
 
 
-def ingest(doc_id: str) -> dict:
+def ingest(doc_id: str, title: str | None = None) -> dict:
     t0 = time.time()
     doc = DoclingDocument.load_from_json(config.PARSED_DIR / f"{doc_id}.json")
     result = docling_to_pageindex(doc)
     chunks = chunk_document(doc, result["item_node"])
     emb = embed_passages([c["text"] for c in chunks])
-    stats = load_document(doc_id, result, chunks, emb, num_pages=doc.num_pages())
+    stats = load_document(doc_id, result, chunks, emb, num_pages=doc.num_pages(), title=title)
     stats.update(quality=result["quality"], seconds=round(time.time() - t0, 1))
     return stats
 
