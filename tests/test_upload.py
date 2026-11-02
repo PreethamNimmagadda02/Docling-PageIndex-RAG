@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 import config
 from ingest import upload as up
-from rag.storage import pdf_key, store
+from rag.storage import pdf_key, status_key, store
 
 
 def make_pdf(path, pages=1):
@@ -214,6 +214,18 @@ def test_upload_refuses_when_too_many_jobs_pending(client, tmp_path, monkeypatch
     monkeypatch.setattr(config, "UPLOAD_MAX_PENDING", 0)
     r = post(client, make_pdf(tmp_path / "x.pdf"))
     assert r.status_code == 429
+
+
+def test_uploads_lists_finished_ones_newest_first(client, tmp_path):
+    first = post(client, make_pdf(tmp_path / "a.pdf", pages=2), "First.pdf").json()["doc_id"]
+    second = post(client, make_pdf(tmp_path / "b.pdf", pages=3), "Second.pdf").json()["doc_id"]
+    up.write_status(up.new_doc_id(), stage="parsing", title="Still running")
+    up.write_status(up.new_doc_id(), stage="failed", title="Broken", message="x")
+    store().put_bytes(status_key("not-an-upload"), b"{}")                      # a stray object is ignored
+    rows = client.get("/uploads").json()
+    assert rows == [{"doc_id": second, "title": "Second", "pages": 3}, {"doc_id": first, "title": "First", "pages": 2}]
+    assert client.delete(f"/upload/{second}").status_code == 204
+    assert [r["doc_id"] for r in client.get("/uploads").json()] == [first]      # a removed upload is no longer offered
 
 
 def test_status_of_unknown_or_malformed_ids_is_404(client):

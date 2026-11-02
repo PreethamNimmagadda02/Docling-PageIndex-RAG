@@ -20,7 +20,7 @@ import uuid
 from pathlib import Path
 
 import config
-from rag.storage import NotFound, pages_prefix, parsed_key, pdf_key, status_key, store
+from rag.storage import STATUS_PREFIX, NotFound, pages_prefix, parsed_key, pdf_key, status_key, store
 
 TERMINAL = ("ready", "failed")
 STAGES = ("queued", "parsing", "indexing", "summarizing", "ready", "failed")
@@ -76,6 +76,18 @@ def read_status(doc_id: str) -> dict | None:
         return json.loads(store().get_bytes(status_key(doc_id)))
     except (NotFound, json.JSONDecodeError):
         return None
+
+
+def list_ready() -> list[dict]:
+    """Finished uploads, newest first: what a UI offers again after a reload."""
+    found = []
+    for key in store().list(STATUS_PREFIX):
+        doc_id = key.removeprefix(STATUS_PREFIX).removesuffix(".json")
+        st = read_status(doc_id) if is_upload_id(doc_id) else None
+        if st and st.get("stage") == "ready":
+            found.append(st)
+    found.sort(key=lambda s: s.get("created", 0), reverse=True)
+    return [{"doc_id": s["doc_id"], "title": s.get("title"), "pages": s.get("pages")} for s in found]
 
 
 def write_status(doc_id: str, **fields) -> dict:

@@ -44,8 +44,11 @@ def pages_prefix(doc_id: str) -> str:
     return f"pages/{doc_id}/"
 
 
+STATUS_PREFIX = "uploads/"
+
+
 def status_key(doc_id: str) -> str:
-    return f"uploads/{doc_id}.json"
+    return f"{STATUS_PREFIX}{doc_id}.json"
 
 
 # The public FinanceBench question set (patronus-ai/financebench); only needed to rebuild eval/*_questions.jsonl.

@@ -62,10 +62,15 @@ def text_pdf(paragraphs: list[str]) -> bytes:
     return out + f"trailer\n<< /Size {len(objs) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode()
 
 
+def upload_ids() -> list[str]:
+    return [u["doc_id"] for u in httpx.get(f"{API}/uploads", timeout=10).json()]
+
+
 @pytest.mark.skipif(not _api_up(), reason="API not running")
 def test_upload_a_pdf_pin_ask_and_remove(monkeypatch):
-    """Whole upload flow through the UI: upload -> indexed -> auto-pinned -> a question -> removed. With the fake
-    LLM the summaries are canned; parsing, indexing and retrieval are real."""
+    """Whole upload flow through the UI: upload -> indexed -> auto-pinned -> offered again after a reload ->
+    re-selected from the dropdown -> a question -> removed. With the fake LLM the summaries are canned; parsing,
+    indexing and retrieval are real. Other uploads on the server are never touched."""
     import streamlit as st
     from streamlit.testing.v1 import AppTest
 
@@ -82,14 +87,21 @@ def test_upload_a_pdf_pin_ask_and_remove(monkeypatch):
     monkeypatch.setattr(st, "file_uploader", lambda *a, **k: Picked())
     at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "ui" / "app.py"), default_timeout=300)
     at.run()
-    assert not at.exception and not at.session_state.uploads
+    before = set(upload_ids())
+    assert not at.exception
     next(b for b in at.sidebar.button if b.label == "Upload and index").click().run()
     assert not at.exception
-    (doc_id, info), = at.session_state.uploads.items()
+    (doc_id,) = at.session_state.pinned                                   # the new upload is pinned at once
     try:
-        assert doc_id.startswith("UPLOAD_") and info["title"] == "Turbine report (test)"
-        assert at.session_state.pinned == [doc_id]
-        assert "Turbine report (test)" in at.sidebar.multiselect[0].options and at.sidebar.multiselect[0].value == [doc_id]
+        assert doc_id.startswith("UPLOAD_") and set(upload_ids()) == before | {doc_id}
+        assert "📄 Turbine report (test)" in at.sidebar.multiselect[0].options and at.sidebar.multiselect[0].value == [doc_id]
+        # a browser reload starts a new session: the upload is still in the dropdown, unpinned, and can be selected again
+        at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "ui" / "app.py"), default_timeout=300)
+        at.run()
+        assert not at.exception and at.sidebar.multiselect[0].value == []
+        assert "📄 Turbine report (test)" in at.sidebar.multiselect[0].options
+        at.sidebar.multiselect[0].set_value([doc_id]).run()
+        assert not at.exception and at.sidebar.multiselect[0].value == [doc_id]
         at.sidebar.radio[0].set_value("A")
         at.chat_input[0].set_value("How often is the Zanzibar turbine maintained?").run()
         assert not at.exception
@@ -97,8 +109,8 @@ def test_upload_a_pdf_pin_ask_and_remove(monkeypatch):
         assert {p[0] for p in res["retrieved_pages"]} == {doc_id}      # searched only the uploaded document
         shared = httpx.get(f"{API}/documents", timeout=10).json()
         assert doc_id not in {d["doc_id"] for d in shared}
-        next(b for b in at.sidebar.button if b.label == "✕").click().run()   # the UI's own remove button
-        assert not at.exception and not at.session_state.uploads and at.session_state.pinned == []
+        at.sidebar.button(key=f"rm-{doc_id}").click().run()                  # the UI's own remove button, for this upload only
+        assert not at.exception and doc_id not in upload_ids() and at.session_state.pinned == []
     finally:
         httpx.delete(f"{API}/upload/{doc_id}", timeout=30)
     assert httpx.get(f"{API}/upload/{doc_id}", timeout=10).status_code == 404
@@ -128,8 +140,9 @@ def test_failed_upload_shows_the_reason_and_is_discarded(monkeypatch):
     monkeypatch.setattr(httpx, "delete", lambda url, **k: (deleted.append(str(url)), real_delete(url, **k))[1])
     at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "ui" / "app.py"), default_timeout=300)
     at.run()
+    before = set(upload_ids())
     next(b for b in at.sidebar.button if b.label == "Upload and index").click().run()
-    assert not at.exception and not at.session_state.uploads
+    assert not at.exception and set(upload_ids()) == before                # a failed upload is never offered
     assert any("scan" in e.value for e in at.sidebar.error)
     (url,) = deleted
     assert httpx.get(url.replace("/upload/", "/upload/"), timeout=10).status_code == 404   # status file removed too

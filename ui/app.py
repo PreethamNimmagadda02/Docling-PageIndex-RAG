@@ -28,6 +28,15 @@ def health():
     return httpx.get(f"{API}/health", timeout=10).json()
 
 
+def ready_uploads() -> dict[str, dict]:
+    """doc_id -> {title, pages} of every finished upload on the server, newest first."""
+    try:
+        r = httpx.get(f"{API}/uploads", timeout=10)
+    except httpx.HTTPError:
+        return {}
+    return {u["doc_id"]: u for u in r.json()} if r.status_code == 200 else {}
+
+
 def upload_status(doc_id: str) -> dict | None:
     try:
         r = httpx.get(f"{API}/upload/{doc_id}", timeout=10)
@@ -91,7 +100,7 @@ def show_citations(res: dict, key: str):
 
 h = health()
 docs = documents()
-st.session_state.setdefault("uploads", {})   # doc_id -> {title, pages} of this browser session's PDFs
+uploads = ready_uploads()   # asked of the server on every run, so uploads survive a reload and show up in the dropdown
 with st.sidebar:
     st.header("Settings")
     system = st.radio("System", h["systems"], index=h["systems"].index("C"),
@@ -100,7 +109,7 @@ with st.sidebar:
     box = st.empty()
     nonce = st.session_state.get("uploader_n", 0)
     f = st.file_uploader("Upload a PDF and ask about it", type=["pdf"], key=f"uploader{nonce}",
-                         help="Text PDFs up to 50 MB and 300 pages. Only you can ask about it; it never joins the shared filings.")
+                         help="Text PDFs up to 50 MB and 300 pages. It never joins the shared filings, but it stays until removed and anyone using this app can select it.")
     if f is not None and st.button("Upload and index", type="primary"):
         try:
             r = httpx.post(f"{API}/upload", files={"file": (f.name, f.getvalue(), "application/pdf")}, timeout=300)
@@ -111,7 +120,6 @@ with st.sidebar:
                 box.error(r.json().get("detail", "Upload failed."))
             else:
                 info = r.json()
-                st.session_state.uploads[info["doc_id"]] = {"title": info["title"], "pages": info.get("pages")}
                 res = track(info["doc_id"], box)
                 if res["stage"] == "ready":
                     st.session_state.pinned = [info["doc_id"]]   # ask about the new document right away
@@ -119,20 +127,18 @@ with st.sidebar:
                     if res.get("warning"):
                         st.session_state.upload_note = res["warning"]
                     st.rerun()
-                st.session_state.uploads.pop(info["doc_id"], None)
                 box.error(res["message"])
                 discard(info["doc_id"])
     if note := st.session_state.pop("upload_note", None):
         st.warning(note)
-    for d, u in list(st.session_state.uploads.items()):
+    for d, u in uploads.items():
         c1, c2 = st.columns([4, 1])
         c1.caption(f"📄 {u['title']}" + (f" · {u['pages']} pages" if u.get("pages") else ""))
         if c2.button("✕", key=f"rm-{d}", help="Remove this document"):
             httpx.delete(f"{API}/upload/{d}", timeout=30)
-            st.session_state.uploads.pop(d)
             st.session_state.pinned = [x for x in st.session_state.get("pinned", []) if x != d]
             st.rerun()
-    titles = {d["doc_id"]: d["title"] for d in docs} | {d: u["title"] for d, u in st.session_state.uploads.items()}
+    titles = {d: f"📄 {u['title']}" for d, u in uploads.items()} | {d["doc_id"]: d["title"] for d in docs}   # uploads first
     st.session_state.pinned = [d for d in st.session_state.get("pinned", []) if d in titles]
     pinned = st.multiselect("Pin documents (optional)", list(titles), key="pinned", format_func=lambda d: titles[d])
     st.caption(f"{h['documents']} documents · spent ${h['spent_usd']:.2f} of ${h['spend_cap_usd']:.0f} cap")

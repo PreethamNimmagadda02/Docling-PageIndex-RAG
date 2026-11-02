@@ -140,6 +140,13 @@ async def upload_pdf(file: UploadFile = File(...)):
     return _upload_view(doc_id)
 
 
+@app.get("/uploads")
+def list_uploads():
+    """Uploads that finished indexing, newest first, so they can be selected again after a reload.
+    There is no login: every upload is listed to every client of this API."""
+    return uploads.list_ready()
+
+
 @app.get("/upload/{doc_id}")
 def upload_status(doc_id: str):
     if not uploads.is_upload_id(doc_id):

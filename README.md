@@ -56,15 +56,17 @@ No API key yet? `RAG_FAKE_LLM=1` swaps Claude for a scripted stand-in so the API
 
 In the UI sidebar, **Your PDFs → Upload a PDF and ask about it → Upload and index**. The file is parsed and indexed in
 the background (about 20 seconds for a 5-page filing, roughly a minute per 50 pages; a progress line shows the stage),
-then pinned automatically, so the next question searches only that document. ✕ removes it.
+then pinned automatically, so the next question searches only that document. The upload stays until you remove it
+(✕), so after a browser reload or on a later day you select it again from the **Pin documents** dropdown, where
+uploads come first, marked 📄.
 
 - **Limits:** text PDFs only, up to 50 MB and 300 pages (`UPLOAD_MAX_MB`, `UPLOAD_MAX_PAGES`). A scanned PDF is
   refused with a clear message because OCR is off. Password-protected and damaged files are refused too. DOCX is not
   supported: Docling's DOCX reader has no page numbers or bounding boxes, and the citations are page-based.
 - **Isolation:** an upload gets an id like `UPLOAD_1a77be68a4dd` and is searched **only** when named in `doc_filter`
   (the UI does this for you). It is not listed in `/documents`, never enters the shared corpus or document selection,
-  and cannot change any evaluation result. Anyone who knows the id can query it: there is no login, so treat the API
-  as local.
+  and cannot change any evaluation result. There is no login: every upload is listed in the dropdown and by
+  `GET /uploads` to everyone who can reach the app, and anyone can pin or remove it, so treat the app as local.
 - **Failures:** a PDF that cannot be indexed (for example a scan) is refused with the reason, and its PDF, parsed
   data and page images are deleted; the UI also clears the leftover status file.
 - **Queue:** one document is processed at a time (Docling is memory-heavy); a fourth pending upload gets HTTP 429.
@@ -73,7 +75,7 @@ then pinned automatically, so the next question searches only that document. ✕
   if the model declines), because the filing prompt made the model refuse to describe a non-filing.
 
 API: `POST /upload` (multipart `file`, returns 202 and a `doc_id`), `GET /upload/{doc_id}` (stage, message, pages),
-`DELETE /upload/{doc_id}`; then `POST /chat` with `"doc_filter": ["<doc_id>"]`. Code: `ingest/upload.py`.
+`GET /uploads` (finished uploads, newest first), `DELETE /upload/{doc_id}`; then `POST /chat` with `"doc_filter": ["<doc_id>"]`. Code: `ingest/upload.py`.
 
 ## Evaluation
 

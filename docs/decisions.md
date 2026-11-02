@@ -244,3 +244,17 @@ prompt or evaluation code changed.
 - Audited and kept: the `limit_upload_size` middleware (FastAPI parses the whole multipart body before the handler
   runs, so the handler's own size check cannot stop a huge upload from being written to disk first; the middleware is
   the only early refusal) and `import config` in `tests/test_smoke.py` (it loads `.env` on purpose).
+
+## Uploads can be selected again (2 November 2026)
+
+- Ruling: the UI no longer keeps uploads in the browser session. It asks the server (`GET /uploads`: finished uploads,
+  newest first, read from the status files in storage) on every run, and builds both the sidebar list and the "Pin
+  documents" dropdown from that answer, uploads first and marked 📄. This replaces the `?up=` URL trick removed in the
+  ponytail pass: the server is the single source of truth, so a reload, a second tab or a restart all show the same
+  list. Failed or still-running uploads are never listed.
+- Cost if wrong: there is no login, so every upload is visible to, selectable by and removable by everyone who can reach
+  the app (the file-uploader help text and the README say so). Per-user ownership would need a login or a browser-held
+  token.
+- Test change: the UI test now reloads (a new session), finds its upload in the dropdown, re-selects it and asks a
+  question; it removes only its own upload with `button(key="rm-<id>")`, because the old "click the first ✕" would now
+  delete somebody else's.
