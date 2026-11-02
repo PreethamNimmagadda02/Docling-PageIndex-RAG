@@ -174,7 +174,7 @@ with st.sidebar:
     if st.button("New conversation"):
         st.session_state.messages = []
 
-st.title("Ask the filings")
+st.title("Ask the PDFs")
 st.session_state.setdefault("messages", [])
 for i, m in enumerate(st.session_state.messages):
     with st.chat_message(m["role"]):
