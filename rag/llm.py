@@ -85,7 +85,7 @@ def spent() -> float:
                         continue
                     if not r.get("cached") and not r.get("fake"):
                         _spent += r.get("cost", 0.0)
-        return _spent
+        return _spent or 0.0
 
 
 def _log(row: dict) -> None:
@@ -127,7 +127,7 @@ def _real_client():
 async def _call_api(req: dict, on_text=None) -> dict:
     if _backend is not None:
         out = _backend(req)
-        return await out if asyncio.iscoroutine(out) else out
+        return await out if isinstance(out, Awaitable) else out
     client = _real_client()
     kwargs = {k: v for k, v in req.items() if v is not None}
     if "betas" in kwargs:  # thinking-binding controls live in the beta namespace
@@ -139,13 +139,16 @@ async def _call_api(req: dict, on_text=None) -> dict:
             resp = await stream.get_final_message()
     else:
         resp = await client.messages.create(**kwargs)
+    import anthropic
+    if isinstance(resp, anthropic.AsyncStream):
+        raise TypeError("unexpected stream")
     out = {"content": [b.model_dump(exclude_none=True) for b in resp.content],
            "stop_reason": resp.stop_reason,
            "usage": {"input_tokens": resp.usage.input_tokens, "output_tokens": resp.usage.output_tokens,
                      "cache_read": resp.usage.cache_read_input_tokens or 0,
                      "cache_write": resp.usage.cache_creation_input_tokens or 0}}
     if "betas" in kwargs:
-        out["input_transformations"] = [t.model_dump(exclude_none=True) for t in (resp.input_transformations or [])]
+        out["input_transformations"] = [t.model_dump(exclude_none=True) for t in (getattr(resp, "input_transformations", None) or [])]
     return out
 
 
