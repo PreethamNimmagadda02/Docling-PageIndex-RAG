@@ -17,3 +17,8 @@ data/text/
 .worktrees/
 data/uploads/
 data/store/
+
+# graphify: keep machine-specific working files out of git (graph.json, graph.html, GRAPH_REPORT.md, cost.json are committed)
+graphify-out/.graphify_*
+graphify-out/manifest.json
+graphify-out/cache/

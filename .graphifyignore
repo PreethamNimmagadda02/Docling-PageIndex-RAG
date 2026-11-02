@@ -1,0 +1,20 @@
+# graphify: build the graph from the project's own source, docs and results tables only.
+# Generated, local-only and third-party files are skipped.
+graphify-out/
+.venv/
+__pycache__/
+.pytest_cache/
+.git/
+.worktrees/
+.vscode/
+.remember/
+.superpowers/
+.agents/
+.claude/
+logs/
+eval/runs/
+eval/results/*.png
+skills-lock.json
+pyrightconfig.json
+uv.lock
+eval/split.json
