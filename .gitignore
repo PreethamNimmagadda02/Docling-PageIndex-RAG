@@ -16,3 +16,4 @@ eval/runs/
 data/text/
 .worktrees/
 data/uploads/
+data/store/

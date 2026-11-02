@@ -6,9 +6,9 @@ import re
 import numpy as np
 from psycopg.types.json import Jsonb
 
-import config
 from ingest.corpus import COMPANY
 from rag.db import connect
+from rag.storage import page_key, pages_prefix, store
 
 FORMS = [("EARNINGS", "Earnings release"), ("10K", "10-K"), ("10Q", "10-Q"), ("8K", "8-K")]
 
@@ -26,6 +26,7 @@ def doc_title(doc_id: str) -> tuple[str, str]:
 def load_document(doc_id: str, result: dict, chunks: list[dict], embeddings: np.ndarray,
                   num_pages: int, title: str | None = None) -> dict:
     title = title or doc_title(doc_id)[0]
+    images = set(store().list(pages_prefix(doc_id)))  # which pages have an image in storage
     with connect() as conn, conn.cursor() as cur:
         for table in ("chunks", "blocks", "pages"):
             cur.execute(f"DELETE FROM {table} WHERE doc_id = %s", (doc_id,))
@@ -36,8 +37,7 @@ def load_document(doc_id: str, result: dict, chunks: list[dict], embeddings: np.
         cur.executemany(
             "INSERT INTO pages (doc_id, page_no, markdown, image_key) VALUES (%s,%s,%s,%s)",
             [(doc_id, p["page_index"], p["markdown"],
-              f"pages/{doc_id}/{p['page_index']}.png"
-              if (config.PAGES_DIR / doc_id / f"{p['page_index']}.png").exists() else None)
+              page_key(doc_id, p["page_index"]) if page_key(doc_id, p["page_index"]) in images else None)
              for p in result["pages"]])
         cur.executemany("INSERT INTO blocks (doc_id, ref, page_no, bbox) VALUES (%s,%s,%s,%s)",
                         [(doc_id, b["ref"], b["page_no"], b["bbox"]) for b in result["blocks"]])

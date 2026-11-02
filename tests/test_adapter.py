@@ -119,15 +119,25 @@ def test_no_headings_falls_back_to_page_windows():
 REAL = ["AMD_2022_10K", "BOEING_2022_10K"]
 
 
+def load_parsed(doc_id):
+    """The filing's parsed JSON from object storage; skips the test when storage is down or it is not parsed."""
+    from rag.storage import parsed_key, store
+    try:
+        present = store().exists(parsed_key(doc_id))
+    except Exception as e:  # MinIO not running
+        pytest.skip(f"object storage unavailable ({type(e).__name__})")
+    if not present:
+        pytest.skip(f"{doc_id} not parsed yet")
+    with store().local_copy(parsed_key(doc_id)) as path:
+        return DoclingDocument.load_from_json(path)
+
+
 @pytest.mark.data
 @pytest.mark.parametrize("doc_id", REAL)
 def test_real_filing(doc_id):
-    path = config.PARSED_DIR / f"{doc_id}.json"
-    if not path.exists():
-        pytest.skip(f"{doc_id} not parsed yet")
     from ingest.chunk_embed import chunk_document
 
-    doc = DoclingDocument.load_from_json(path)
+    doc = load_parsed(doc_id)
     r = docling_to_pageindex(doc)
     n_pages = doc.num_pages()
     nodes = [n for _, n in walk_nodes(r["structure"])]
@@ -146,14 +156,14 @@ def test_real_filing(doc_id):
 @pytest.mark.data
 def test_financebench_page_offset():
     """FinanceBench evidence_page_num is 0-based; Docling pages are 1-based."""
-    path = config.PARSED_DIR / "AMD_2022_10K.json"
-    if not path.exists():
-        pytest.skip("AMD not parsed yet")
-
-    doc = DoclingDocument.load_from_json(path)
+    doc = load_parsed("AMD_2022_10K")
     r = docling_to_pageindex(doc)
     text = {p["page_index"]: re.sub(r"\W+", "", re.sub(r"<[^>]+>", "", p["markdown"])).lower() for p in r["pages"]}
-    qs = [json.loads(l) for l in open(config.FB_DIR / "financebench_open_source.jsonl")]
+    from rag.storage import financebench_rows
+    try:
+        qs = financebench_rows()
+    except Exception as e:  # MinIO down or the file not moved into storage yet
+        pytest.skip(f"FinanceBench file unavailable ({type(e).__name__})")
     hits = misses = 0
     for q in qs:
         for ev in q["evidence"]:

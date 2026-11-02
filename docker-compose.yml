@@ -13,5 +13,27 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+  minio:
+    image: minio/minio:latest         # S3-compatible object store: PDFs, parsed JSON, page images, upload status
+    container_name: docling-pageindex-rag-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: rag
+      MINIO_ROOT_PASSWORD: ragminio123
+    ports:
+      - "127.0.0.1:9100:9000"         # S3 API (9000/9001 are left free for other projects)
+      - "127.0.0.1:9101:9001"         # web console: http://127.0.0.1:9101  (rag / ragminio123)
+    volumes:
+      - miniodata:/data
+  redis:
+    image: redis:7-alpine             # Claude reply cache; persisted (AOF) and never evicted: a lost entry costs a real API call
+    container_name: docling-pageindex-rag-redis
+    command: redis-server --appendonly yes --appendfsync everysec --maxmemory-policy noeviction
+    ports:
+      - "127.0.0.1:6380:6379"         # 6379 is left free for other projects
+    volumes:
+      - redisdata:/data
 volumes:
   pgdata: {}
+  miniodata: {}
+  redisdata: {}

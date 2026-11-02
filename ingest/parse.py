@@ -1,4 +1,5 @@
-"""Parse one PDF with Docling (settings from the spec) -> parsed JSON + page images.
+"""Parse one PDF with Docling (settings from the spec) -> parsed JSON + page images, all in object storage
+(pdfs/<id>.pdf in, parsed/<id>.json and pages/<id>/<n>.png out; see rag/storage.py).
 
 Run one filing per process (memory isolation on a 16 GB laptop):
     python -m ingest.parse AMD_2022_10K
@@ -10,9 +11,12 @@ import argparse
 import json
 import subprocess
 import sys
+import tempfile
 import time
+from pathlib import Path
 
 import config
+from rag.storage import page_key, parsed_key, pdf_key, store
 
 
 def build_converter():
@@ -33,20 +37,19 @@ def build_converter():
 def parse_one(doc_id: str) -> None:
     from docling_core.types.doc import ImageRefMode
 
-    pdf = config.PDF_DIR / f"{doc_id}.pdf"
-    out_json = config.PARSED_DIR / f"{doc_id}.json"
-    page_dir = config.PAGES_DIR / doc_id
-    page_dir.mkdir(parents=True, exist_ok=True)
-    config.PARSED_DIR.mkdir(parents=True, exist_ok=True)
-
     t0 = time.time()
-    doc = build_converter().convert(str(pdf)).document
-    for page_no, page in doc.pages.items():
-        if page.image is not None and page.image.pil_image is not None:
-            page.image.pil_image.save(page_dir / f"{page_no}.png")
-    tmp = out_json.with_suffix(".json.tmp")
-    doc.save_as_json(tmp, image_mode=ImageRefMode.PLACEHOLDER)
-    tmp.rename(out_json)  # atomic: a JSON on disk means the parse finished
+    with store().local_copy(pdf_key(doc_id)) as pdf, tempfile.TemporaryDirectory(prefix="rag-parse-") as tmp:
+        doc = build_converter().convert(str(pdf)).document
+        images = []
+        for page_no, page in doc.pages.items():
+            if page.image is not None and page.image.pil_image is not None:
+                f = Path(tmp) / f"{page_no}.png"
+                page.image.pil_image.save(f)
+                images.append((page_key(doc_id, page_no), f))
+        out_json = Path(tmp) / f"{doc_id}.json"
+        doc.save_as_json(out_json, image_mode=ImageRefMode.PLACEHOLDER)
+        store().put_files(images)
+        store().put_file(parsed_key(doc_id), out_json)  # last: a parsed object in storage means the parse finished
     stats = {"doc_id": doc_id, "pages": doc.num_pages(), "seconds": round(time.time() - t0, 1)}
     print(json.dumps(stats), flush=True)
 
@@ -56,7 +59,7 @@ def parse_all(doc_ids: list[str]) -> None:
     config.LOG_DIR.mkdir(exist_ok=True)
     failures = []
     for doc_id in doc_ids:
-        if (config.PARSED_DIR / f"{doc_id}.json").exists():
+        if store().exists(parsed_key(doc_id)):
             print(f"skip {doc_id} (parsed)", flush=True)
             continue
         print(f"parse {doc_id}", flush=True)

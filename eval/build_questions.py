@@ -18,6 +18,7 @@ import yaml
 
 import config
 from ingest.corpus import DOC_IDS
+from rag.storage import financebench_rows
 
 EVAL = config.ROOT / "eval"
 OUT = EVAL / "questions.jsonl"
@@ -59,7 +60,7 @@ V3_DRAFT_LABELS = {"01935": "lookup", "01936": "lookup", "00839": "analysis", "0
 
 
 def load_financebench(doc_ids=DOC_IDS, drafts=DRAFT_LABELS) -> list[dict]:
-    rows = [json.loads(l) for l in open(config.FB_DIR / "financebench_open_source.jsonl")]
+    rows = financebench_rows()
     out = []
     for q in rows:
         if q["doc_name"] not in doc_ids:

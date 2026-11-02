@@ -14,15 +14,23 @@ def _env(name: str, default: str) -> str:
     return os.environ.get(name) or default
 
 
-# Paths (local stand-ins for S3)
+# Local paths. PDFs, parsed JSON, page images and upload status files are NOT here: they live in object storage
+# (rag/storage.py), keyed pdfs/ parsed/ pages/ uploads/. Only the Haiku reply cache and small inputs stay on disk.
 DATA = ROOT / "data"
-PDF_DIR = DATA / "pdfs"
-PARSED_DIR = DATA / "parsed"
-PAGES_DIR = DATA / "pages"
-FB_DIR = DATA / "financebench"
-CACHE_DIR = DATA / "cache"
-UPLOAD_DIR = DATA / "uploads"   # status files of user-uploaded PDFs
+CACHE_DIR = Path(_env("CACHE_DIR", str(DATA / "cache")))   # file backend of the reply cache only
 LOG_DIR = ROOT / "logs"
+
+# Object storage: s3 = MinIO (docker compose) or AWS S3; local = a folder, for tests or running without MinIO
+STORAGE = _env("STORAGE", "s3")
+S3_ENDPOINT = _env("S3_ENDPOINT", "http://127.0.0.1:9100")   # empty = AWS S3
+S3_BUCKET = _env("S3_BUCKET", "docling-pageindex-rag")
+S3_ACCESS_KEY = _env("S3_ACCESS_KEY", "rag")
+S3_SECRET_KEY = _env("S3_SECRET_KEY", "ragminio123")
+LOCAL_STORE_DIR = Path(_env("LOCAL_STORE_DIR", str(DATA / "store")))
+
+# Claude reply cache (rag/reply_cache.py): redis (docker compose) | file (CACHE_DIR/llm, for tests or without Redis)
+CACHE_BACKEND = _env("CACHE_BACKEND", "redis")
+REDIS_URL = _env("REDIS_URL", "redis://127.0.0.1:6380/0")
 
 DB_URL = _env("DB_URL", "postgresql://rag:ragpass@127.0.0.1:5433/rag")
 

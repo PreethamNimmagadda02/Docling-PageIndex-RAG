@@ -1,4 +1,4 @@
-"""Single Claude entry point: disk cache, per-call cost/latency log, hard spend cap.
+"""Single Claude entry point: reply cache (Redis, rag/reply_cache.py), per-call cost/latency log, hard spend cap.
 
 Every model call in the project goes through `acomplete` (async) or `complete` (sync).
 Tests swap the backend with `set_backend(fake)`; a fake receives the request dict and
@@ -19,9 +19,9 @@ from dataclasses import dataclass, field
 from typing import Any, Awaitable, Callable
 
 import config
+from rag import reply_cache
 
 CALL_LOG = config.LOG_DIR / "llm_calls.jsonl"
-CACHE = config.CACHE_DIR / "llm"
 _lock = threading.Lock()
 _spent: float | None = None
 _backend: Callable[[dict], Awaitable[dict] | dict] | None = None
@@ -103,16 +103,11 @@ def _key(req: dict) -> str:
 
 
 def _cache_get(key: str) -> dict | None:
-    p = CACHE / key[:2] / f"{key}.json"
-    return json.loads(p.read_text()) if p.exists() else None
+    return reply_cache.cache().get(key)
 
 
 def _cache_put(key: str, resp: dict) -> None:
-    p = CACHE / key[:2] / f"{key}.json"
-    p.parent.mkdir(parents=True, exist_ok=True)
-    tmp = p.with_suffix(f".{uuid.uuid4().hex}.tmp")  # unique per writer: concurrent puts of one key are safe
-    tmp.write_text(json.dumps(resp))
-    tmp.replace(p)
+    reply_cache.cache().put(key, resp)
 
 
 _client = None

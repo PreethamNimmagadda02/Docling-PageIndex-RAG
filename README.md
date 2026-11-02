@@ -22,15 +22,28 @@ so chunks, tree sections, pages and bounding boxes share one ID space:
 ```bash
 cp .env.example .env              # add ANTHROPIC_API_KEY
 uv sync
-docker compose up -d db           # Postgres 17 + pgvector on 127.0.0.1:5433
+docker compose up -d db minio redis   # Postgres 17 + pgvector :5433; MinIO (S3 :9100, console :9101); Redis :6380
 
-# one-time ingestion (≈40 min parse on an M2 Pro; PDFs + FinanceBench metadata go in data/)
-uv run python -m ingest.parse --all                 # Docling → data/parsed/*.json + data/pages/*/*.png
+# one-time ingestion (≈40 min parse on an M2 Pro). The PDFs go into storage (pdfs/<id>.pdf), e.g.
+#   uv run python -m rag.storage put pdfs/AMD_2022_10K.pdf path/to/AMD_2022_10K.pdf   (or ./scripts/fetch_fresh.sh)
+uv run python -m ingest.parse --all                 # Docling → storage: parsed/<id>.json + pages/<id>/<n>.png
 uv run python -m ingest.run --all                   # adapter → chunks → bge-small embeddings → Postgres
 uv run python -m ingest.run --all --skip-load --summarize   # Haiku node summaries + descriptions (≈$1)
 
 ./scripts/demo.sh                 # API on :8077 + Streamlit UI
 ```
+
+**Where things are stored.** Postgres holds everything the search needs (page text, block boxes, chunks and
+embeddings, the section tree, descriptions). Object storage (MinIO) holds the files: source PDFs, Docling's parsed JSON
+and the page images (`pdfs/`, `parsed/`, `pages/`, plus `uploads/` status files); browse it at
+http://127.0.0.1:9101 (user `rag`, password `ragminio123`); it also holds the FinanceBench question file
+(`inputs/financebench/`), which is only needed to rebuild `eval/*_questions.jsonl`. The Claude reply cache is in Redis
+(`llmcache:<hash>` keys, persisted, never evicted), so an evaluation rerun costs nothing. The project has no `data/`
+folder any more. Settings: `STORAGE`, `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` (point them at AWS S3,
+or set `STORAGE=local` for a folder with no MinIO) and `CACHE_BACKEND`, `REDIS_URL` (`CACHE_BACKEND=file` for a folder
+cache). An older checkout can be moved with `python -m ingest.migrate_storage` (files; verifies each one before deleting
+the local copy) and `python -m rag.reply_cache migrate` (cache). If Redis is down, answers still work but every call
+is billed; `eval.run_eval` refuses to start without the cache.
 
 No API key yet? `RAG_FAKE_LLM=1` swaps Claude for a scripted stand-in so the API, UI and eval plumbing run offline.
 
@@ -198,8 +211,8 @@ evaluations: about $14 (the global counter reads $14.03).
 ## Layout
 
 ```
-ingest/   parse.py (Docling) · adapter.py (tree, block-tagged pages, bboxes, item→node) · chunk_embed.py · load.py · summarize.py · run.py · upload.py (user PDFs)
-rag/      llm.py (cache, cost log, spend cap) · retrieval/ (doc_select, hybrid, rerank, shortlist) · tree/ (outline, tools, agent)
+ingest/   migrate_storage.py (data/ → storage) · parse.py (Docling) · adapter.py (tree, block-tagged pages, bboxes, item→node) · chunk_embed.py · load.py · summarize.py · run.py · upload.py (user PDFs)
+rag/      storage.py (MinIO/S3 or folder) · reply_cache.py (Redis or folder) · llm.py (cost log, spend cap) · retrieval/ (doc_select, hybrid, rerank, shortlist) · tree/ (outline, tools, agent)
           routing/ (base, haiku_router: router + gate, jev_router: router + gate) · generate/ (assemble, answer,
           citations) · pipeline.py
 api/      FastAPI: POST /chat (SSE), GET /page/{doc}/{n}?refs=… (highlighted PNG), GET /documents, POST/GET/DELETE /upload

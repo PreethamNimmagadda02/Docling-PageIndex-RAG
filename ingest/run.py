@@ -12,17 +12,18 @@ import time
 
 from docling_core.types.doc import DoclingDocument
 
-import config
 from ingest.adapter import docling_to_pageindex
 from ingest.chunk_embed import chunk_document, embed_passages
 from ingest.corpus import DOC_IDS
 from ingest.load import load_document
 from rag.db import apply_schema
+from rag.storage import parsed_key, store
 
 
 def ingest(doc_id: str, title: str | None = None) -> dict:
     t0 = time.time()
-    doc = DoclingDocument.load_from_json(config.PARSED_DIR / f"{doc_id}.json")
+    with store().local_copy(parsed_key(doc_id)) as parsed:
+        doc = DoclingDocument.load_from_json(parsed)
     result = docling_to_pageindex(doc)
     chunks = chunk_document(doc, result["item_node"])
     emb = embed_passages([c["text"] for c in chunks])
@@ -40,7 +41,7 @@ if __name__ == "__main__":
     a = ap.parse_args()
     apply_schema()
     ids = DOC_IDS if a.all else a.doc_ids
-    ids = [d for d in ids if (config.PARSED_DIR / f"{d}.json").exists()]
+    ids = [d for d in ids if store().exists(parsed_key(d))]
     for d in ids:
         if not a.skip_load:
             print(json.dumps(ingest(d)), flush=True)

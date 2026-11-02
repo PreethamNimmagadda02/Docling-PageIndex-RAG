@@ -11,10 +11,13 @@ from __future__ import annotations
 import asyncio
 import io
 import json
+import os
 import re
 import sys
+import tempfile
 import time
 from dataclasses import asdict
+from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.responses import JSONResponse, Response, StreamingResponse
@@ -26,6 +29,7 @@ from rag import llm
 from rag.db import connect
 from rag.generate.citations import render
 from rag.routing.jev_router import jev_available
+from rag.storage import NotFound, page_key, pdf_key, store
 
 app = FastAPI(title="RAG over long PDFs: Docling + PageIndex")
 DOC_RE = re.compile(r"^[A-Za-z0-9_.\-]+$")
@@ -115,23 +119,23 @@ async def upload_pdf(file: UploadFile = File(...)):
         raise HTTPException(429, "Too many documents are being processed. Try again in a few minutes.")
     limit = config.UPLOAD_MAX_MB * 1024 * 1024
     doc_id = uploads.new_doc_id()
-    dest = uploads.pdf_path(doc_id)
-    dest.parent.mkdir(parents=True, exist_ok=True)
+    fd, name = tempfile.mkstemp(prefix="rag-upload-", suffix=".pdf")  # validated here, then moved into storage
+    os.close(fd)
+    tmp = Path(name)
     try:
         size = 0
-        with dest.open("wb") as out:
+        with tmp.open("wb") as out:
             while chunk := await file.read(1024 * 1024):
                 size += len(chunk)
                 if size > limit:
                     raise HTTPException(413, f"The file is larger than the {config.UPLOAD_MAX_MB} MB limit.")
                 out.write(chunk)
-        pages = await asyncio.to_thread(uploads.validate_pdf, dest)
+        pages = await asyncio.to_thread(uploads.validate_pdf, tmp)
+        await asyncio.to_thread(store().put_file, pdf_key(doc_id), tmp)
     except uploads.UploadError as e:
-        dest.unlink(missing_ok=True)
         raise HTTPException(400, str(e)) from e
-    except BaseException:
-        dest.unlink(missing_ok=True)
-        raise
+    finally:
+        tmp.unlink(missing_ok=True)
     title = uploads.clean_title(file.filename)
     uploads.write_status(doc_id, stage="queued", title=title, pages=pages, message="Waiting to start.")
     UPLOAD_JOBS[doc_id] = asyncio.create_task(_run_upload_job(doc_id))
@@ -209,17 +213,18 @@ def page_image(doc_id: str, page_no: int, refs: list[str] = Query(default=[])):
     """Page PNG; with ?refs=... the cited blocks are outlined (bbox overlay via Pillow)."""
     if not DOC_RE.match(doc_id):
         raise HTTPException(400, "bad doc_id")
-    path = config.PAGES_DIR / doc_id / f"{page_no}.png"
-    if not path.resolve().is_relative_to(config.PAGES_DIR.resolve()) or not path.exists():
-        raise HTTPException(404, "page image not found")
+    try:
+        data = store().get_bytes(page_key(doc_id, page_no))
+    except NotFound:
+        raise HTTPException(404, "page image not found") from None
     if not refs:
-        return Response(path.read_bytes(), media_type="image/png")
+        return Response(data, media_type="image/png")
     from PIL import Image, ImageDraw
 
     with connect() as conn:
         boxes = conn.execute("SELECT bbox FROM blocks WHERE doc_id = %s AND page_no = %s AND ref = ANY(%s)",
                              (doc_id, page_no, refs)).fetchall()
-    img = Image.open(path).convert("RGB")
+    img = Image.open(io.BytesIO(data)).convert("RGB")
     overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
     w, h = img.size

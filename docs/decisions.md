@@ -186,3 +186,37 @@ Added after v3 was frozen; it does not change retrieval, prompts or any evaluati
   deletes the PDF with the rest of the index, and the UI deletes the status file once the reason has been shown. Tests
   for both fail without their fix. A test that asserted "no upload rows exist" broke as soon as a real upload existed;
   it now checks only its own row.
+
+## Files and cache out of data/ (2026-11-02)
+
+Requested: nothing the database does not hold should live in a project folder. Done after v3 was frozen; no retrieval,
+prompt or evaluation code changed.
+
+- Ruling: PDFs, parsed JSON, page images and upload status files live in MinIO (S3-compatible, docker compose; real S3
+  is a config change). Keys are the strings the database already held (`documents.s3_key`, `pages.image_key`), so no row
+  changed. Chosen over MongoDB GridFS (heavier for images and PDFs) and Postgres bytea (the database would grow from
+  0.3 GB to 8 GB and mix bulk storage with search). A `local` backend (a folder) stays for tests and for running
+  without MinIO. Cost if wrong: one config change per backend.
+- Moved by `ingest.migrate_storage`: 12,212 files, 7.8 GB, each uploaded, verified by MD5 against the stored object,
+  and only then deleted locally (disk is at 98%, so copy-everything-first was unsafe). 0 failures. Audit afterwards:
+  every database reference resolves (85 PDFs, 85 parsed files, 12,041 page images, none missing or orphaned); every
+  PDF opens with the page count Postgres recorded; seven documents (the three largest, three random, the upload)
+  rebuilt from the stored JSON match Postgres exactly on pages, blocks and chunks.
+- Ruling: the Claude reply cache moves to Redis (AOF persistence, `noeviction`, no expiry), 28,124 replies, each read
+  back and compared before its file was deleted. It takes 27 MB in Redis against 114 MB as files (a file per reply
+  wastes a disk block each). Replaying eight evaluation questions afterwards gave identical answers and zero new API
+  calls, so the keys survived. A Redis outage degrades to uncached calls with one warning a minute, because a broken
+  cache must not stop answers; `eval.run_eval` instead refuses to start, because a silent miss there re-bills a run.
+  Cost if wrong: money on an unnoticed outage; a `CACHE_BACKEND=file` switch exists.
+- Ruling: `data/financebench` (the public FinanceBench question file, 1 MB) is not needed to run the app or the
+  evaluations: the three question files in `eval/` are committed. It is only read by `eval.build_questions` and one
+  adapter test, so it moved into MinIO (`inputs/financebench/`); rebuilding the question files from it reproduces
+  the committed ones byte for byte.
+- Ruling: `data/text` (20 text dumps, 12 MB) was read by nothing; deleted. It is recoverable from commit 5eb3fef.
+- Every test now gets a private file cache and a private local store, so none reads or fills the real Redis or MinIO.
+  A fake-LLM server must run with `CACHE_BACKEND=file CACHE_DIR=<tmp>` so its replies stay out of the real cache.
+- The per-test private cache means no test can write into the real cache (checked: the real cache holds no dummy test
+  entries).
+- Disk: after the move free space went 14 GB -> 6.5 GB instead of staying level: MinIO and Redis live in Docker's disk
+  image (47 GB, grows, never shrinks by itself) and `~/.cache` holds 67 GB of Hugging Face models plus a 6 GB uv
+  cache. Nothing outside the project was touched.

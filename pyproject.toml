@@ -19,6 +19,8 @@ dependencies = [
     "pillow>=10",
     "matplotlib>=3.8",
     "python-multipart>=0.0.9",
+    "boto3>=1.43.123",
+    "redis>=8.1.0",
 ]
 
 [project.optional-dependencies]

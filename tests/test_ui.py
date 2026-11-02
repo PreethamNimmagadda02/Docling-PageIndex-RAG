@@ -1,6 +1,6 @@
 """Headless UI check (Streamlit AppTest) against a running API. Skipped unless RAG_API is reachable.
 
-    RAG_FAKE_LLM=1 uvicorn api.main:app --port 8765 &   then   RAG_API=http://127.0.0.1:8765 pytest tests/test_ui.py
+    RAG_FAKE_LLM=1 CACHE_BACKEND=file CACHE_DIR=$(mktemp -d) uvicorn api.main:app --port 8765 &   then   RAG_API=http://127.0.0.1:8765 pytest tests/test_ui.py
 """
 import os
 from pathlib import Path

@@ -1,5 +1,7 @@
 """PDF upload: validation, status files, the indexing job, the API endpoints, and isolation from the shared corpus."""
 import asyncio
+import tempfile
+from pathlib import Path
 
 import pypdfium2 as pdfium
 import pytest
@@ -7,6 +9,7 @@ from fastapi.testclient import TestClient
 
 import config
 from ingest import upload as up
+from rag.storage import pdf_key, store
 
 
 def make_pdf(path, pages=1):
@@ -19,11 +22,9 @@ def make_pdf(path, pages=1):
 
 
 @pytest.fixture
-def sandbox(tmp_path, monkeypatch):
-    """Uploads write under tmp_path; no database or model is touched."""
-    for name, sub in (("PDF_DIR", "pdfs"), ("UPLOAD_DIR", "uploads"), ("LOG_DIR", "logs"),
-                      ("PARSED_DIR", "parsed"), ("PAGES_DIR", "pages")):
-        monkeypatch.setattr(config, name, tmp_path / sub)
+def sandbox(tmp_path, monkeypatch, local_store):
+    """Uploads go to a temporary local store and log folder; no database, MinIO or model is touched."""
+    monkeypatch.setattr(config, "LOG_DIR", tmp_path / "logs")
     deleted = []
     monkeypatch.setattr(up, "delete_index", lambda doc_id: deleted.append(doc_id))
     return tmp_path, deleted
@@ -85,8 +86,12 @@ def test_status_file_roundtrip(sandbox):
 # ---- the indexing job ----------------------------------------------------------------------------------------
 
 def put_pdf(doc):
-    config.PDF_DIR.mkdir(parents=True, exist_ok=True)
-    return make_pdf(up.pdf_path(doc)) and up.pdf_path(doc)
+    """Put a PDF into the store; returns its key."""
+    from rag.storage import pdf_key, store
+    tmp = Path(tempfile.mkdtemp()) / "x.pdf"
+    make_pdf(tmp)
+    store().put_file(pdf_key(doc), tmp)
+    return pdf_key(doc)
 
 
 def run_job_with(monkeypatch, *, text_layer=True, summarize_error=None, ingest_error=None):
@@ -118,7 +123,7 @@ def test_job_success(sandbox, monkeypatch):
     calls = run_job_with(monkeypatch)
     up.run_job(doc)
     st = up.read_status(doc)
-    assert keep.exists()                                       # a finished upload keeps its PDF
+    assert store().exists(keep)                                       # a finished upload keeps its PDF
     assert st["stage"] == "ready" and st["pages"] == 7 and st["warning"] is None
     assert calls == ["schema", "parse", ("ingest", "My report"), ("summarize", "My report")]
     assert sandbox[1] == []
@@ -140,7 +145,7 @@ def test_job_scanned_pdf_fails_with_a_clear_message_and_leaves_nothing_indexed(s
     calls = run_job_with(monkeypatch, text_layer=False)
     with pytest.raises(SystemExit):
         up.run_job(doc)
-    assert not gone.exists()                                   # a failed upload does not keep its PDF
+    assert not store().exists(gone)                            # a failed upload does not keep its PDF
     st = up.read_status(doc)
     assert st["stage"] == "failed" and "scan" in st["message"] and "OCR" in st["message"]
     assert sandbox[1] == [doc] and ("ingest", "T") not in calls
@@ -153,7 +158,7 @@ def test_job_unexpected_error_fails_and_cleans_up(sandbox, monkeypatch):
     run_job_with(monkeypatch, ingest_error=ValueError("boom"))
     with pytest.raises(SystemExit):
         up.run_job(doc)
-    assert not gone.exists() and up.read_status(doc)["stage"] == "failed"
+    assert not store().exists(gone) and up.read_status(doc)["stage"] == "failed"
     st = up.read_status(doc)
     assert st["stage"] == "failed" and "ValueError" in st["message"] and sandbox[1] == [doc]
 
@@ -187,7 +192,7 @@ def test_upload_accepts_a_pdf_and_reports_status(client, tmp_path):
     assert r.status_code == 202
     body = r.json()
     assert up.is_upload_id(body["doc_id"]) and body["title"] == "Q3 results" and body["pages"] == 3
-    assert (client.dirs / "pdfs" / f"{body['doc_id']}.pdf").read_bytes() == data
+    assert store().get_bytes(pdf_key(body["doc_id"])) == data
     s = client.get(f"/upload/{body['doc_id']}").json()
     assert s["stage"] == "ready" and client.started == [body["doc_id"]]
 
@@ -196,7 +201,7 @@ def test_upload_accepts_a_pdf_and_reports_status(client, tmp_path):
 def test_upload_rejects_bad_files_and_keeps_nothing(client, data, msg):
     r = post(client, data)
     assert r.status_code == 400 and msg in r.json()["detail"]
-    assert not list((client.dirs / "pdfs").glob("*")) and client.started == []
+    assert store().list("pdfs/") == [] and client.started == []
 
 
 def test_upload_refuses_oversize_before_reading_it(client, tmp_path, monkeypatch):
@@ -226,7 +231,7 @@ def test_orphaned_job_is_reported_failed_not_stuck(client):
 def test_delete_removes_an_upload_and_never_a_corpus_document(client, tmp_path):
     doc = post(client, make_pdf(tmp_path / "x.pdf")).json()["doc_id"]
     assert client.delete(f"/upload/{doc}").status_code == 204
-    assert not (client.dirs / "pdfs" / f"{doc}.pdf").exists() and client.get(f"/upload/{doc}").status_code == 404
+    assert not store().exists(pdf_key(doc)) and client.get(f"/upload/{doc}").status_code == 404
     assert client.delete("/upload/AMD_2022_10K").status_code == 404
     assert client.delete("/upload/UPLOAD_ab12cd34ef56").status_code == 404
 

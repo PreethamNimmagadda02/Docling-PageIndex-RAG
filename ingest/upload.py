@@ -1,12 +1,12 @@
 """User-uploaded PDFs: validation, status files, the indexing job and cleanup.
 
-The API saves the PDF as data/pdfs/UPLOAD_<hex>.pdf and starts this job in its own process (Docling is memory
-heavy, so it must not share the API process):
+The API stores the PDF in object storage as pdfs/UPLOAD_<hex>.pdf and starts this job in its own process (Docling
+is memory heavy, so it must not share the API process):
 
     python -m ingest.upload UPLOAD_ab12cd34ef56
 
 The job runs the same steps as the filings: parse -> section tree, chunks and embeddings -> Postgres -> Haiku
-summaries. Progress goes to data/uploads/<doc_id>.json, which the API serves. An uploaded document is searched
+summaries. Progress goes to uploads/<doc_id>.json in storage, which the API serves. An uploaded document is searched
 only when a chat names it in doc_filter; it never joins the shared corpus.
 """
 from __future__ import annotations
@@ -15,12 +15,12 @@ import argparse
 import asyncio
 import json
 import re
-import shutil
 import time
 import uuid
 from pathlib import Path
 
 import config
+from rag.storage import NotFound, pages_prefix, parsed_key, pdf_key, status_key, store
 
 TERMINAL = ("ready", "failed")
 STAGES = ("queued", "parsing", "indexing", "summarizing", "ready", "failed")
@@ -44,14 +44,6 @@ def clean_title(filename: str | None) -> str:
     name = re.sub(r"\.pdf$", "", name, flags=re.I)
     name = "".join(ch for ch in name if ch.isprintable()).strip()
     return " ".join(name.split())[:120] or "Uploaded PDF"
-
-
-def pdf_path(doc_id: str) -> Path:
-    return config.PDF_DIR / f"{doc_id}.pdf"
-
-
-def status_path(doc_id: str) -> Path:
-    return config.UPLOAD_DIR / f"{doc_id}.json"
 
 
 def validate_pdf(path: Path) -> int:
@@ -81,40 +73,37 @@ def validate_pdf(path: Path) -> int:
 
 def read_status(doc_id: str) -> dict | None:
     try:
-        return json.loads(status_path(doc_id).read_text())
-    except (FileNotFoundError, json.JSONDecodeError):
+        return json.loads(store().get_bytes(status_key(doc_id)))
+    except (NotFound, json.JSONDecodeError):
         return None
 
 
 def write_status(doc_id: str, **fields) -> dict:
-    """Merge fields into the status file (atomic replace, so a reader never sees half a file)."""
-    config.UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+    """Merge fields into the status object (one PUT, so a reader never sees half of it)."""
     st = read_status(doc_id) or {"doc_id": doc_id, "created": time.time()}
     st.update(fields, updated=time.time())
     assert st.get("stage") in STAGES, st.get("stage")
-    tmp = status_path(doc_id).with_suffix(f".{uuid.uuid4().hex}.tmp")
-    tmp.write_text(json.dumps(st))
-    tmp.replace(status_path(doc_id))
+    store().put_bytes(status_key(doc_id), json.dumps(st).encode())
     return st
 
 
 def delete_index(doc_id: str) -> None:
-    """Remove the document's rows and derived files (parsed JSON, page images); keeps the PDF and status."""
+    """Remove the document's rows and derived objects (parsed JSON, page images); keeps the PDF and status."""
     from rag.db import connect
 
     with connect() as conn:
         for table in ("chunks", "blocks", "pages", "documents"):
             conn.execute(f"DELETE FROM {table} WHERE doc_id = %s", (doc_id,))
-    (config.PARSED_DIR / f"{doc_id}.json").unlink(missing_ok=True)
-    shutil.rmtree(config.PAGES_DIR / doc_id, ignore_errors=True)
+    store().delete(parsed_key(doc_id))
+    store().delete_prefix(pages_prefix(doc_id))
 
 
 def delete_upload(doc_id: str) -> None:
     """Remove an uploaded document completely: database rows, PDF, parsed JSON, page images, status, log."""
     assert is_upload_id(doc_id), doc_id
     delete_index(doc_id)
-    pdf_path(doc_id).unlink(missing_ok=True)
-    status_path(doc_id).unlink(missing_ok=True)
+    store().delete(pdf_key(doc_id))
+    store().delete(status_key(doc_id))
     (config.LOG_DIR / f"upload_{doc_id}.log").unlink(missing_ok=True)
 
 
@@ -122,7 +111,8 @@ def has_text_layer(doc_id: str) -> bool:
     """False for a scanned PDF: OCR is off, so a page without a text layer would index as nothing."""
     from docling_core.types.doc import DoclingDocument
 
-    doc = DoclingDocument.load_from_json(config.PARSED_DIR / f"{doc_id}.json")
+    with store().local_copy(parsed_key(doc_id)) as parsed:
+        doc = DoclingDocument.load_from_json(parsed)
     chars = sum(len(t.text) for t in doc.texts) + sum(len(c.text) for t in doc.tables for c in t.data.table_cells)
     return chars >= config.UPLOAD_MIN_CHARS_PER_PAGE * max(doc.num_pages(), 1)
 
@@ -156,7 +146,7 @@ def run_job(doc_id: str) -> None:
         shown = str(e) if isinstance(e, UploadError) else f"Indexing failed ({type(e).__name__}: {str(e)[:200]})"
         write_status(doc_id, stage="failed", message=shown)
         delete_index(doc_id)  # no half-indexed document stays searchable
-        pdf_path(doc_id).unlink(missing_ok=True)  # a failed upload keeps only its status file and log
+        store().delete(pdf_key(doc_id))  # a failed upload keeps only its status object and log
         raise SystemExit(1)
 
 

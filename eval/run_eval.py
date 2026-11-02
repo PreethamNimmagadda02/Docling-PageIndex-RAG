@@ -12,6 +12,7 @@ import argparse
 import asyncio
 import json
 import subprocess
+import sys
 import time
 from dataclasses import asdict
 
@@ -87,6 +88,12 @@ def main():
             return
     if a.no_rerank:
         config.RERANK = False
+    from rag import reply_cache
+    try:
+        reply_cache.cache().ping()
+    except Exception as e:  # a missing cache would silently re-run (and re-bill) every cached call
+        sys.exit(f"Reply cache ({config.CACHE_BACKEND}) is not reachable: {type(e).__name__}: {e}\n"
+                 "Start it with `docker compose up -d redis` (or CACHE_BACKEND=file).")
     if a.no_cache:
         from rag import llm
         llm.CACHE_READ = False
