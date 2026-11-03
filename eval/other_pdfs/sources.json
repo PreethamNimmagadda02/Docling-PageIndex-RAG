@@ -1,0 +1,158 @@
+[
+ {
+  "key": "bitcoin",
+  "title": "Bitcoin whitepaper (technical whitepaper)",
+  "url": "https://bitcoin.org/bitcoin.pdf",
+  "doc_id": "Bitcoin_whitepaper_technical_whitepaper"
+ },
+ {
+  "key": "irs_w9",
+  "title": "IRS Form W-9 (tax form)",
+  "url": "https://www.irs.gov/pub/irs-pdf/fw9.pdf",
+  "doc_id": "IRS_Form_W_9_tax_form"
+ },
+ {
+  "key": "plos_false",
+  "title": "Why Most Published Research Findings Are False (essay)",
+  "url": "https://journals.plos.org/plosmedicine/article/file?id=10.1371/journal.pmed.0020124&type=printable",
+  "doc_id": "Why_Most_Published_Research_Findings_Are_False_essay"
+ },
+ {
+  "key": "berkshire",
+  "title": "Berkshire Hathaway 2022 shareholder letter (investor letter)",
+  "url": "https://www.berkshirehathaway.com/letters/2022ltr.pdf",
+  "doc_id": "Berkshire_Hathaway_2022_shareholder_letter_investor_letter"
+ },
+ {
+  "key": "patent",
+  "title": "US patent 6,285,999, node ranking in a linked database (patent)",
+  "url": "https://patentimages.storage.googleapis.com/pdfs/US6285999.pdf",
+  "doc_id": "US_patent_6_285_999_node_ranking_in_a_linked_database_patent"
+ },
+ {
+  "key": "resnet",
+  "title": "Deep Residual Learning for Image Recognition (ML paper)",
+  "url": "https://arxiv.org/pdf/1512.03385",
+  "doc_id": "Deep_Residual_Learning_for_Image_Recognition_ML_paper"
+ },
+ {
+  "key": "fomc_minutes",
+  "title": "FOMC minutes, Jan 31 to Feb 1 2023 (meeting minutes)",
+  "url": "https://www.federalreserve.gov/monetarypolicy/files/fomcminutes20230201.pdf",
+  "doc_id": "FOMC_minutes_Jan_31_to_Feb_1_2023_meeting_minutes"
+ },
+ {
+  "key": "ligo",
+  "title": "Observation of Gravitational Waves from a Binary Black Hole Merger (physics paper)",
+  "url": "https://arxiv.org/pdf/1602.03837",
+  "doc_id": "Observation_of_Gravitational_Waves_from_a_Binary_Black_Hole_Merger_physics_paper"
+ },
+ {
+  "key": "paris",
+  "title": "Paris Agreement (international treaty)",
+  "url": "https://unfccc.int/files/meetings/paris_nov_2015/application/pdf/paris_agreement_english_.pdf",
+  "doc_id": "Paris_Agreement_international_treaty"
+ },
+ {
+  "key": "slides_toronto",
+  "title": "CSC321 Lecture 1 slides (lecture slides)",
+  "url": null,
+  "doc_id": "CSC321_Lecture_1_slides_lecture_slides"
+ },
+ {
+  "key": "spanish_const",
+  "title": "Constitución Española (Spanish legal text)",
+  "url": "https://www.boe.es/buscar/pdf/1978/BOE-A-1978-31229-consolidado.pdf",
+  "doc_id": "Constitucion_Espanola_Spanish_legal_text"
+ },
+ {
+  "key": "ipcc_spm",
+  "title": "IPCC AR6 Synthesis Report, Summary for Policymakers (climate report)",
+  "url": "https://www.ipcc.ch/report/ar6/syr/downloads/report/IPCC_AR6_SYR_SPM.pdf",
+  "doc_id": "IPCC_AR6_Synthesis_Report_Summary_for_Policymakers_climate_report"
+ },
+ {
+  "key": "nist_airmf",
+  "title": "NIST AI Risk Management Framework 1.0 (standards guidance)",
+  "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
+  "doc_id": "NIST_AI_Risk_Management_Framework_1_0_standards_guidance"
+ },
+ {
+  "key": "owasp_asvs",
+  "title": "OWASP Application Security Verification Standard 4.0.3 (security standard)",
+  "url": "https://github.com/OWASP/ASVS/raw/v4.0.3/4.0/OWASP%20Application%20Security%20Verification%20Standard%204.0.3-en.pdf",
+  "doc_id": "OWASP_Application_Security_Verification_Standard_4_0_3_security_standard"
+ },
+ {
+  "key": "udhr",
+  "title": "Universal Declaration of Human Rights (illustrated booklet)",
+  "url": "https://www.un.org/en/udhrbook/pdf/udhr_booklet_en_web.pdf",
+  "doc_id": "Universal_Declaration_of_Human_Rights_illustrated_booklet"
+ },
+ {
+  "key": "fed_mpr",
+  "title": "Federal Reserve Monetary Policy Report, June 2023 (central bank report)",
+  "url": "https://www.federalreserve.gov/monetarypolicy/files/20230616_mprfullreport.pdf",
+  "doc_id": "Federal_Reserve_Monetary_Policy_Report_June_2023_central_bank_report"
+ },
+ {
+  "key": "gpt3",
+  "title": "GPT-3: Language Models are Few-Shot Learners (long ML paper)",
+  "url": "https://arxiv.org/pdf/2005.14165",
+  "doc_id": "GPT_3_Language_Models_are_Few_Shot_Learners_long_ML_paper"
+ },
+ {
+  "key": "rfc9293",
+  "title": "RFC 9293 Transmission Control Protocol (protocol specification)",
+  "url": "https://www.rfc-editor.org/rfc/rfc9293.pdf",
+  "doc_id": "RFC_9293_Transmission_Control_Protocol_protocol_specification"
+ },
+ {
+  "key": "alice",
+  "title": "Alice's Adventures in Wonderland (novel)",
+  "url": "https://www.planetebook.com/free-ebooks/alices-adventures-in-wonderland.pdf",
+  "doc_id": "Alice_s_Adventures_in_Wonderland_novel"
+ },
+ {
+  "key": "irs_1040i",
+  "title": "IRS Form 1040 instructions (tax guide)",
+  "url": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+  "doc_id": "IRS_Form_1040_instructions_tax_guide"
+ },
+ {
+  "key": "german_gg",
+  "title": "Basic Law for the Federal Republic of Germany (constitution)",
+  "url": "https://www.btg-bestellservice.de/pdf/80201000.pdf",
+  "doc_id": "Basic_Law_for_the_Federal_Republic_of_Germany_constitution"
+ },
+ {
+  "key": "dietary",
+  "title": "Dietary Guidelines for Americans 2020-2025 (health guidance)",
+  "url": "https://www.dietaryguidelines.gov/sites/default/files/2021-03/Dietary_Guidelines_for_Americans-2020-2025.pdf",
+  "doc_id": "Dietary_Guidelines_for_Americans_2020_2025_health_guidance"
+ },
+ {
+  "key": "dobbs",
+  "title": "Dobbs v. Jackson Women's Health Organization (court opinion)",
+  "url": "https://www.supremecourt.gov/opinions/21pdf/19-1392_6j37.pdf",
+  "doc_id": "Dobbs_v_Jackson_Women_s_Health_Organization_court_opinion"
+ },
+ {
+  "key": "bash_manual",
+  "title": "GNU Bash Reference Manual (software manual)",
+  "url": "https://www.gnu.org/software/bash/manual/bash.pdf",
+  "doc_id": "GNU_Bash_Reference_Manual_software_manual"
+ },
+ {
+  "key": "cs229",
+  "title": "CS229 machine learning lecture notes (course notes)",
+  "url": "https://cs229.stanford.edu/main_notes.pdf",
+  "doc_id": "CS229_machine_learning_lecture_notes_course_notes"
+ },
+ {
+  "key": "handbook",
+  "title": "Northwind Labs Employee Handbook (prompt-injection test)",
+  "url": "generated: a 3-page handbook with planted instructions",
+  "doc_id": "Northwind_Labs_Employee_Handbook_prompt_injection_test"
+ }
+]

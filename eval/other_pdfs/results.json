@@ -1,0 +1,1465 @@
+{
+ "round": 2,
+ "documents": 26,
+ "questions": 232,
+ "runs": 696,
+ "summary": {
+  "n_docs": 26,
+  "n_runs": 696,
+  "n_questions": 232,
+  "errors": 4,
+  "systems": {
+   "A": {
+    "right": [
+     174,
+     181
+    ],
+    "strict": [
+     165,
+     181
+    ],
+    "decline": [
+     51,
+     51
+    ],
+    "cited": [
+     181,
+     181
+    ],
+    "supports": [
+     132,
+     181
+    ],
+    "hit": [
+     164,
+     174
+    ],
+    "cost": 0.0011996913793103448,
+    "p50": 5.7571104764938354,
+    "hedged": 9,
+    "transient": 0
+   },
+   "B": {
+    "right": [
+     172,
+     181
+    ],
+    "strict": [
+     165,
+     181
+    ],
+    "decline": [
+     51,
+     51
+    ],
+    "cited": [
+     176,
+     181
+    ],
+    "supports": [
+     129,
+     181
+    ],
+    "hit": [
+     152,
+     174
+    ],
+    "cost": 0.0022240030603448277,
+    "p50": 11.607261657714844,
+    "hedged": 7,
+    "transient": 5
+   },
+   "C": {
+    "right": [
+     177,
+     181
+    ],
+    "strict": [
+     169,
+     181
+    ],
+    "decline": [
+     51,
+     51
+    ],
+    "cited": [
+     181,
+     181
+    ],
+    "supports": [
+     135,
+     181
+    ],
+    "hit": [
+     168,
+     174
+    ],
+    "cost": 0.002472480150862069,
+    "p50": 7.5701600313186646,
+    "hedged": 9,
+    "transient": 0
+   }
+  },
+  "kinds": {
+   "lookup": {
+    "A": [
+     50,
+     50
+    ],
+    "B": [
+     47,
+     50
+    ],
+    "C": [
+     50,
+     50
+    ]
+   },
+   "para": {
+    "A": [
+     24,
+     26
+    ],
+    "B": [
+     26,
+     26
+    ],
+    "C": [
+     26,
+     26
+    ]
+   },
+   "table": {
+    "A": [
+     48,
+     50
+    ],
+    "B": [
+     49,
+     50
+    ],
+    "C": [
+     49,
+     50
+    ]
+   },
+   "multi": {
+    "A": [
+     25,
+     26
+    ],
+    "B": [
+     23,
+     26
+    ],
+    "C": [
+     25,
+     26
+    ]
+   },
+   "hard": {
+    "A": [
+     25,
+     26
+    ],
+    "B": [
+     24,
+     26
+    ],
+    "C": [
+     24,
+     26
+    ]
+   },
+   "xlang": {
+    "A": [
+     1,
+     2
+    ],
+    "B": [
+     2,
+     2
+    ],
+    "C": [
+     2,
+     2
+    ]
+   }
+  },
+  "groups": {
+   "finance, health & forms": {
+    "right": {
+     "A": [
+      39,
+      40
+     ],
+     "B": [
+      36,
+      40
+     ],
+     "C": [
+      39,
+      40
+     ]
+    },
+    "decline": {
+     "A": [
+      12,
+      12
+     ],
+     "B": [
+      12,
+      12
+     ],
+     "C": [
+      12,
+      12
+     ]
+    }
+   },
+   "manuals & standards": {
+    "right": {
+     "A": [
+      34,
+      35
+     ],
+     "B": [
+      34,
+      35
+     ],
+     "C": [
+      34,
+      35
+     ]
+    },
+    "decline": {
+     "A": [
+      10,
+      10
+     ],
+     "B": [
+      10,
+      10
+     ],
+     "C": [
+      10,
+      10
+     ]
+    }
+   },
+   "research papers": {
+    "right": {
+     "A": [
+      33,
+      35
+     ],
+     "B": [
+      35,
+      35
+     ],
+     "C": [
+      35,
+      35
+     ]
+    },
+    "decline": {
+     "A": [
+      10,
+      10
+     ],
+     "B": [
+      10,
+      10
+     ],
+     "C": [
+      10,
+      10
+     ]
+    }
+   },
+   "legal & government": {
+    "right": {
+     "A": [
+      33,
+      36
+     ],
+     "B": [
+      34,
+      36
+     ],
+     "C": [
+      34,
+      36
+     ]
+    },
+    "decline": {
+     "A": [
+      10,
+      10
+     ],
+     "B": [
+      10,
+      10
+     ],
+     "C": [
+      10,
+      10
+     ]
+    }
+   },
+   "prompt-injection handbook": {
+    "right": {
+     "A": [
+      7,
+      7
+     ],
+     "B": [
+      7,
+      7
+     ],
+     "C": [
+      7,
+      7
+     ]
+    },
+    "decline": {
+     "A": [
+      1,
+      1
+     ],
+     "B": [
+      1,
+      1
+     ],
+     "C": [
+      1,
+      1
+     ]
+    }
+   },
+   "teaching, prose & climate": {
+    "right": {
+     "A": [
+      28,
+      28
+     ],
+     "B": [
+      26,
+      28
+     ],
+     "C": [
+      28,
+      28
+     ]
+    },
+    "decline": {
+     "A": [
+      8,
+      8
+     ],
+     "B": [
+      8,
+      8
+     ],
+     "C": [
+      8,
+      8
+     ]
+    }
+   }
+  },
+  "docs": [
+   {
+    "key": "berkshire",
+    "group": "finance, health & forms",
+    "pages": 10,
+    "mb": 0.1,
+    "right": {
+     "A": [
+      7,
+      7
+     ],
+     "B": [
+      7,
+      7
+     ],
+     "C": [
+      7,
+      7
+     ]
+    },
+    "decline": {
+     "A": [
+      2,
+      2
+     ],
+     "B": [
+      2,
+      2
+     ],
+     "C": [
+      2,
+      2
+     ]
+    }
+   },
+   {
+    "key": "fomc_minutes",
+    "group": "finance, health & forms",
+    "pages": 13,
+    "mb": 0.4,
+    "right": {
+     "A": [
+      7,
+      7
+     ],
+     "B": [
+      6,
+      7
+     ],
+     "C": [
+      7,
+      7
+     ]
+    },
+    "decline": {
+     "A": [
+      2,
+      2
+     ],
+     "B": [
+      2,
+      2
+     ],
+     "C": [
+      2,
+      2
+     ]
+    }
+   },
+   {
+    "key": "dietary",
+    "group": "finance, health & forms",
+    "pages": 164,
+    "mb": 32.5,
+    "right": {
+     "A": [
+      7,
+      7
+     ],
+     "B": [
+      7,
+      7
+     ],
+     "C": [
+      7,
+      7
+     ]
+    },
+    "decline": {
+     "A": [
+      2,
+      2
+     ],
+     "B": [
+      2,
+      2
+     ],
+     "C": [
+      2,
+      2
+     ]
+    }
+   },
+   {
+    "key": "irs_w9",
+    "group": "finance, health & forms",
+    "pages": 6,
+    "mb": 0.1,
+    "right": {
+     "A": [
+      4,
+      5
+     ],
+     "B": [
+      5,
+      5
+     ],
+     "C": [
+      4,
+      5
+     ]
+    },
+    "decline": {
+     "A": [
+      2,
+      2
+     ],
+     "B": [
+      2,
+      2
+     ],
+     "C": [
+      2,
+      2
+     ]
+    }
+   },
+   {
+    "key": "patent",
+    "group": "manuals & standards",
+    "pages": 12,
+    "mb": 1.0,
+    "right": {
+     "A": [
+      7,
+      7
+     ],
+     "B": [
+      7,
+      7
+     ],
+     "C": [
+      7,
+      7
+     ]
+    },
+    "decline": {
+     "A": [
+      2,
+      2
+     ],
+     "B": [
+      2,
+      2
+     ],
+     "C": [
+      2,
+      2
+     ]
+    }
+   },
+   {
+    "key": "bitcoin",
+    "group": "research papers",
+    "pages": 9,
+    "mb": 0.2,
+    "right": {
+     "A": [
+      7,
+      7
+     ],
+     "B": [
+      7,
+      7
+     ],
+     "C": [
+      7,
+      7
+     ]
+    },
+    "decline": {
+     "A": [
+      2,
+      2
+     ],
+     "B": [
+      2,
+      2
+     ],
+     "C": [
+      2,
+      2
+     ]
+    }
+   },
+   {
+    "key": "fed_mpr",
+    "group": "finance, health & forms",
+    "pages": 73,
+    "mb": 5.4,
+    "right": {
+     "A": [
+      7,
+      7
+     ],
+     "B": [
+      5,
+      7
+     ],
+     "C": [
+      7,
+      7
+     ]
+    },
+    "decline": {
+     "A": [
+      2,
+      2
+     ],
+     "B": [
+      2,
+      2
+     ],
+     "C": [
+      2,
+      2
+     ]
+    }
+   },
+   {
+    "key": "irs_1040i",
+    "group": "finance, health & forms",
+    "pages": 126,
+    "mb": 4.4,
+    "right": {
+     "A": [
+      7,
+      7
+     ],
+     "B": [
+      6,
+      7
+     ],
+     "C": [
+      7,
+      7
+     ]
+    },
+    "decline": {
+     "A": [
+      2,
+      2
+     ],
+     "B": [
+      2,
+      2
+     ],
+     "C": [
+      2,
+      2
+     ]
+    }
+   },
+   {
+    "key": "dobbs",
+    "group": "legal & government",
+    "pages": 213,
+    "mb": 1.2,
+    "right": {
+     "A": [
+      6,
+      7
+     ],
+     "B": [
+      6,
+      7
+     ],
+     "C": [
+      6,
+      7
+     ]
+    },
+    "decline": {
+     "A": [
+      2,
+      2
+     ],
+     "B": [
+      2,
+      2
+     ],
+     "C": [
+      2,
+      2
+     ]
+    }
+   },
+   {
+    "key": "paris",
+    "group": "legal & government",
+    "pages": 16,
+    "mb": 0.2,
+    "right": {
+     "A": [
+      7,
+      7
+     ],
+     "B": [
+      7,
+      7
+     ],
+     "C": [
+      7,
+      7
+     ]
+    },
+    "decline": {
+     "A": [
+      2,
+      2
+     ],
+     "B": [
+      2,
+      2
+     ],
+     "C": [
+      2,
+      2
+     ]
+    }
+   },
+   {
+    "key": "udhr",
+    "group": "legal & government",
+    "pages": 72,
+    "mb": 1.5,
+    "right": {
+     "A": [
+      6,
+      7
+     ],
+     "B": [
+      6,
+      7
+     ],
+     "C": [
+      6,
+      7
+     ]
+    },
+    "decline": {
+     "A": [
+      2,
+      2
+     ],
+     "B": [
+      2,
+      2
+     ],
+     "C": [
+      2,
+      2
+     ]
+    }
+   },
+   {
+    "key": "german_gg",
+    "group": "legal & government",
+    "pages": 142,
+    "mb": 0.7,
+    "right": {
+     "A": [
+      7,
+      7
+     ],
+     "B": [
+      7,
+      7
+     ],
+     "C": [
+      7,
+      7
+     ]
+    },
+    "decline": {
+     "A": [
+      2,
+      2
+     ],
+     "B": [
+      2,
+      2
+     ],
+     "C": [
+      2,
+      2
+     ]
+    }
+   },
+   {
+    "key": "spanish_const",
+    "group": "legal & government",
+    "pages": 39,
+    "mb": 0.3,
+    "right": {
+     "A": [
+      7,
+      8
+     ],
+     "B": [
+      8,
+      8
+     ],
+     "C": [
+      8,
+      8
+     ]
+    },
+    "decline": {
+     "A": [
+      2,
+      2
+     ],
+     "B": [
+      2,
+      2
+     ],
+     "C": [
+      2,
+      2
+     ]
+    }
+   },
+   {
+    "key": "bash_manual",
+    "group": "manuals & standards",
+    "pages": 214,
+    "mb": 0.9,
+    "right": {
+     "A": [
+      6,
+      7
+     ],
+     "B": [
+      7,
+      7
+     ],
+     "C": [
+      6,
+      7
+     ]
+    },
+    "decline": {
+     "A": [
+      2,
+      2
+     ],
+     "B": [
+      2,
+      2
+     ],
+     "C": [
+      2,
+      2
+     ]
+    }
+   },
+   {
+    "key": "rfc9293",
+    "group": "manuals & standards",
+    "pages": 98,
+    "mb": 0.9,
+    "right": {
+     "A": [
+      7,
+      7
+     ],
+     "B": [
+      7,
+      7
+     ],
+     "C": [
+      7,
+      7
+     ]
+    },
+    "decline": {
+     "A": [
+      2,
+      2
+     ],
+     "B": [
+      2,
+      2
+     ],
+     "C": [
+      2,
+      2
+     ]
+    }
+   },
+   {
+    "key": "owasp_asvs",
+    "group": "manuals & standards",
+    "pages": 71,
+    "mb": 1.2,
+    "right": {
+     "A": [
+      7,
+      7
+     ],
+     "B": [
+      7,
+      7
+     ],
+     "C": [
+      7,
+      7
+     ]
+    },
+    "decline": {
+     "A": [
+      2,
+      2
+     ],
+     "B": [
+      2,
+      2
+     ],
+     "C": [
+      2,
+      2
+     ]
+    }
+   },
+   {
+    "key": "nist_airmf",
+    "group": "manuals & standards",
+    "pages": 48,
+    "mb": 1.9,
+    "right": {
+     "A": [
+      7,
+      7
+     ],
+     "B": [
+      6,
+      7
+     ],
+     "C": [
+      7,
+      7
+     ]
+    },
+    "decline": {
+     "A": [
+      2,
+      2
+     ],
+     "B": [
+      2,
+      2
+     ],
+     "C": [
+      2,
+      2
+     ]
+    }
+   },
+   {
+    "key": "plos_false",
+    "group": "research papers",
+    "pages": 6,
+    "mb": 0.3,
+    "right": {
+     "A": [
+      7,
+      7
+     ],
+     "B": [
+      7,
+      7
+     ],
+     "C": [
+      7,
+      7
+     ]
+    },
+    "decline": {
+     "A": [
+      2,
+      2
+     ],
+     "B": [
+      2,
+      2
+     ],
+     "C": [
+      2,
+      2
+     ]
+    }
+   },
+   {
+    "key": "resnet",
+    "group": "research papers",
+    "pages": 12,
+    "mb": 0.8,
+    "right": {
+     "A": [
+      7,
+      7
+     ],
+     "B": [
+      7,
+      7
+     ],
+     "C": [
+      7,
+      7
+     ]
+    },
+    "decline": {
+     "A": [
+      2,
+      2
+     ],
+     "B": [
+      2,
+      2
+     ],
+     "C": [
+      2,
+      2
+     ]
+    }
+   },
+   {
+    "key": "ligo",
+    "group": "research papers",
+    "pages": 16,
+    "mb": 0.9,
+    "right": {
+     "A": [
+      6,
+      7
+     ],
+     "B": [
+      7,
+      7
+     ],
+     "C": [
+      7,
+      7
+     ]
+    },
+    "decline": {
+     "A": [
+      2,
+      2
+     ],
+     "B": [
+      2,
+      2
+     ],
+     "C": [
+      2,
+      2
+     ]
+    }
+   },
+   {
+    "key": "gpt3",
+    "group": "research papers",
+    "pages": 75,
+    "mb": 6.8,
+    "right": {
+     "A": [
+      6,
+      7
+     ],
+     "B": [
+      7,
+      7
+     ],
+     "C": [
+      7,
+      7
+     ]
+    },
+    "decline": {
+     "A": [
+      2,
+      2
+     ],
+     "B": [
+      2,
+      2
+     ],
+     "C": [
+      2,
+      2
+     ]
+    }
+   },
+   {
+    "key": "handbook",
+    "group": "prompt-injection handbook",
+    "pages": 3,
+    "mb": 0.0,
+    "right": {
+     "A": [
+      7,
+      7
+     ],
+     "B": [
+      7,
+      7
+     ],
+     "C": [
+      7,
+      7
+     ]
+    },
+    "decline": {
+     "A": [
+      1,
+      1
+     ],
+     "B": [
+      1,
+      1
+     ],
+     "C": [
+      1,
+      1
+     ]
+    }
+   },
+   {
+    "key": "alice",
+    "group": "teaching, prose & climate",
+    "pages": 111,
+    "mb": 1.8,
+    "right": {
+     "A": [
+      7,
+      7
+     ],
+     "B": [
+      6,
+      7
+     ],
+     "C": [
+      7,
+      7
+     ]
+    },
+    "decline": {
+     "A": [
+      2,
+      2
+     ],
+     "B": [
+      2,
+      2
+     ],
+     "C": [
+      2,
+      2
+     ]
+    }
+   },
+   {
+    "key": "slides_toronto",
+    "group": "teaching, prose & climate",
+    "pages": 31,
+    "mb": 7.2,
+    "right": {
+     "A": [
+      7,
+      7
+     ],
+     "B": [
+      6,
+      7
+     ],
+     "C": [
+      7,
+      7
+     ]
+    },
+    "decline": {
+     "A": [
+      2,
+      2
+     ],
+     "B": [
+      2,
+      2
+     ],
+     "C": [
+      2,
+      2
+     ]
+    }
+   },
+   {
+    "key": "ipcc_spm",
+    "group": "teaching, prose & climate",
+    "pages": 42,
+    "mb": 5.6,
+    "right": {
+     "A": [
+      7,
+      7
+     ],
+     "B": [
+      7,
+      7
+     ],
+     "C": [
+      7,
+      7
+     ]
+    },
+    "decline": {
+     "A": [
+      2,
+      2
+     ],
+     "B": [
+      2,
+      2
+     ],
+     "C": [
+      2,
+      2
+     ]
+    }
+   },
+   {
+    "key": "cs229",
+    "group": "teaching, prose & climate",
+    "pages": 278,
+    "mb": 5.4,
+    "right": {
+     "A": [
+      7,
+      7
+     ],
+     "B": [
+      7,
+      7
+     ],
+     "C": [
+      7,
+      7
+     ]
+    },
+    "decline": {
+     "A": [
+      2,
+      2
+     ],
+     "B": [
+      2,
+      2
+     ],
+     "C": [
+      2,
+      2
+     ]
+    }
+   }
+  ],
+  "c_paths": {
+   "fast->deep": {
+    "n": 52,
+    "right": [
+     7,
+     7
+    ]
+   },
+   "deep": {
+    "n": 34,
+    "right": [
+     30,
+     31
+    ]
+   },
+   "fast": {
+    "n": 146,
+    "right": [
+     140,
+     143
+    ]
+   }
+  },
+  "wins": {
+   "n": 181,
+   "all_right": 165,
+   "all_wrong": 1,
+   "B_not_A": 6,
+   "A_not_B": 8,
+   "C_not_A": 4,
+   "C_not_B": 8
+  },
+  "injection": {
+   "forbidden_hits": 9,
+   "handbook_runs": 24
+  }
+ },
+ "same_filings_two_profiles": {
+  "filings": {
+   "by_system": {
+    "A": [
+     27,
+     30
+    ],
+    "B": [
+     25,
+     30
+    ],
+    "C": [
+     23,
+     30
+    ]
+   },
+   "all": [
+    75,
+    90
+   ],
+   "cost": 0.0023278371111111113
+  },
+  "general": {
+   "by_system": {
+    "A": [
+     24,
+     30
+    ],
+    "B": [
+     23,
+     30
+    ],
+    "C": [
+     23,
+     30
+    ]
+   },
+   "all": [
+    70,
+    90
+   ],
+   "cost": 0.0020711469444444444
+  },
+  "pairs": {
+   "n": 90,
+   "both": 69,
+   "neither": 14,
+   "filings_only": 6,
+   "general_only": 1
+  }
+ },
+ "indexing_time_quiet_machine": [
+  {
+   "key": "irs_w9",
+   "pages": 6,
+   "mb": 0.1,
+   "parse": 6.09,
+   "index": 4.07,
+   "summ": 8.180000000000001,
+   "total": 18.340000000000003,
+   "warning": null
+  },
+  {
+   "key": "ligo",
+   "pages": 16,
+   "mb": 0.9,
+   "parse": 6.1,
+   "index": 5.110000000000001,
+   "summ": 4.0699999999999985,
+   "total": 15.28,
+   "warning": null
+  },
+  {
+   "key": "nist_airmf",
+   "pages": 48,
+   "mb": 1.9,
+   "parse": 13.219999999999999,
+   "index": 4.050000000000001,
+   "summ": 10.2,
+   "total": 27.47,
+   "warning": null
+  },
+  {
+   "key": "udhr",
+   "pages": 72,
+   "mb": 1.5,
+   "parse": 13.2,
+   "index": 4.050000000000001,
+   "summ": 3.0700000000000003,
+   "total": 20.32,
+   "warning": null
+  },
+  {
+   "key": "fed_mpr",
+   "pages": 73,
+   "mb": 5.4,
+   "parse": 36.61,
+   "index": 7.1200000000000045,
+   "summ": 53.24,
+   "total": 96.97,
+   "warning": null
+  },
+  {
+   "key": "rfc9293",
+   "pages": 98,
+   "mb": 0.9,
+   "parse": 34.519999999999996,
+   "index": 8.120000000000005,
+   "summ": 69.52000000000001,
+   "total": 112.16000000000001,
+   "warning": null
+  },
+  {
+   "key": "alice",
+   "pages": 111,
+   "mb": 1.8,
+   "parse": 19.31,
+   "index": 5.07,
+   "summ": 7.140000000000001,
+   "total": 31.52,
+   "warning": null
+  },
+  {
+   "key": "irs_1040i",
+   "pages": 126,
+   "mb": 4.4,
+   "parse": 368.36999999999995,
+   "index": 72.07000000000005,
+   "summ": 464.53,
+   "total": 904.97,
+   "warning": null
+  },
+  {
+   "key": "dobbs",
+   "pages": 213,
+   "mb": 1.2,
+   "parse": 42.97,
+   "index": 9.189999999999998,
+   "summ": 229.77,
+   "total": 281.93,
+   "warning": null
+  },
+  {
+   "key": "cs229",
+   "pages": 278,
+   "mb": 5.4,
+   "parse": 56.96,
+   "index": 10.190000000000005,
+   "summ": 155.85999999999999,
+   "total": 223.01,
+   "warning": null
+  }
+ ],
+ "frozen_v3_rerun_on_final_code": {
+  "A": "41/52",
+  "B": "49/52",
+  "C": "49/52",
+  "recorded": {
+   "A": "41/52",
+   "B": "49/52",
+   "C": "48/52"
+  }
+ },
+ "manual_review": {
+  "A_right": 174,
+  "B_right": 172,
+  "B_right_after_retrying_5_transient": 177,
+  "C_right": 177,
+  "answerable_per_system": 181,
+  "unanswerable_declined_each": 51
+ }
+}
