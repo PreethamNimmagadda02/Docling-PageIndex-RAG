@@ -194,7 +194,6 @@ if q := st.chat_input("Ask about a filing, e.g. What was AMD's FY2022 revenue?")
             st.error(f"API error: {e}")
         status.empty()
         if result:
-            box.markdown(result["rendered"])
-            show_citations(result, key=f"n{len(st.session_state.messages)}")
             st.session_state.messages.append({"role": "assistant", "content": result["answer"],
                                               "rendered": result["rendered"], "result": result})
+            st.rerun()  # draw the answer once, from history: its citation widgets then keep one identity across reruns

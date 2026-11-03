@@ -46,6 +46,29 @@ def test_chat_follow_up_and_citations(monkeypatch):
     assert r.status_code == 200 and r.headers["content-type"] == "image/png"
 
 
+@pytest.mark.skipif(not _api_up(), reason="API not running")
+def test_first_show_page_click_on_a_fresh_answer_keeps_the_citations_open(monkeypatch):
+    """The first click used to rerun the page with the answer drawn from history under other widget keys: the
+    expander closed and the toggle that was clicked no longer existed, so no page appeared."""
+    from streamlit.testing.v1 import AppTest
+
+    monkeypatch.setenv("RAG_API", API)
+    at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "ui" / "app.py"), default_timeout=180)
+    at.run()
+    at.sidebar.radio[0].set_value("A")
+    at.sidebar.multiselect[0].set_value(["AMD_2022_10K"])
+    at.chat_input[0].set_value("What was AMD's total net revenue in 2022?").run()
+    assert not at.exception and at.toggle and not at.get("image")
+    keys = [t.key for t in at.toggle]
+    at.toggle[0].set_value(True).run()
+    assert not at.exception
+    assert [t.key for t in at.toggle] == keys  # the same widgets, not new ones under other keys
+    assert at.toggle[0].value is True
+    assert len(at.get("image")) == 1  # the page is shown on the first click
+    at.toggle[0].set_value(False).run()
+    assert not at.get("image")
+
+
 def text_pdf(paragraphs: list[str]) -> bytes:
     """A tiny valid one-page PDF with a text layer (no external files)."""
     lines = [ln for para in paragraphs for ln in (para, "")]
