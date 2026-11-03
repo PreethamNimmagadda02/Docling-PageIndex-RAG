@@ -6,6 +6,7 @@ Requests are cached by the LLM wrapper (key = model + prompt), so re-runs cost n
 from __future__ import annotations
 
 import asyncio
+import random
 import re
 
 import config
@@ -15,6 +16,8 @@ from rag import llm
 from rag.db import connect
 
 SECTION_CHARS = 8_000  # ~2k tokens of section text per summary call
+RETRY_WAITS = (20, 60, 120)  # seconds before each retry of a failed call: the API client's own quick retries cannot
+#                              ride out a busy minute, which a document with hundreds of sections runs into
 MIN_BODY_CHARS = 120   # a heading followed straight by a subheading has nothing to summarize
 
 NODE_PROMPT = """Summarize this section of "{doc_title}" in at most 40 words for someone deciding whether to read it.
@@ -79,6 +82,7 @@ NOT_A_SUMMARY = re.compile(r"^(I (don't|do not|can't|cannot|can not|am unable|'m
 def clean_summary(text: str) -> str:
     """Drop replies that ask for the text instead of summarizing it (blank beats misleading)."""
     t = " ".join(text.split())
+    t = re.sub(r"^[^*]{0,160}\*\*Description:?\*\*:?\s*", "", t)  # "I'll describe it from the outline. **Description:** <text>"
     return "" if NOT_A_SUMMARY.match(t) else t
 
 
@@ -93,12 +97,40 @@ def has_body(text: str, title: str) -> bool:
     return len(body.strip()) >= MIN_BODY_CHARS
 
 
+def _stored_title(doc_id: str) -> str:
+    """The title chosen at upload time (an upload's id says nothing about it); filings derive theirs from the id."""
+    if not doc_id.startswith(config.UPLOAD_PREFIX):
+        return doc_title(doc_id)[0]
+    with connect() as conn:
+        row = conn.execute("SELECT title FROM documents WHERE doc_id = %s", (doc_id,)).fetchone()
+    return row[0] if row else doc_title(doc_id)[0]
+
+
+async def _ask(prompt: str, max_tokens: int, tag: str) -> llm.LLMResult:
+    """One Haiku call. A failure (rate limit, overload, timeout) is retried after a growing, jittered wait; running out
+    of budget or a missing key is not retried, because every other call would fail the same way."""
+    for wait in (*RETRY_WAITS, None):
+        try:
+            return await llm.acomplete([{"role": "user", "content": prompt}], model=config.FAST_MODEL,
+                                       max_tokens=max_tokens, thinking="disabled", tag=tag)
+        except (llm.SpendCapExceeded, llm.LLMUnavailable):
+            raise
+        except Exception:
+            if wait is None:
+                raise
+            await asyncio.sleep(wait * (0.5 + random.random()))  # jitter: a burst of failures must not retry in lockstep
+    raise RuntimeError("unreachable")
+
+
 async def summarize_doc(doc_id: str, title: str | None = None) -> dict:
-    title = title or doc_title(doc_id)[0]
+    """Summaries are independent: a section whose call keeps failing is left without one (and is picked up by the next
+    run, which skips the finished ones) instead of discarding every other summary. Returns the number left unsummarized."""
+    title = title or _stored_title(doc_id)
     tree = load_tree(doc_id)
     pages_md = _page_markdown(doc_id)
     texts = section_texts(tree, pages_md)
     nodes = [n for _, n in walk_nodes(tree)]
+    failed: list[str] = []
 
     async def one(n: dict) -> None:
         if n.get("summary_v") == 2:
@@ -108,18 +140,29 @@ async def summarize_doc(doc_id: str, title: str | None = None) -> dict:
             return
         prompt = NODE_PROMPT.format(doc_title=title, title=n["title"], start=n["start_index"],
                                     end=n["end_index"], section_text=texts[n["node_id"]])
-        r = await llm.acomplete([{"role": "user", "content": prompt}], model=config.FAST_MODEL,
-                                max_tokens=200, thinking="disabled", tag="summary")
+        try:
+            r = await _ask(prompt, 200, "summary")
+        except (llm.SpendCapExceeded, llm.LLMUnavailable):
+            raise
+        except Exception:
+            failed.append(n["node_id"])
+            return
         n["summary"], n["summary_v"] = clean_summary(r.text), 2
 
-    await asyncio.gather(*(one(n) for n in nodes))
+    for err in await asyncio.gather(*(one(n) for n in nodes), return_exceptions=True):
+        if isinstance(err, BaseException):
+            raise err  # out of budget or no key stops the run; so would a bug
     outline = "\n".join(f'{"  " * d}{n["title"]} (pp. {n["start_index"]}-{n["end_index"]})'
                         for d, n in walk_nodes(tree) if d <= 1)[:4000]
     prompt = DOC_PROMPT_GENERIC if doc_id.startswith(config.UPLOAD_PREFIX) else DOC_PROMPT
-    r = await llm.acomplete([{"role": "user", "content": prompt.format(
-        doc_title=title, num_pages=len(pages_md), outline=outline,
-        first_page=strip_tags(pages_md.get(1, ""))[:3000])}],
-        model=config.FAST_MODEL, max_tokens=200, thinking="disabled", tag="description")
-    description = clean_summary(r.text) or fallback_description(title, len(pages_md), tree)
+    try:
+        r = await _ask(prompt.format(doc_title=title, num_pages=len(pages_md), outline=outline,
+                                     first_page=strip_tags(pages_md.get(1, ""))[:3000]), 200, "description")
+        description = clean_summary(r.text)
+    except (llm.SpendCapExceeded, llm.LLMUnavailable):
+        raise
+    except Exception:
+        description = ""
+    description = description or fallback_description(title, len(pages_md), tree)
     update_tree(doc_id, tree, description)
-    return {"doc_id": doc_id, "nodes": len(nodes), "description": description[:120]}
+    return {"doc_id": doc_id, "nodes": len(nodes), "failed": len(failed), "description": description[:120]}

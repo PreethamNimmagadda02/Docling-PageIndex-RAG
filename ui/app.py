@@ -15,7 +15,7 @@ import streamlit as st
 API = os.environ.get("RAG_API", "http://127.0.0.1:8077")
 CITE = re.compile(r"<cite[^>]*/?>(</cite>)?")
 
-st.set_page_config(page_title="Filing QA", layout="wide")
+st.set_page_config(page_title="PDF QA", layout="wide")
 
 
 @st.cache_data(ttl=60)
@@ -29,7 +29,7 @@ def health():
 
 
 def ready_uploads() -> dict[str, dict]:
-    """doc_id -> {title, pages} of every finished upload on the server, newest first."""
+    """doc_id -> {title, pages, kept} of every finished upload on the server, newest first; kept = the PDF bank."""
     try:
         r = httpx.get(f"{API}/uploads", timeout=10)
     except httpx.HTTPError:
@@ -105,11 +105,11 @@ with st.sidebar:
     st.header("Settings")
     system = st.radio("System", h["systems"], index=h["systems"].index("C"),
                       format_func=lambda s: {"A": "A · vector only", "B": "B · tree only", "C": "C · routed (Haiku)"}[s])
-    st.subheader("Your PDFs")
+    st.subheader("PDFs")
     box = st.empty()
     nonce = st.session_state.get("uploader_n", 0)
     f = st.file_uploader("Upload a PDF and ask about it", type=["pdf"], key=f"uploader{nonce}",
-                         help="Text PDFs up to 50 MB and 300 pages. It never joins the shared filings, but it stays until removed and anyone using this app can select it.")
+                         help="Text PDFs up to 50 MB and 300 pages. It never joins the shared filings, but it stays until you remove it, and anyone using this app can select or remove it. 📚 PDFs belong to the PDF bank and cannot be removed here.")
     if f is not None and st.button("Upload and index", type="primary"):
         try:
             r = httpx.post(f"{API}/upload", files={"file": (f.name, f.getvalue(), "application/pdf")}, timeout=300)
@@ -131,16 +131,33 @@ with st.sidebar:
                 discard(info["doc_id"])
     if note := st.session_state.pop("upload_note", None):
         st.warning(note)
-    for d, u in uploads.items():
-        c1, c2 = st.columns([4, 1])
-        c1.caption(f"📄 {u['title']}" + (f" · {u['pages']} pages" if u.get("pages") else ""))
-        if c2.button("✕", key=f"rm-{d}", help="Remove this document"):
-            httpx.delete(f"{API}/upload/{d}", timeout=30)
-            st.session_state.pinned = [x for x in st.session_state.get("pinned", []) if x != d]
-            st.rerun()
-    titles = {d: f"📄 {u['title']}" for d, u in uploads.items()} | {d["doc_id"]: d["title"] for d in docs}   # uploads first
+    mine = {d: u for d, u in uploads.items() if not u.get("kept")}
+    bank = {d: u for d, u in uploads.items() if u.get("kept")}
+    titles = ({d: f"📄 {u['title']}" for d, u in mine.items()} | {d: f"📚 {u['title']}" for d, u in bank.items()}
+              | {d["doc_id"]: d["title"] for d in docs})   # your uploads, the PDF bank, then the filings
     st.session_state.pinned = [d for d in st.session_state.get("pinned", []) if d in titles]
     pinned = st.multiselect("Pin documents (optional)", list(titles), key="pinned", format_func=lambda d: titles[d])
+    if st.session_state.get("confirm_rm") not in pinned:   # a question left open by changing the selection is dropped
+        st.session_state.pop("confirm_rm", None)
+    for d in pinned:   # an upload is removed from the list itself: select it, press remove, confirm (the PDF bank is permanent)
+        if d not in mine:
+            continue
+        if st.session_state.get("confirm_rm") != d:
+            if st.button(f"🗑 Remove “{mine[d]['title']}”", key=f"rm-{d}"):
+                st.session_state.confirm_rm = d
+                st.rerun()
+            continue
+        st.warning(f"Remove “{mine[d]['title']}” permanently? Its index, PDF and page images are deleted and it cannot be restored.")
+        yes, no = st.columns(2)
+        if no.button("Cancel", key=f"rm-no-{d}"):
+            st.session_state.pop("confirm_rm")
+            st.rerun()
+        if yes.button("Yes, remove", key=f"rm-yes-{d}", type="primary"):
+            r = httpx.delete(f"{API}/upload/{d}", timeout=30)
+            if r.status_code in (204, 404):
+                st.session_state.pop("confirm_rm")
+                st.rerun()   # the next run no longer lists it, so it also drops out of the selection
+            st.error(r.json().get("detail", "The document could not be removed."))
     st.caption(f"{h['documents']} documents · spent ${h['spent_usd']:.2f} of ${h['spend_cap_usd']:.0f} cap")
     if st.button("New conversation"):
         st.session_state.messages = []

@@ -1,5 +1,8 @@
 """User-uploaded PDFs: validation, status files, the indexing job and cleanup.
 
+A finished upload can be marked as part of the PDF bank (`python -m ingest.upload --bank add ID ...`): it stays listed
+with the filings and cannot be removed from the UI or the API. Like every upload it is searched only when pinned.
+
 The API stores the PDF in object storage as pdfs/UPLOAD_<hex>.pdf and starts this job in its own process (Docling
 is memory heavy, so it must not share the API process):
 
@@ -87,7 +90,7 @@ def list_ready() -> list[dict]:
         if st and st.get("stage") == "ready":
             found.append(st)
     found.sort(key=lambda s: s.get("created", 0), reverse=True)
-    return [{"doc_id": s["doc_id"], "title": s.get("title"), "pages": s.get("pages")} for s in found]
+    return [{"doc_id": s["doc_id"], "title": s.get("title"), "pages": s.get("pages"), "kept": bool(s.get("kept"))} for s in found]
 
 
 def write_status(doc_id: str, **fields) -> dict:
@@ -113,6 +116,8 @@ def delete_index(doc_id: str) -> None:
 def delete_upload(doc_id: str) -> None:
     """Remove an uploaded document completely: database rows, PDF, parsed JSON, page images, status, log."""
     assert is_upload_id(doc_id), doc_id
+    if (read_status(doc_id) or {}).get("kept"):
+        raise UploadError("This PDF is part of the PDF bank and cannot be removed.")
     delete_index(doc_id)
     store().delete(pdf_key(doc_id))
     store().delete(status_key(doc_id))
@@ -149,7 +154,10 @@ def run_job(doc_id: str) -> None:
         warning = None
         try:
             from ingest.summarize import summarize_doc
-            asyncio.run(summarize_doc(doc_id, title=title))
+            done = asyncio.run(summarize_doc(doc_id, title=title)) or {}
+            if done.get("failed"):
+                warning = (f"{done['failed']} of {done['nodes']} section summaries were skipped because the API was busy; "
+                           "answers still work.")
         except Exception as e:  # the document is searchable without summaries; say so instead of failing
             warning = f"Section summaries were skipped ({type(e).__name__}); answers still work."
         write_status(doc_id, stage="ready", message="Ready. Ask a question about this document.", warning=warning,
@@ -164,8 +172,19 @@ def run_job(doc_id: str) -> None:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("doc_id")
+    ap.add_argument("doc_id", nargs="+")
+    ap.add_argument("--bank", choices=["add", "remove"], help="mark finished uploads as part of the PDF bank (or take them out) instead of indexing")
     a = ap.parse_args()
-    if not is_upload_id(a.doc_id):
-        raise SystemExit(f"not an upload id: {a.doc_id}")
-    run_job(a.doc_id)
+    bad = [d for d in a.doc_id if not is_upload_id(d)]
+    if bad:
+        raise SystemExit(f"not an upload id: {bad[0]}")
+    if a.bank:
+        for d in a.doc_id:
+            if (read_status(d) or {}).get("stage") != "ready":
+                raise SystemExit(f"{d} is not a finished upload")
+            write_status(d, kept=a.bank == "add")
+            print(f"{d}: {'in' if a.bank == 'add' else 'out of'} the PDF bank")
+    elif len(a.doc_id) != 1:
+        raise SystemExit("index one upload at a time")
+    else:
+        run_job(a.doc_id[0])

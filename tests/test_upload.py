@@ -77,6 +77,7 @@ def test_status_file_roundtrip(sandbox):
     up.write_status("UPLOAD_ab12cd34ef56", stage="queued", title="T")
     up.write_status("UPLOAD_ab12cd34ef56", stage="parsing", message="m")
     st = up.read_status("UPLOAD_ab12cd34ef56")
+    assert st is not None
     assert (st["stage"], st["title"], st["message"]) == ("parsing", "T", "m") and st["created"] <= st["updated"]
     with pytest.raises(AssertionError):
         up.write_status("UPLOAD_ab12cd34ef56", stage="bogus")
@@ -94,7 +95,7 @@ def put_pdf(doc):
     return pdf_key(doc)
 
 
-def run_job_with(monkeypatch, *, text_layer=True, summarize_error=None, ingest_error=None):
+def run_job_with(monkeypatch, *, text_layer=True, summarize_error=None, ingest_error=None, summarized=None):
     import ingest.parse, ingest.run, ingest.summarize, rag.db
     calls = []
     monkeypatch.setattr(rag.db, "apply_schema", lambda: calls.append("schema"))
@@ -112,6 +113,7 @@ def run_job_with(monkeypatch, *, text_layer=True, summarize_error=None, ingest_e
         if summarize_error:
             raise summarize_error
         calls.append(("summarize", title))
+        return summarized
     monkeypatch.setattr(ingest.summarize, "summarize_doc", fake_summarize)
     return calls
 
@@ -123,6 +125,7 @@ def test_job_success(sandbox, monkeypatch):
     calls = run_job_with(monkeypatch)
     up.run_job(doc)
     st = up.read_status(doc)
+    assert st is not None
     assert store().exists(keep)                                       # a finished upload keeps its PDF
     assert st["stage"] == "ready" and st["pages"] == 7 and st["warning"] is None
     assert calls == ["schema", "parse", ("ingest", "My report"), ("summarize", "My report")]
@@ -135,7 +138,18 @@ def test_job_summary_failure_is_a_warning_not_a_failure(sandbox, monkeypatch):
     run_job_with(monkeypatch, summarize_error=RuntimeError("spend cap"))
     up.run_job(doc)
     st = up.read_status(doc)
-    assert st["stage"] == "ready" and "summaries were skipped" in st["warning"] and sandbox[1] == []
+    assert st is not None
+    assert st["stage"] == "ready" and "summaries were skipped" in (st["warning"] or "") and sandbox[1] == []
+
+
+def test_job_reports_how_many_summaries_were_skipped(sandbox, monkeypatch):
+    doc = up.new_doc_id()
+    up.write_status(doc, stage="queued", title="T")
+    run_job_with(monkeypatch, summarized={"failed": 3, "nodes": 40})
+    up.run_job(doc)
+    st = up.read_status(doc)
+    assert st is not None
+    assert st["stage"] == "ready" and "3 of 40 section summaries were skipped" in (st["warning"] or "")
 
 
 def test_job_scanned_pdf_fails_with_a_clear_message_and_leaves_nothing_indexed(sandbox, monkeypatch):
@@ -147,6 +161,7 @@ def test_job_scanned_pdf_fails_with_a_clear_message_and_leaves_nothing_indexed(s
         up.run_job(doc)
     assert not store().exists(gone)                            # a failed upload does not keep its PDF
     st = up.read_status(doc)
+    assert st is not None
     assert st["stage"] == "failed" and "scan" in st["message"] and "OCR" in st["message"]
     assert sandbox[1] == [doc] and ("ingest", "T") not in calls
 
@@ -158,9 +173,9 @@ def test_job_unexpected_error_fails_and_cleans_up(sandbox, monkeypatch):
     run_job_with(monkeypatch, ingest_error=ValueError("boom"))
     with pytest.raises(SystemExit):
         up.run_job(doc)
-    assert not store().exists(gone) and up.read_status(doc)["stage"] == "failed"
     st = up.read_status(doc)
-    assert st["stage"] == "failed" and "ValueError" in st["message"] and sandbox[1] == [doc]
+    assert not store().exists(gone) and st is not None and st["stage"] == "failed"
+    assert "ValueError" in st["message"] and sandbox[1] == [doc]
 
 
 # ---- API -----------------------------------------------------------------------------------------------------
@@ -177,8 +192,8 @@ def client(sandbox, monkeypatch):
     monkeypatch.setattr(main, "_run_upload_job", fake_job)
     monkeypatch.setattr(main, "UPLOAD_JOBS", {})
     with TestClient(main.app) as c:
-        c.started = started
-        c.dirs = sandbox[0]
+        setattr(c, "started", started)
+        setattr(c, "dirs", sandbox[0])
         yield c
 
 
@@ -223,9 +238,45 @@ def test_uploads_lists_finished_ones_newest_first(client, tmp_path):
     up.write_status(up.new_doc_id(), stage="failed", title="Broken", message="x")
     store().put_bytes(status_key("not-an-upload"), b"{}")                      # a stray object is ignored
     rows = client.get("/uploads").json()
-    assert rows == [{"doc_id": second, "title": "Second", "pages": 3}, {"doc_id": first, "title": "First", "pages": 2}]
+    assert rows == [{"doc_id": second, "title": "Second", "pages": 3, "kept": False},
+                    {"doc_id": first, "title": "First", "pages": 2, "kept": False}]
     assert client.delete(f"/upload/{second}").status_code == 204
     assert [r["doc_id"] for r in client.get("/uploads").json()] == [first]      # a removed upload is no longer offered
+
+
+def test_the_pdf_bank_is_listed_and_cannot_be_removed(client, tmp_path):
+    mine = post(client, make_pdf(tmp_path / "a.pdf"), "Mine.pdf").json()["doc_id"]
+    bank = post(client, make_pdf(tmp_path / "b.pdf"), "Banked.pdf").json()["doc_id"]
+    up.write_status(bank, kept=True)
+    listed = {r["doc_id"]: r["kept"] for r in client.get("/uploads").json()}
+    assert listed == {mine: False, bank: True}
+    r = client.delete(f"/upload/{bank}")
+    assert r.status_code == 403 and "PDF bank" in r.json()["detail"]
+    assert store().exists(pdf_key(bank)) and client.get(f"/upload/{bank}").status_code == 200   # nothing was touched
+    assert client.delete(f"/upload/{mine}").status_code == 204                                  # ordinary uploads still go
+    up.write_status(bank, kept=False)
+    assert client.delete(f"/upload/{bank}").status_code == 204                                  # taken out of the bank: removable
+
+
+def test_bank_command_marks_finished_uploads_only(sandbox, tmp_path):
+    import os
+    import subprocess
+    import sys
+    done, running = up.new_doc_id(), up.new_doc_id()
+    up.write_status(done, stage="ready", title="Done")
+    up.write_status(running, stage="parsing", title="Busy")
+    env = {**os.environ, "STORAGE": "local", "LOCAL_STORE_DIR": str(config.LOCAL_STORE_DIR), "CACHE_BACKEND": "file"}
+    run = lambda *args: subprocess.run([sys.executable, "-m", "ingest.upload", *args], capture_output=True, text=True, env=env, cwd=config.ROOT)
+    assert run("--bank", "add", done).returncode == 0
+    st_done = up.read_status(done)
+    assert st_done is not None and st_done["kept"] is True
+    bad = run("--bank", "add", running)
+    st_running = up.read_status(running)
+    assert bad.returncode != 0 and "not a finished upload" in bad.stderr and not (st_running and st_running.get("kept"))
+    assert run("--bank", "add", "AMD_2022_10K").returncode != 0                                  # corpus filings are not uploads
+    assert run("--bank", "remove", done).returncode == 0
+    st_done2 = up.read_status(done)
+    assert st_done2 is not None and st_done2["kept"] is False
 
 
 def test_status_of_unknown_or_malformed_ids_is_404(client):
@@ -307,7 +358,8 @@ def test_uploads_stay_out_of_shared_search_catalog_and_listing():
     finally:
         up.delete_index(doc)
         with connect() as conn:
-            left = conn.execute("SELECT count(*) FROM documents WHERE doc_id = %s", (doc,)).fetchone()[0]
+            row = conn.execute("SELECT count(*) FROM documents WHERE doc_id = %s", (doc,)).fetchone()
+            left = row[0] if row else 0
         assert left == 0                                   # only this test's own row; real uploads are left alone
 
 

@@ -3,6 +3,8 @@
     RAG_FAKE_LLM=1 CACHE_BACKEND=file CACHE_DIR=$(mktemp -d) uvicorn api.main:app --port 8765 &   then   RAG_API=http://127.0.0.1:8765 pytest tests/test_ui.py
 """
 import os
+import subprocess
+import sys
 from pathlib import Path
 
 import httpx
@@ -66,6 +68,20 @@ def upload_ids() -> list[str]:
     return [u["doc_id"] for u in httpx.get(f"{API}/uploads", timeout=10).json()]
 
 
+def bank(doc_id: str, action: str) -> None:
+    """Put an upload into the PDF bank (or out of it) with the real command, so it acts on the storage the API uses
+    (the tests' own storage is a private folder)."""
+    r = subprocess.run([sys.executable, "-m", "ingest.upload", "--bank", action, doc_id], capture_output=True, text=True,
+                       cwd=Path(__file__).resolve().parent.parent)
+    assert r.returncode == 0, r.stderr
+
+
+def fresh_app():
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "ui" / "app.py"), default_timeout=300)
+    return at.run()
+
+
 @pytest.mark.skipif(not _api_up(), reason="API not running")
 def test_upload_a_pdf_pin_ask_and_remove(monkeypatch):
     """Whole upload flow through the UI: upload -> indexed -> auto-pinned -> offered again after a reload ->
@@ -95,11 +111,12 @@ def test_upload_a_pdf_pin_ask_and_remove(monkeypatch):
     try:
         assert doc_id.startswith("UPLOAD_") and set(upload_ids()) == before | {doc_id}
         assert "📄 Turbine report (test)" in at.sidebar.multiselect[0].options and at.sidebar.multiselect[0].value == [doc_id]
+        assert not at.sidebar.caption or all("Turbine" not in c.value for c in at.sidebar.caption)   # no separate list of uploads
         # a browser reload starts a new session: the upload is still in the dropdown, unpinned, and can be selected again
-        at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "ui" / "app.py"), default_timeout=300)
-        at.run()
+        at = fresh_app()
         assert not at.exception and at.sidebar.multiselect[0].value == []
         assert "📄 Turbine report (test)" in at.sidebar.multiselect[0].options
+        assert not [b for b in at.sidebar.button if b.key == f"rm-{doc_id}"]   # nothing selected, nothing to remove
         at.sidebar.multiselect[0].set_value([doc_id]).run()
         assert not at.exception and at.sidebar.multiselect[0].value == [doc_id]
         at.sidebar.radio[0].set_value("A")
@@ -109,9 +126,35 @@ def test_upload_a_pdf_pin_ask_and_remove(monkeypatch):
         assert {p[0] for p in res["retrieved_pages"]} == {doc_id}      # searched only the uploaded document
         shared = httpx.get(f"{API}/documents", timeout=10).json()
         assert doc_id not in {d["doc_id"] for d in shared}
-        at.sidebar.button(key=f"rm-{doc_id}").click().run()                  # the UI's own remove button, for this upload only
+
+        # PDF bank: listed with its own mark, offers no remove button, and the API refuses to delete it
+        bank(doc_id, "add")
+        at = fresh_app()
+        assert "📚 Turbine report (test)" in at.sidebar.multiselect[0].options and "📄 Turbine report (test)" not in at.sidebar.multiselect[0].options
+        at.sidebar.multiselect[0].set_value([doc_id]).run()
+        assert not at.exception and not [b for b in at.sidebar.button if b.key == f"rm-{doc_id}"]
+        assert httpx.delete(f"{API}/upload/{doc_id}", timeout=30).status_code == 403 and doc_id in upload_ids()
+        bank(doc_id, "remove")
+
+        # an upload is removed from the list itself: select it, press its remove button
+        at = fresh_app()
+        at.sidebar.multiselect[0].set_value([doc_id]).run()
+        at.sidebar.button(key=f"rm-{doc_id}").click().run()                  # the first press only asks
+        assert not at.exception and doc_id in upload_ids()
+        assert any("permanently" in w.value and "Turbine report (test)" in w.value for w in at.sidebar.warning)
+        at.sidebar.button(key=f"rm-no-{doc_id}").click().run()               # cancel: nothing is removed, the question goes away
+        assert not at.exception and doc_id in upload_ids() and not any("permanently" in w.value for w in at.sidebar.warning)
+        at.sidebar.button(key=f"rm-{doc_id}").click().run()
+        at.sidebar.multiselect[0].set_value([]).run()                        # changing the selection also drops the question
+        assert not any("permanently" in w.value for w in at.sidebar.warning)
+        at.sidebar.multiselect[0].set_value([doc_id]).run()
+        at.sidebar.button(key=f"rm-{doc_id}").click().run()
+        at.sidebar.button(key=f"rm-yes-{doc_id}").click().run()              # confirmed: this upload only, never anyone else's
         assert not at.exception and doc_id not in upload_ids() and at.session_state.pinned == []
+        assert "📄 Turbine report (test)" not in at.sidebar.multiselect[0].options
     finally:
+        subprocess.run([sys.executable, "-m", "ingest.upload", "--bank", "remove", doc_id], capture_output=True,
+                       cwd=Path(__file__).resolve().parent.parent)           # never leave a test document in the bank
         httpx.delete(f"{API}/upload/{doc_id}", timeout=30)
     assert httpx.get(f"{API}/upload/{doc_id}", timeout=10).status_code == 404
 

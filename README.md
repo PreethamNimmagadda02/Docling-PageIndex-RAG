@@ -56,9 +56,13 @@ No API key yet? `RAG_FAKE_LLM=1` swaps Claude for a scripted stand-in so the API
 
 In the UI sidebar, **Your PDFs → Upload a PDF and ask about it → Upload and index**. The file is parsed and indexed in
 the background (about 20 seconds for a 5-page filing, roughly a minute per 50 pages; a progress line shows the stage),
-then pinned automatically, so the next question searches only that document. The upload stays until you remove it
-(✕), so after a browser reload or on a later day you select it again from the **Pin documents** dropdown, where
-uploads come first, marked 📄.
+then pinned automatically, so the next question searches only that document. There is one list: the **Pin documents**
+dropdown shows your uploads first (📄), then the PDF bank (📚), then the filings. An upload stays until you remove it,
+so after a browser reload or on a later day you select it again from the dropdown. To remove one, select it there,
+press **🗑 Remove** under the list and confirm the warning (**Yes, remove**); Cancel keeps it. PDFs in the bank cannot be removed from the UI or the API (HTTP 403); a finished
+upload joins the bank with `python -m ingest.upload --bank add UPLOAD_<id> ...` (`--bank remove` takes it out again).
+Like every upload, bank PDFs are searched only when pinned: they never enter the shared corpus, so the 84-filing
+evaluation corpus and its frozen results cannot change.
 
 - **Limits:** text PDFs only, up to 50 MB and 300 pages (`UPLOAD_MAX_MB`, `UPLOAD_MAX_PAGES`). A scanned PDF is
   refused with a clear message because OCR is off. Password-protected and damaged files are refused too. DOCX is not
@@ -67,6 +71,10 @@ uploads come first, marked 📄.
   (the UI does this for you). It is not listed in `/documents`, never enters the shared corpus or document selection,
   and cannot change any evaluation result. There is no login: every upload is listed in the dropdown and by
   `GET /uploads` to everyone who can reach the app, and anyone can pin or remove it, so treat the app as local.
+- **Summaries:** every section gets a Haiku summary, and a call that fails (a rate limit on a document with hundreds of
+  sections, say) is retried after 20, 60 and 120 seconds. A section that still fails is left without a summary instead
+  of discarding the rest, the upload says how many were skipped, and
+  `python -m ingest.run --skip-load --summarize UPLOAD_<id>` fills in only the missing ones.
 - **Failures:** a PDF that cannot be indexed (for example a scan) is refused with the reason, and its PDF, parsed
   data and page images are deleted; the UI also clears the leftover status file.
 - **Queue:** one document is processed at a time (Docling is memory-heavy); a fourth pending upload gets HTTP 429.
@@ -75,7 +83,7 @@ uploads come first, marked 📄.
   if the model declines), because the filing prompt made the model refuse to describe a non-filing.
 
 API: `POST /upload` (multipart `file`, returns 202 and a `doc_id`), `GET /upload/{doc_id}` (stage, message, pages),
-`GET /uploads` (finished uploads, newest first), `DELETE /upload/{doc_id}`; then `POST /chat` with `"doc_filter": ["<doc_id>"]`. Code: `ingest/upload.py`.
+`GET /uploads` (finished uploads, newest first, with `kept` for the bank), `DELETE /upload/{doc_id}` (403 for the bank); then `POST /chat` with `"doc_filter": ["<doc_id>"]`. Code: `ingest/upload.py`.
 
 ## Evaluation
 

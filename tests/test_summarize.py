@@ -89,3 +89,114 @@ def test_description_is_stored_when_the_model_answers(described):
 def test_a_refusal_is_not_stored_as_the_description(described):
     desc, _ = described("UPLOAD_ab12cd34ef56", "I can't give you a description that meets your requirements from what's shown.")
     assert desc == "My doc (2 pages). Sections: Introduction."
+
+
+# ---- failures must not discard the other summaries -------------------------------------------------------------
+
+BODY = "Some body text about this section. " * 10
+
+
+def doc_of(*titles):
+    """A document whose sections each have a body; the model call is scripted per section title."""
+    tree = [n(f"{i:04d}", t, 1, 1, f"#/texts/{i}") for i, t in enumerate(titles)]
+    page = "\n".join(f'<block id="#/texts/{i}">{t}</block>\n<block id="#/texts/{100 + i}">{BODY}</block>' for i, t in enumerate(titles))
+    return tree, {1: page}
+
+
+@pytest.fixture
+def summarising(isolated_llm, monkeypatch):
+    import ingest.summarize as S
+    monkeypatch.setattr(S, "RETRY_WAITS", (0, 0, 0))          # no real waiting in tests
+
+    def run(titles, behave, doc_id="UPLOAD_ab12cd34ef56"):
+        tree, pages = doc_of(*titles)
+        saved = {}
+        monkeypatch.setattr(S, "load_tree", lambda d: tree)
+        monkeypatch.setattr(S, "_page_markdown", lambda d: pages)
+        monkeypatch.setattr(S, "update_tree", lambda d, t, desc: saved.update(tree=t, desc=desc))
+        calls = []
+
+        def backend(req):
+            prompt = req["messages"][0]["content"]
+            calls.append(prompt)
+            return behave(prompt, len(calls))
+        llm.set_backend(backend)
+        out = asyncio.run(S.summarize_doc(doc_id, title="Doc"))
+        return out, saved, calls
+    return run
+
+
+def test_one_section_that_keeps_failing_does_not_discard_the_other_summaries(summarising):
+    def behave(prompt, k):
+        if "Section: Broken" in prompt:
+            raise RuntimeError("429 rate limit")
+        return _reply("A fine summary." if prompt.startswith("Summarize") else "A short description.")
+    out, saved, calls = summarising(["Alpha", "Broken", "Gamma"], behave)
+    by = {x["title"]: x for x in saved["tree"]}
+    assert out["failed"] == 1 and out["nodes"] == 3
+    assert by["Alpha"]["summary"] == by["Gamma"]["summary"] == "A fine summary."
+    assert "summary_v" not in by["Broken"]                      # left open, so the next run retries only this one
+    assert saved["desc"] == "A short description."
+    assert sum("Section: Broken" in c for c in calls) == 4       # first try + 3 retries
+
+
+def test_a_rate_limited_call_succeeds_on_retry(summarising):
+    seen = {"n": 0}
+
+    def behave(prompt, k):
+        if prompt.startswith("Summarize"):
+            seen["n"] += 1
+            if seen["n"] <= 2:
+                raise RuntimeError("429 rate limit")
+        return _reply("Recovered summary." if prompt.startswith("Summarize") else "Desc.")
+    out, saved, _ = summarising(["Only"], behave)
+    assert out["failed"] == 0 and saved["tree"][0]["summary"] == "Recovered summary."
+
+
+def test_a_failing_description_call_falls_back_instead_of_losing_the_summaries(summarising):
+    def behave(prompt, k):
+        if prompt.startswith("Describe"):
+            raise RuntimeError("overloaded")
+        return _reply("A fine summary.")
+    out, saved, _ = summarising(["Alpha", "Beta"], behave)
+    assert out["failed"] == 0 and saved["tree"][0]["summary"] == "A fine summary."
+    assert saved["desc"].startswith("Doc (") and "Sections: Alpha; Beta" in saved["desc"]
+
+
+def test_a_spent_budget_stops_the_run_and_is_not_retried(summarising, monkeypatch):
+    import ingest.summarize as S
+    attempts = []
+
+    async def broke(*a, **k):
+        attempts.append(1)
+        raise llm.SpendCapExceeded("cap")
+    monkeypatch.setattr(S.llm, "acomplete", broke)
+    with pytest.raises(llm.SpendCapExceeded):
+        summarising(["Alpha", "Beta"], lambda p, k: None)
+    assert len(attempts) == 2                                   # one attempt per section, no retries
+
+
+def test_a_rerun_uses_the_stored_title_for_uploads_and_the_derived_one_for_filings(monkeypatch):
+    import ingest.summarize as S
+
+    class Conn:   # stands in for the database: one row, the title chosen at upload time
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def execute(self, query, args):
+            return self
+
+        def fetchone(self):
+            return ("My uploaded report",)
+    monkeypatch.setattr(S, "connect", Conn)
+    assert S._stored_title("UPLOAD_ab12cd34ef56") == "My uploaded report"
+    assert S._stored_title("AMD_2022_10K") == "AMD 2022 10-K"        # filings never ask the database
+
+
+def test_a_chatty_preamble_before_the_description_is_dropped():
+    from ingest.summarize import clean_summary
+    assert clean_summary("I'll describe the document from the outline; no retrieval is needed. **Description:** NASA handbook, 297 pages.") == "NASA handbook, 297 pages."
+    assert clean_summary("Net revenue $23,601M; segment table.") == "Net revenue $23,601M; segment table."

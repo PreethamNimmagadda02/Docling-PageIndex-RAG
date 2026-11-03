@@ -50,7 +50,8 @@ def _sse(event: str, data) -> bytes:
 @app.get("/health")
 def health():
     with connect() as conn:
-        docs = conn.execute("SELECT count(*) FROM documents WHERE doc_id NOT LIKE %s", (config.UPLOAD_LIKE,)).fetchone()[0]
+        row = conn.execute("SELECT count(*) FROM documents WHERE doc_id NOT LIKE %s", (config.UPLOAD_LIKE,)).fetchone()
+        docs = row[0] if row else 0
     return {"ok": True, "documents": docs, "systems": ["A", "B", "C"], "spent_usd": round(llm.spent(), 4),
             "spend_cap_usd": config.SPEND_CAP_USD}
 
@@ -142,8 +143,8 @@ async def upload_pdf(file: UploadFile = File(...)):
 
 @app.get("/uploads")
 def list_uploads():
-    """Uploads that finished indexing, newest first, so they can be selected again after a reload.
-    There is no login: every upload is listed to every client of this API."""
+    """Uploads that finished indexing, newest first, so they can be selected again after a reload; `kept` marks the
+    PDF bank. There is no login: every upload is listed to every client of this API."""
     return uploads.list_ready()
 
 
@@ -156,16 +157,22 @@ def upload_status(doc_id: str):
 
 @app.delete("/upload/{doc_id}", status_code=204)
 async def delete_upload(doc_id: str):
-    """Remove an uploaded document (index, PDF and page images). Refused while it is still being indexed."""
-    if not uploads.is_upload_id(doc_id) or uploads.read_status(doc_id) is None:
+    """Remove an uploaded document (index, PDF and page images). Refused (409) while it is still being indexed and
+    (403) when it is part of the PDF bank."""
+    status = uploads.read_status(doc_id)
+    if not uploads.is_upload_id(doc_id) or status is None:
         raise HTTPException(404, "unknown upload")
     job = UPLOAD_JOBS.get(doc_id)
     if job and not job.done():
-        if uploads.read_status(doc_id)["stage"] in uploads.TERMINAL:  # final status is written just before the process exits
+        cur_status = uploads.read_status(doc_id) or status
+        if cur_status["stage"] in uploads.TERMINAL:  # final status is written just before the process exits
             await asyncio.wait({job}, timeout=15)
         if not job.done():
             raise HTTPException(409, "The document is still being processed.")
-    await asyncio.to_thread(uploads.delete_upload, doc_id)
+    try:
+        await asyncio.to_thread(uploads.delete_upload, doc_id)
+    except uploads.UploadError as e:
+        raise HTTPException(403, str(e)) from e
     UPLOAD_JOBS.pop(doc_id, None)
     return Response(status_code=204)
 

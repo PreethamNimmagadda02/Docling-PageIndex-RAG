@@ -258,3 +258,28 @@ prompt or evaluation code changed.
 - Test change: the UI test now reloads (a new session), finds its upload in the dropdown, re-selects it and asks a
   question; it removes only its own upload with `button(key="rm-<id>")`, because the old "click the first ✕" would now
   delete somebody else's.
+
+## PDF bank, one list, resilient summaries (3 November 2026)
+
+- Found by running the pipeline on eight non-filing PDFs (paper, report, handbook, framework, datasheet, textbook, legal
+  text, public-health report): on four of them every section summary and the description were missing, yet the upload
+  said "ready". `summarize_doc` fired all section calls at once and the first call that still failed after the API
+  client's own quick retries discarded everything, so a document with hundreds of sections was the one most likely to lose
+  all of them. Now each section is independent (retried after 20, 60 and 120 seconds, jittered; left open if it still
+  fails and picked up by the next run), the description always falls back to title plus sections, and a spent budget or
+  missing key still stops the run immediately. The upload warning says how many sections were skipped. Prompts are
+  unchanged, so no filing summary changes. The four documents were summarised again: see the run log of this change.
+- Ruling: the eight PDFs stay as the PDF bank. A bank PDF is an upload with `kept: true` in its status record: listed
+  with 📚, not removable (HTTP 403, and the UI shows no remove button), but searched only when pinned. Making them part of
+  the shared corpus was rejected for now: "all" means every non-upload document, so eight more documents would change the
+  catalog and the candidate set of the frozen v1/v2/v3 evaluation (and miss every cached reply). Cost if wrong: you must
+  pin a bank PDF to ask about it. Setting up searching without pinning needs an explicit evaluation corpus first.
+- Ruling: the sidebar has one list. The separate "document ✕" rows are gone; select an upload in the dropdown and press
+  "Remove" under it. A multiselect cannot hold a button per option, so removal acts on the selection. Removal is
+  permanent (index, PDF and page images), so the first press only shows a warning and asks for "Yes, remove" (or Cancel);
+  changing the selection drops the question. Added after two uploads disappeared from a stack whose page already ran the
+  new UI while its API was still the old process, which neither asked nor knew about the bank.
+- `uploads/` in MinIO is not a copy of `parsed/`: it holds one status record per upload (stage, title, pages, warning,
+  the bank flag; 2.7 KB for nine uploads) and is what the upload list is built from, while `parsed/` holds Docling's
+  output (289 MB for the same nine). Moving the status into Postgres would remove one prefix at the price of a new table;
+  not done.

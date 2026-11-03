@@ -173,13 +173,13 @@
       "norm_label": "streamlit chat over the filings, with cited pages and highlighted blocks.      u"
     },
     {
-      "label": "doc_id -> {title, pages} of every finished upload on the server, newest first.",
+      "label": "doc_id -> {title, pages, kept} of every finished upload on the server, newest fi",
       "file_type": "rationale",
       "source_file": "ui/app.py",
       "source_location": "L32",
       "id": "ui_app_rationale_32",
       "community": 17,
-      "norm_label": "doc_id -> {title, pages} of every finished upload on the server, newest first."
+      "norm_label": "doc_id -> {title, pages, kept} of every finished upload on the server, newest fi"
     },
     {
       "label": "Poll an indexing job until it ends (about a minute per 50 pages) and show its pr",
@@ -205,7 +205,7 @@
       "source_file": "ingest/run.py",
       "source_location": "L1",
       "id": "ingest_run_py",
-      "community": 11,
+      "community": 26,
       "norm_label": "run.py"
     },
     {
@@ -214,7 +214,7 @@
       "source_file": "ingest/run.py",
       "source_location": "L23",
       "id": "ingest_run_ingest",
-      "community": 11,
+      "community": 26,
       "norm_label": "ingest()"
     },
     {
@@ -223,7 +223,7 @@
       "source_file": "ingest/run.py",
       "source_location": "L1",
       "id": "ingest_run_rationale_1",
-      "community": 11,
+      "community": 26,
       "norm_label": "ingest parsed filings into postgres; optionally write haiku node summaries."
     },
     {
@@ -239,7 +239,7 @@
       "label": "UploadError",
       "file_type": "code",
       "source_file": "ingest/upload.py",
-      "source_location": "L29",
+      "source_location": "L32",
       "id": "ingest_upload_uploaderror",
       "community": 11,
       "norm_label": "uploaderror"
@@ -257,7 +257,7 @@
       "label": "new_doc_id()",
       "file_type": "code",
       "source_file": "ingest/upload.py",
-      "source_location": "L33",
+      "source_location": "L36",
       "id": "ingest_upload_new_doc_id",
       "community": 11,
       "norm_label": "new_doc_id()"
@@ -266,7 +266,7 @@
       "label": "is_upload_id()",
       "file_type": "code",
       "source_file": "ingest/upload.py",
-      "source_location": "L37",
+      "source_location": "L40",
       "id": "ingest_upload_is_upload_id",
       "community": 11,
       "norm_label": "is_upload_id()"
@@ -275,7 +275,7 @@
       "label": "clean_title()",
       "file_type": "code",
       "source_file": "ingest/upload.py",
-      "source_location": "L41",
+      "source_location": "L44",
       "id": "ingest_upload_clean_title",
       "community": 11,
       "norm_label": "clean_title()"
@@ -284,7 +284,7 @@
       "label": "validate_pdf()",
       "file_type": "code",
       "source_file": "ingest/upload.py",
-      "source_location": "L49",
+      "source_location": "L52",
       "id": "ingest_upload_validate_pdf",
       "community": 11,
       "norm_label": "validate_pdf()"
@@ -293,7 +293,7 @@
       "label": "read_status()",
       "file_type": "code",
       "source_file": "ingest/upload.py",
-      "source_location": "L74",
+      "source_location": "L77",
       "id": "ingest_upload_read_status",
       "community": 11,
       "norm_label": "read_status()"
@@ -302,7 +302,7 @@
       "label": "list_ready()",
       "file_type": "code",
       "source_file": "ingest/upload.py",
-      "source_location": "L81",
+      "source_location": "L84",
       "id": "ingest_upload_list_ready",
       "community": 11,
       "norm_label": "list_ready()"
@@ -311,7 +311,7 @@
       "label": "write_status()",
       "file_type": "code",
       "source_file": "ingest/upload.py",
-      "source_location": "L93",
+      "source_location": "L96",
       "id": "ingest_upload_write_status",
       "community": 11,
       "norm_label": "write_status()"
@@ -320,7 +320,7 @@
       "label": "delete_index()",
       "file_type": "code",
       "source_file": "ingest/upload.py",
-      "source_location": "L102",
+      "source_location": "L105",
       "id": "ingest_upload_delete_index",
       "community": 11,
       "norm_label": "delete_index()"
@@ -329,7 +329,7 @@
       "label": "delete_upload()",
       "file_type": "code",
       "source_file": "ingest/upload.py",
-      "source_location": "L113",
+      "source_location": "L116",
       "id": "ingest_upload_delete_upload",
       "community": 11,
       "norm_label": "delete_upload()"
@@ -338,7 +338,7 @@
       "label": "has_text_layer()",
       "file_type": "code",
       "source_file": "ingest/upload.py",
-      "source_location": "L122",
+      "source_location": "L127",
       "id": "ingest_upload_has_text_layer",
       "community": 11,
       "norm_label": "has_text_layer()"
@@ -347,26 +347,26 @@
       "label": "run_job()",
       "file_type": "code",
       "source_file": "ingest/upload.py",
-      "source_location": "L132",
+      "source_location": "L137",
       "id": "ingest_upload_run_job",
       "community": 11,
       "norm_label": "run_job()"
     },
     {
-      "label": "User-uploaded PDFs: validation, status files, the indexing job and cleanup.  The",
+      "label": "User-uploaded PDFs: validation, status files, the indexing job and cleanup.  A f",
       "file_type": "rationale",
       "source_file": "ingest/upload.py",
       "source_location": "L1",
       "id": "ingest_upload_rationale_1",
       "community": 11,
-      "norm_label": "user-uploaded pdfs: validation, status files, the indexing job and cleanup.  the"
+      "norm_label": "user-uploaded pdfs: validation, status files, the indexing job and cleanup.  a f"
     },
     {
       "label": "The PDF was refused; the message is safe to show to the user.",
       "file_type": "rationale",
       "source_file": "ingest/upload.py",
-      "source_location": "L30",
-      "id": "ingest_upload_rationale_30",
+      "source_location": "L33",
+      "id": "ingest_upload_rationale_33",
       "community": 11,
       "norm_label": "the pdf was refused; the message is safe to show to the user."
     },
@@ -374,8 +374,8 @@
       "label": "Display title from the uploaded file name (never used as a path).",
       "file_type": "rationale",
       "source_file": "ingest/upload.py",
-      "source_location": "L42",
-      "id": "ingest_upload_rationale_42",
+      "source_location": "L45",
+      "id": "ingest_upload_rationale_45",
       "community": 11,
       "norm_label": "display title from the uploaded file name (never used as a path)."
     },
@@ -383,8 +383,8 @@
       "label": "Page count of a readable, unencrypted PDF within the page limit; UploadError oth",
       "file_type": "rationale",
       "source_file": "ingest/upload.py",
-      "source_location": "L50",
-      "id": "ingest_upload_rationale_50",
+      "source_location": "L53",
+      "id": "ingest_upload_rationale_53",
       "community": 11,
       "norm_label": "page count of a readable, unencrypted pdf within the page limit; uploaderror oth"
     },
@@ -392,8 +392,8 @@
       "label": "Finished uploads, newest first: what a UI offers again after a reload.",
       "file_type": "rationale",
       "source_file": "ingest/upload.py",
-      "source_location": "L82",
-      "id": "ingest_upload_rationale_82",
+      "source_location": "L85",
+      "id": "ingest_upload_rationale_85",
       "community": 11,
       "norm_label": "finished uploads, newest first: what a ui offers again after a reload."
     },
@@ -401,8 +401,8 @@
       "label": "Merge fields into the status object (one PUT, so a reader never sees half of it)",
       "file_type": "rationale",
       "source_file": "ingest/upload.py",
-      "source_location": "L94",
-      "id": "ingest_upload_rationale_94",
+      "source_location": "L97",
+      "id": "ingest_upload_rationale_97",
       "community": 11,
       "norm_label": "merge fields into the status object (one put, so a reader never sees half of it)"
     },
@@ -410,8 +410,8 @@
       "label": "Remove the document's rows and derived objects (parsed JSON, page images); keeps",
       "file_type": "rationale",
       "source_file": "ingest/upload.py",
-      "source_location": "L103",
-      "id": "ingest_upload_rationale_103",
+      "source_location": "L106",
+      "id": "ingest_upload_rationale_106",
       "community": 11,
       "norm_label": "remove the document's rows and derived objects (parsed json, page images); keeps"
     },
@@ -419,8 +419,8 @@
       "label": "Remove an uploaded document completely: database rows, PDF, parsed JSON, page im",
       "file_type": "rationale",
       "source_file": "ingest/upload.py",
-      "source_location": "L114",
-      "id": "ingest_upload_rationale_114",
+      "source_location": "L117",
+      "id": "ingest_upload_rationale_117",
       "community": 11,
       "norm_label": "remove an uploaded document completely: database rows, pdf, parsed json, page im"
     },
@@ -428,8 +428,8 @@
       "label": "False for a scanned PDF: OCR is off, so a page without a text layer would index",
       "file_type": "rationale",
       "source_file": "ingest/upload.py",
-      "source_location": "L123",
-      "id": "ingest_upload_rationale_123",
+      "source_location": "L128",
+      "id": "ingest_upload_rationale_128",
       "community": 11,
       "norm_label": "false for a scanned pdf: ocr is off, so a page without a text layer would index"
     },
@@ -554,7 +554,7 @@
       "label": "strip_tags()",
       "file_type": "code",
       "source_file": "ingest/summarize.py",
-      "source_location": "L51",
+      "source_location": "L54",
       "id": "ingest_summarize_strip_tags",
       "community": 7,
       "norm_label": "strip_tags()"
@@ -563,7 +563,7 @@
       "label": "_page_markdown()",
       "file_type": "code",
       "source_file": "ingest/summarize.py",
-      "source_location": "L55",
+      "source_location": "L58",
       "id": "ingest_summarize_page_markdown",
       "community": 7,
       "norm_label": "_page_markdown()"
@@ -572,7 +572,7 @@
       "label": "section_texts()",
       "file_type": "code",
       "source_file": "ingest/summarize.py",
-      "source_location": "L60",
+      "source_location": "L63",
       "id": "ingest_summarize_section_texts",
       "community": 7,
       "norm_label": "section_texts()"
@@ -581,7 +581,7 @@
       "label": "clean_summary()",
       "file_type": "code",
       "source_file": "ingest/summarize.py",
-      "source_location": "L79",
+      "source_location": "L82",
       "id": "ingest_summarize_clean_summary",
       "community": 7,
       "norm_label": "clean_summary()"
@@ -590,7 +590,7 @@
       "label": "fallback_description()",
       "file_type": "code",
       "source_file": "ingest/summarize.py",
-      "source_location": "L85",
+      "source_location": "L89",
       "id": "ingest_summarize_fallback_description",
       "community": 7,
       "norm_label": "fallback_description()"
@@ -599,16 +599,34 @@
       "label": "has_body()",
       "file_type": "code",
       "source_file": "ingest/summarize.py",
-      "source_location": "L91",
+      "source_location": "L95",
       "id": "ingest_summarize_has_body",
       "community": 7,
       "norm_label": "has_body()"
     },
     {
+      "label": "_stored_title()",
+      "file_type": "code",
+      "source_file": "ingest/summarize.py",
+      "source_location": "L100",
+      "id": "ingest_summarize_stored_title",
+      "community": 7,
+      "norm_label": "_stored_title()"
+    },
+    {
+      "label": "_ask()",
+      "file_type": "code",
+      "source_file": "ingest/summarize.py",
+      "source_location": "L109",
+      "id": "ingest_summarize_ask",
+      "community": 7,
+      "norm_label": "_ask()"
+    },
+    {
       "label": "summarize_doc()",
       "file_type": "code",
       "source_file": "ingest/summarize.py",
-      "source_location": "L96",
+      "source_location": "L124",
       "id": "ingest_summarize_summarize_doc",
       "community": 7,
       "norm_label": "summarize_doc()"
@@ -626,8 +644,8 @@
       "label": "node_id -> plain text of the section: from its own heading block to the heading",
       "file_type": "rationale",
       "source_file": "ingest/summarize.py",
-      "source_location": "L61",
-      "id": "ingest_summarize_rationale_61",
+      "source_location": "L64",
+      "id": "ingest_summarize_rationale_64",
       "community": 7,
       "norm_label": "node_id -> plain text of the section: from its own heading block to the heading"
     },
@@ -635,8 +653,8 @@
       "label": "Drop replies that ask for the text instead of summarizing it (blank beats mislea",
       "file_type": "rationale",
       "source_file": "ingest/summarize.py",
-      "source_location": "L80",
-      "id": "ingest_summarize_rationale_80",
+      "source_location": "L83",
+      "id": "ingest_summarize_rationale_83",
       "community": 7,
       "norm_label": "drop replies that ask for the text instead of summarizing it (blank beats mislea"
     },
@@ -644,10 +662,37 @@
       "label": "Used when the model declines to describe the document: its title, size and top-l",
       "file_type": "rationale",
       "source_file": "ingest/summarize.py",
-      "source_location": "L86",
-      "id": "ingest_summarize_rationale_86",
+      "source_location": "L90",
+      "id": "ingest_summarize_rationale_90",
       "community": 7,
       "norm_label": "used when the model declines to describe the document: its title, size and top-l"
+    },
+    {
+      "label": "The title chosen at upload time (an upload's id says nothing about it); filings",
+      "file_type": "rationale",
+      "source_file": "ingest/summarize.py",
+      "source_location": "L101",
+      "id": "ingest_summarize_rationale_101",
+      "community": 7,
+      "norm_label": "the title chosen at upload time (an upload's id says nothing about it); filings"
+    },
+    {
+      "label": "One Haiku call. A failure (rate limit, overload, timeout) is retried after a gro",
+      "file_type": "rationale",
+      "source_file": "ingest/summarize.py",
+      "source_location": "L110",
+      "id": "ingest_summarize_rationale_110",
+      "community": 7,
+      "norm_label": "one haiku call. a failure (rate limit, overload, timeout) is retried after a gro"
+    },
+    {
+      "label": "Summaries are independent: a section whose call keeps failing is left without on",
+      "file_type": "rationale",
+      "source_file": "ingest/summarize.py",
+      "source_location": "L125",
+      "id": "ingest_summarize_rationale_125",
+      "community": 7,
+      "norm_label": "summaries are independent: a section whose call keeps failing is left without on"
     },
     {
       "label": "parse.py",
@@ -700,7 +745,7 @@
       "source_file": "ingest/load.py",
       "source_location": "L1",
       "id": "ingest_load_py",
-      "community": 12,
+      "community": 7,
       "norm_label": "load.py"
     },
     {
@@ -709,7 +754,7 @@
       "source_file": "ingest/load.py",
       "source_location": "L17",
       "id": "ingest_load_doc_title",
-      "community": 12,
+      "community": 7,
       "norm_label": "doc_title()"
     },
     {
@@ -718,7 +763,7 @@
       "source_file": "ingest/load.py",
       "source_location": "L27",
       "id": "ingest_load_load_document",
-      "community": 11,
+      "community": 7,
       "norm_label": "load_document()"
     },
     {
@@ -727,7 +772,7 @@
       "source_file": "ingest/load.py",
       "source_location": "L52",
       "id": "ingest_load_update_tree",
-      "community": 12,
+      "community": 7,
       "norm_label": "update_tree()"
     },
     {
@@ -736,7 +781,7 @@
       "source_file": "ingest/load.py",
       "source_location": "L58",
       "id": "ingest_load_load_tree",
-      "community": 12,
+      "community": 2,
       "norm_label": "load_tree()"
     },
     {
@@ -745,7 +790,7 @@
       "source_file": "ingest/load.py",
       "source_location": "L1",
       "id": "ingest_load_rationale_1",
-      "community": 12,
+      "community": 7,
       "norm_label": "load one document into postgres: one transaction per document, delete-then-inser"
     },
     {
@@ -754,7 +799,7 @@
       "source_file": "ingest/load.py",
       "source_location": "L18",
       "id": "ingest_load_rationale_18",
-      "community": 12,
+      "community": 7,
       "norm_label": "('amd 2022 10-k', '10-k') from 'amd_2022_10k'; ('pfizer 2023q2 10-q', '10-q') fr"
     },
     {
@@ -1247,7 +1292,7 @@
       "label": "_api_up()",
       "file_type": "code",
       "source_file": "tests/test_ui.py",
-      "source_location": "L14",
+      "source_location": "L16",
       "id": "tests_test_ui_api_up",
       "community": 25,
       "norm_label": "_api_up()"
@@ -1256,7 +1301,7 @@
       "label": "test_chat_follow_up_and_citations()",
       "file_type": "code",
       "source_file": "tests/test_ui.py",
-      "source_location": "L22",
+      "source_location": "L24",
       "id": "tests_test_ui_test_chat_follow_up_and_citations",
       "community": 25,
       "norm_label": "test_chat_follow_up_and_citations()"
@@ -1265,7 +1310,7 @@
       "label": "text_pdf()",
       "file_type": "code",
       "source_file": "tests/test_ui.py",
-      "source_location": "L47",
+      "source_location": "L49",
       "id": "tests_test_ui_text_pdf",
       "community": 25,
       "norm_label": "text_pdf()"
@@ -1274,16 +1319,34 @@
       "label": "upload_ids()",
       "file_type": "code",
       "source_file": "tests/test_ui.py",
-      "source_location": "L65",
+      "source_location": "L67",
       "id": "tests_test_ui_upload_ids",
       "community": 25,
       "norm_label": "upload_ids()"
     },
     {
+      "label": "bank()",
+      "file_type": "code",
+      "source_file": "tests/test_ui.py",
+      "source_location": "L71",
+      "id": "tests_test_ui_bank",
+      "community": 25,
+      "norm_label": "bank()"
+    },
+    {
+      "label": "fresh_app()",
+      "file_type": "code",
+      "source_file": "tests/test_ui.py",
+      "source_location": "L79",
+      "id": "tests_test_ui_fresh_app",
+      "community": 25,
+      "norm_label": "fresh_app()"
+    },
+    {
       "label": "test_upload_a_pdf_pin_ask_and_remove()",
       "file_type": "code",
       "source_file": "tests/test_ui.py",
-      "source_location": "L70",
+      "source_location": "L86",
       "id": "tests_test_ui_test_upload_a_pdf_pin_ask_and_remove",
       "community": 25,
       "norm_label": "test_upload_a_pdf_pin_ask_and_remove()"
@@ -1292,7 +1355,7 @@
       "label": "test_failed_upload_shows_the_reason_and_is_discarded()",
       "file_type": "code",
       "source_file": "tests/test_ui.py",
-      "source_location": "L120",
+      "source_location": "L163",
       "id": "tests_test_ui_test_failed_upload_shows_the_reason_and_is_discarded",
       "community": 25,
       "norm_label": "test_failed_upload_shows_the_reason_and_is_discarded()"
@@ -1310,17 +1373,26 @@
       "label": "A tiny valid one-page PDF with a text layer (no external files).",
       "file_type": "rationale",
       "source_file": "tests/test_ui.py",
-      "source_location": "L48",
-      "id": "tests_test_ui_rationale_48",
+      "source_location": "L50",
+      "id": "tests_test_ui_rationale_50",
       "community": 25,
       "norm_label": "a tiny valid one-page pdf with a text layer (no external files)."
+    },
+    {
+      "label": "Put an upload into the PDF bank (or out of it) with the real command, so it acts",
+      "file_type": "rationale",
+      "source_file": "tests/test_ui.py",
+      "source_location": "L72",
+      "id": "tests_test_ui_rationale_72",
+      "community": 25,
+      "norm_label": "put an upload into the pdf bank (or out of it) with the real command, so it acts"
     },
     {
       "label": "Whole upload flow through the UI: upload -> indexed -> auto-pinned -> offered ag",
       "file_type": "rationale",
       "source_file": "tests/test_ui.py",
-      "source_location": "L71",
-      "id": "tests_test_ui_rationale_71",
+      "source_location": "L87",
+      "id": "tests_test_ui_rationale_87",
       "community": 25,
       "norm_label": "whole upload flow through the ui: upload -> indexed -> auto-pinned -> offered ag"
     },
@@ -1328,8 +1400,8 @@
       "label": "A PDF with no text layer fails with a clear message and leaves nothing behind on",
       "file_type": "rationale",
       "source_file": "tests/test_ui.py",
-      "source_location": "L121",
-      "id": "tests_test_ui_rationale_121",
+      "source_location": "L164",
+      "id": "tests_test_ui_rationale_164",
       "community": 25,
       "norm_label": "a pdf with no text layer fails with a clear message and leaves nothing behind on"
     },
@@ -1483,7 +1555,7 @@
       "source_file": "tests/test_smoke.py",
       "source_location": "L1",
       "id": "tests_test_smoke_py",
-      "community": 13,
+      "community": 29,
       "norm_label": "test_smoke.py"
     },
     {
@@ -1492,7 +1564,7 @@
       "source_file": "tests/test_smoke.py",
       "source_location": "L18",
       "id": "tests_test_smoke_test_smoke_set_gives_cited_answers",
-      "community": 13,
+      "community": 29,
       "norm_label": "test_smoke_set_gives_cited_answers()"
     },
     {
@@ -1501,7 +1573,7 @@
       "source_file": "tests/test_smoke.py",
       "source_location": "L1",
       "id": "tests_test_smoke_rationale_1",
-      "community": 13,
+      "community": 29,
       "norm_label": "smoke set: the 10 tune-half questions through system c with the real model. run"
     },
     {
@@ -1510,7 +1582,7 @@
       "source_file": "tests/test_doc_select.py",
       "source_location": "L1",
       "id": "tests_test_doc_select_py",
-      "community": 32,
+      "community": 13,
       "norm_label": "test_doc_select.py"
     },
     {
@@ -1519,7 +1591,7 @@
       "source_file": "tests/test_doc_select.py",
       "source_location": "L18",
       "id": "tests_test_doc_select_test_selector_returns_known_docs_only_and_in_order",
-      "community": 32,
+      "community": 13,
       "norm_label": "test_selector_returns_known_docs_only_and_in_order()"
     },
     {
@@ -1528,7 +1600,7 @@
       "source_file": "tests/test_doc_select.py",
       "source_location": "L31",
       "id": "tests_test_doc_select_test_selector_falls_back_to_corpus_wide",
-      "community": 32,
+      "community": 13,
       "norm_label": "test_selector_falls_back_to_corpus_wide()"
     },
     {
@@ -1537,7 +1609,7 @@
       "source_file": "tests/test_doc_select.py",
       "source_location": "L38",
       "id": "tests_test_doc_select_test_pipeline_uses_selected_docs_for_search_and_shortlist",
-      "community": 32,
+      "community": 13,
       "norm_label": "test_pipeline_uses_selected_docs_for_search_and_shortlist()"
     },
     {
@@ -1546,7 +1618,7 @@
       "source_file": "tests/test_outline.py",
       "source_location": "L1",
       "id": "tests_test_outline_py",
-      "community": 18,
+      "community": 2,
       "norm_label": "test_outline.py"
     },
     {
@@ -1555,7 +1627,7 @@
       "source_file": "tests/test_outline.py",
       "source_location": "L4",
       "id": "tests_test_outline_node",
-      "community": 18,
+      "community": 2,
       "norm_label": "node()"
     },
     {
@@ -1564,7 +1636,7 @@
       "source_file": "tests/test_outline.py",
       "source_location": "L8",
       "id": "tests_test_outline_big_tree",
-      "community": 18,
+      "community": 2,
       "norm_label": "big_tree()"
     },
     {
@@ -1573,7 +1645,7 @@
       "source_file": "tests/test_outline.py",
       "source_location": "L16",
       "id": "tests_test_outline_wide_tree",
-      "community": 18,
+      "community": 2,
       "norm_label": "wide_tree()"
     },
     {
@@ -1582,7 +1654,7 @@
       "source_file": "tests/test_outline.py",
       "source_location": "L23",
       "id": "tests_test_outline_test_outline_respects_line_budget_and_expands_biggest_first",
-      "community": 18,
+      "community": 2,
       "norm_label": "test_outline_respects_line_budget_and_expands_biggest_first()"
     },
     {
@@ -1591,7 +1663,7 @@
       "source_file": "tests/test_outline.py",
       "source_location": "L33",
       "id": "tests_test_outline_test_small_tree_shown_whole",
-      "community": 18,
+      "community": 2,
       "norm_label": "test_small_tree_shown_whole()"
     },
     {
@@ -1600,7 +1672,7 @@
       "source_file": "tests/test_outline.py",
       "source_location": "L38",
       "id": "tests_test_outline_test_heading_path_by_node_and_page",
-      "community": 18,
+      "community": 2,
       "norm_label": "test_heading_path_by_node_and_page()"
     },
     {
@@ -1609,7 +1681,7 @@
       "source_file": "tests/test_outline.py",
       "source_location": "L17",
       "id": "tests_test_outline_rationale_17",
-      "community": 18,
+      "community": 2,
       "norm_label": "like a real 10-k: one part has many direct children, so no whole level fits the"
     },
     {
@@ -1697,7 +1769,7 @@
       "label": "test_job_success()",
       "file_type": "code",
       "source_file": "tests/test_upload.py",
-      "source_location": "L119",
+      "source_location": "L120",
       "id": "tests_test_upload_test_job_success",
       "community": 11,
       "norm_label": "test_job_success()"
@@ -1706,16 +1778,25 @@
       "label": "test_job_summary_failure_is_a_warning_not_a_failure()",
       "file_type": "code",
       "source_file": "tests/test_upload.py",
-      "source_location": "L132",
+      "source_location": "L133",
       "id": "tests_test_upload_test_job_summary_failure_is_a_warning_not_a_failure",
       "community": 11,
       "norm_label": "test_job_summary_failure_is_a_warning_not_a_failure()"
     },
     {
+      "label": "test_job_reports_how_many_summaries_were_skipped()",
+      "file_type": "code",
+      "source_file": "tests/test_upload.py",
+      "source_location": "L142",
+      "id": "tests_test_upload_test_job_reports_how_many_summaries_were_skipped",
+      "community": 11,
+      "norm_label": "test_job_reports_how_many_summaries_were_skipped()"
+    },
+    {
       "label": "test_job_scanned_pdf_fails_with_a_clear_message_and_leaves_nothing_indexed()",
       "file_type": "code",
       "source_file": "tests/test_upload.py",
-      "source_location": "L141",
+      "source_location": "L151",
       "id": "tests_test_upload_test_job_scanned_pdf_fails_with_a_clear_message_and_leaves_nothing_indexed",
       "community": 11,
       "norm_label": "test_job_scanned_pdf_fails_with_a_clear_message_and_leaves_nothing_indexed()"
@@ -1724,7 +1805,7 @@
       "label": "test_job_unexpected_error_fails_and_cleans_up()",
       "file_type": "code",
       "source_file": "tests/test_upload.py",
-      "source_location": "L154",
+      "source_location": "L164",
       "id": "tests_test_upload_test_job_unexpected_error_fails_and_cleans_up",
       "community": 11,
       "norm_label": "test_job_unexpected_error_fails_and_cleans_up()"
@@ -1733,7 +1814,7 @@
       "label": "client()",
       "file_type": "code",
       "source_file": "tests/test_upload.py",
-      "source_location": "L169",
+      "source_location": "L179",
       "id": "tests_test_upload_client",
       "community": 11,
       "norm_label": "client()"
@@ -1742,7 +1823,7 @@
       "label": "post()",
       "file_type": "code",
       "source_file": "tests/test_upload.py",
-      "source_location": "L185",
+      "source_location": "L195",
       "id": "tests_test_upload_post",
       "community": 11,
       "norm_label": "post()"
@@ -1751,7 +1832,7 @@
       "label": "test_upload_accepts_a_pdf_and_reports_status()",
       "file_type": "code",
       "source_file": "tests/test_upload.py",
-      "source_location": "L189",
+      "source_location": "L199",
       "id": "tests_test_upload_test_upload_accepts_a_pdf_and_reports_status",
       "community": 11,
       "norm_label": "test_upload_accepts_a_pdf_and_reports_status()"
@@ -1760,7 +1841,7 @@
       "label": "test_upload_rejects_bad_files_and_keeps_nothing()",
       "file_type": "code",
       "source_file": "tests/test_upload.py",
-      "source_location": "L201",
+      "source_location": "L211",
       "id": "tests_test_upload_test_upload_rejects_bad_files_and_keeps_nothing",
       "community": 11,
       "norm_label": "test_upload_rejects_bad_files_and_keeps_nothing()"
@@ -1769,7 +1850,7 @@
       "label": "test_upload_refuses_oversize_before_reading_it()",
       "file_type": "code",
       "source_file": "tests/test_upload.py",
-      "source_location": "L207",
+      "source_location": "L217",
       "id": "tests_test_upload_test_upload_refuses_oversize_before_reading_it",
       "community": 11,
       "norm_label": "test_upload_refuses_oversize_before_reading_it()"
@@ -1778,7 +1859,7 @@
       "label": "test_upload_refuses_when_too_many_jobs_pending()",
       "file_type": "code",
       "source_file": "tests/test_upload.py",
-      "source_location": "L213",
+      "source_location": "L223",
       "id": "tests_test_upload_test_upload_refuses_when_too_many_jobs_pending",
       "community": 11,
       "norm_label": "test_upload_refuses_when_too_many_jobs_pending()"
@@ -1787,16 +1868,34 @@
       "label": "test_uploads_lists_finished_ones_newest_first()",
       "file_type": "code",
       "source_file": "tests/test_upload.py",
-      "source_location": "L219",
+      "source_location": "L229",
       "id": "tests_test_upload_test_uploads_lists_finished_ones_newest_first",
       "community": 11,
       "norm_label": "test_uploads_lists_finished_ones_newest_first()"
     },
     {
+      "label": "test_the_pdf_bank_is_listed_and_cannot_be_removed()",
+      "file_type": "code",
+      "source_file": "tests/test_upload.py",
+      "source_location": "L242",
+      "id": "tests_test_upload_test_the_pdf_bank_is_listed_and_cannot_be_removed",
+      "community": 11,
+      "norm_label": "test_the_pdf_bank_is_listed_and_cannot_be_removed()"
+    },
+    {
+      "label": "test_bank_command_marks_finished_uploads_only()",
+      "file_type": "code",
+      "source_file": "tests/test_upload.py",
+      "source_location": "L256",
+      "id": "tests_test_upload_test_bank_command_marks_finished_uploads_only",
+      "community": 11,
+      "norm_label": "test_bank_command_marks_finished_uploads_only()"
+    },
+    {
       "label": "test_status_of_unknown_or_malformed_ids_is_404()",
       "file_type": "code",
       "source_file": "tests/test_upload.py",
-      "source_location": "L231",
+      "source_location": "L272",
       "id": "tests_test_upload_test_status_of_unknown_or_malformed_ids_is_404",
       "community": 11,
       "norm_label": "test_status_of_unknown_or_malformed_ids_is_404()"
@@ -1805,7 +1904,7 @@
       "label": "test_orphaned_job_is_reported_failed_not_stuck()",
       "file_type": "code",
       "source_file": "tests/test_upload.py",
-      "source_location": "L236",
+      "source_location": "L277",
       "id": "tests_test_upload_test_orphaned_job_is_reported_failed_not_stuck",
       "community": 11,
       "norm_label": "test_orphaned_job_is_reported_failed_not_stuck()"
@@ -1814,7 +1913,7 @@
       "label": "test_delete_removes_an_upload_and_never_a_corpus_document()",
       "file_type": "code",
       "source_file": "tests/test_upload.py",
-      "source_location": "L243",
+      "source_location": "L284",
       "id": "tests_test_upload_test_delete_removes_an_upload_and_never_a_corpus_document",
       "community": 11,
       "norm_label": "test_delete_removes_an_upload_and_never_a_corpus_document()"
@@ -1823,7 +1922,7 @@
       "label": "test_delete_refused_while_the_job_runs()",
       "file_type": "code",
       "source_file": "tests/test_upload.py",
-      "source_location": "L251",
+      "source_location": "L292",
       "id": "tests_test_upload_test_delete_refused_while_the_job_runs",
       "community": 11,
       "norm_label": "test_delete_refused_while_the_job_runs()"
@@ -1832,7 +1931,7 @@
       "label": "test_delete_right_after_ready_waits_for_the_job_to_exit()",
       "file_type": "code",
       "source_file": "tests/test_upload.py",
-      "source_location": "L263",
+      "source_location": "L304",
       "id": "tests_test_upload_test_delete_right_after_ready_waits_for_the_job_to_exit",
       "community": 11,
       "norm_label": "test_delete_right_after_ready_waits_for_the_job_to_exit()"
@@ -1841,16 +1940,16 @@
       "label": "test_uploads_stay_out_of_shared_search_catalog_and_listing()",
       "file_type": "code",
       "source_file": "tests/test_upload.py",
-      "source_location": "L279",
+      "source_location": "L320",
       "id": "tests_test_upload_test_uploads_stay_out_of_shared_search_catalog_and_listing",
-      "community": 26,
+      "community": 4,
       "norm_label": "test_uploads_stay_out_of_shared_search_catalog_and_listing()"
     },
     {
       "label": "test_pipeline_reloads_doc_metadata_when_a_named_document_is_new()",
       "file_type": "code",
       "source_file": "tests/test_upload.py",
-      "source_location": "L314",
+      "source_location": "L355",
       "id": "tests_test_upload_test_pipeline_reloads_doc_metadata_when_a_named_document_is_new",
       "community": 1,
       "norm_label": "test_pipeline_reloads_doc_metadata_when_a_named_document_is_new()"
@@ -1886,8 +1985,8 @@
       "label": "The job writes `ready` just before its process exits; removing the document in t",
       "file_type": "rationale",
       "source_file": "tests/test_upload.py",
-      "source_location": "L264",
-      "id": "tests_test_upload_rationale_264",
+      "source_location": "L305",
+      "id": "tests_test_upload_rationale_305",
       "community": 11,
       "norm_label": "the job writes `ready` just before its process exits; removing the document in t"
     },
@@ -2027,6 +2126,78 @@
       "norm_label": "test_a_refusal_is_not_stored_as_the_description()"
     },
     {
+      "label": "doc_of()",
+      "file_type": "code",
+      "source_file": "tests/test_summarize.py",
+      "source_location": "L99",
+      "id": "tests_test_summarize_doc_of",
+      "community": 7,
+      "norm_label": "doc_of()"
+    },
+    {
+      "label": "summarising()",
+      "file_type": "code",
+      "source_file": "tests/test_summarize.py",
+      "source_location": "L107",
+      "id": "tests_test_summarize_summarising",
+      "community": 7,
+      "norm_label": "summarising()"
+    },
+    {
+      "label": "test_one_section_that_keeps_failing_does_not_discard_the_other_summaries()",
+      "file_type": "code",
+      "source_file": "tests/test_summarize.py",
+      "source_location": "L129",
+      "id": "tests_test_summarize_test_one_section_that_keeps_failing_does_not_discard_the_other_summaries",
+      "community": 7,
+      "norm_label": "test_one_section_that_keeps_failing_does_not_discard_the_other_summaries()"
+    },
+    {
+      "label": "test_a_rate_limited_call_succeeds_on_retry()",
+      "file_type": "code",
+      "source_file": "tests/test_summarize.py",
+      "source_location": "L143",
+      "id": "tests_test_summarize_test_a_rate_limited_call_succeeds_on_retry",
+      "community": 7,
+      "norm_label": "test_a_rate_limited_call_succeeds_on_retry()"
+    },
+    {
+      "label": "test_a_failing_description_call_falls_back_instead_of_losing_the_summaries()",
+      "file_type": "code",
+      "source_file": "tests/test_summarize.py",
+      "source_location": "L156",
+      "id": "tests_test_summarize_test_a_failing_description_call_falls_back_instead_of_losing_the_summaries",
+      "community": 7,
+      "norm_label": "test_a_failing_description_call_falls_back_instead_of_losing_the_summaries()"
+    },
+    {
+      "label": "test_a_spent_budget_stops_the_run_and_is_not_retried()",
+      "file_type": "code",
+      "source_file": "tests/test_summarize.py",
+      "source_location": "L166",
+      "id": "tests_test_summarize_test_a_spent_budget_stops_the_run_and_is_not_retried",
+      "community": 7,
+      "norm_label": "test_a_spent_budget_stops_the_run_and_is_not_retried()"
+    },
+    {
+      "label": "test_a_rerun_uses_the_stored_title_for_uploads_and_the_derived_one_for_filings()",
+      "file_type": "code",
+      "source_file": "tests/test_summarize.py",
+      "source_location": "L179",
+      "id": "tests_test_summarize_test_a_rerun_uses_the_stored_title_for_uploads_and_the_derived_one_for_filings",
+      "community": 7,
+      "norm_label": "test_a_rerun_uses_the_stored_title_for_uploads_and_the_derived_one_for_filings()"
+    },
+    {
+      "label": "test_a_chatty_preamble_before_the_description_is_dropped()",
+      "file_type": "code",
+      "source_file": "tests/test_summarize.py",
+      "source_location": "L199",
+      "id": "tests_test_summarize_test_a_chatty_preamble_before_the_description_is_dropped",
+      "community": 7,
+      "norm_label": "test_a_chatty_preamble_before_the_description_is_dropped()"
+    },
+    {
       "label": "summarize_doc on a one-section document with a scripted model; returns (descript",
       "file_type": "rationale",
       "source_file": "tests/test_summarize.py",
@@ -2034,6 +2205,15 @@
       "id": "tests_test_summarize_rationale_56",
       "community": 7,
       "norm_label": "summarize_doc on a one-section document with a scripted model; returns (descript"
+    },
+    {
+      "label": "A document whose sections each have a body; the model call is scripted per secti",
+      "file_type": "rationale",
+      "source_file": "tests/test_summarize.py",
+      "source_location": "L100",
+      "id": "tests_test_summarize_rationale_100",
+      "community": 7,
+      "norm_label": "a document whose sections each have a body; the model call is scripted per secti"
     },
     {
       "label": "test_review_fixes.py",
@@ -2131,7 +2311,7 @@
       "source_file": "tests/test_review_fixes.py",
       "source_location": "L111",
       "id": "tests_test_review_fixes_test_stats_drops_rows_not_in_the_split",
-      "community": 13,
+      "community": 29,
       "norm_label": "test_stats_drops_rows_not_in_the_split()"
     },
     {
@@ -2158,7 +2338,7 @@
       "source_file": "tests/test_review_fixes.py",
       "source_location": "L147",
       "id": "tests_test_review_fixes_test_vector_arm_returns_50_candidates",
-      "community": 26,
+      "community": 4,
       "norm_label": "test_vector_arm_returns_50_candidates()"
     },
     {
@@ -2239,7 +2419,7 @@
       "source_file": "tests/test_review_fixes.py",
       "source_location": "L251",
       "id": "tests_test_review_fixes_test_judge_handles_fresh_questions",
-      "community": 13,
+      "community": 29,
       "norm_label": "test_judge_handles_fresh_questions()"
     },
     {
@@ -2257,7 +2437,7 @@
       "source_file": "rag/db.py",
       "source_location": "L1",
       "id": "rag_db_py",
-      "community": 12,
+      "community": 2,
       "norm_label": "db.py"
     },
     {
@@ -2266,7 +2446,7 @@
       "source_file": "rag/db.py",
       "source_location": "L13",
       "id": "rag_db_connect",
-      "community": 12,
+      "community": 2,
       "norm_label": "connect()"
     },
     {
@@ -2275,7 +2455,7 @@
       "source_file": "rag/db.py",
       "source_location": "L19",
       "id": "rag_db_apply_schema",
-      "community": 12,
+      "community": 2,
       "norm_label": "apply_schema()"
     },
     {
@@ -2284,7 +2464,7 @@
       "source_file": "rag/db.py",
       "source_location": "L1",
       "id": "rag_db_rationale_1",
-      "community": 12,
+      "community": 2,
       "norm_label": "postgres connection helpers (psycopg 3 + pgvector)."
     },
     {
@@ -2536,7 +2716,7 @@
       "source_file": "rag/types.py",
       "source_location": "L8",
       "id": "rag_types_evidence",
-      "community": 19,
+      "community": 2,
       "norm_label": "evidence"
     },
     {
@@ -2572,7 +2752,7 @@
       "source_file": "rag/types.py",
       "source_location": "L9",
       "id": "rag_types_rationale_9",
-      "community": 19,
+      "community": 2,
       "norm_label": "one retrieved passage: a chunk (fast path) or a page/section read by the tree ag"
     },
     {
@@ -2824,7 +3004,7 @@
       "source_file": "rag/pipeline.py",
       "source_location": "L35",
       "id": "rag_pipeline_doc_meta",
-      "community": 12,
+      "community": 1,
       "norm_label": "_doc_meta()"
     },
     {
@@ -2896,7 +3076,7 @@
       "source_file": "rag/pipeline.py",
       "source_location": "L42",
       "id": "rag_pipeline_rationale_42",
-      "community": 12,
+      "community": 1,
       "norm_label": "document metadata, cached; reloaded once when a named document is missing (a pdf"
     },
     {
@@ -2932,7 +3112,7 @@
       "source_file": "",
       "source_location": "",
       "id": "keyerror",
-      "community": 12,
+      "community": 2,
       "norm_label": "keyerror"
     },
     {
@@ -2959,7 +3139,7 @@
       "source_file": "rag/storage.py",
       "source_location": "L39",
       "id": "rag_storage_page_key",
-      "community": 11,
+      "community": 7,
       "norm_label": "page_key()"
     },
     {
@@ -2968,7 +3148,7 @@
       "source_file": "rag/storage.py",
       "source_location": "L43",
       "id": "rag_storage_pages_prefix",
-      "community": 11,
+      "community": 7,
       "norm_label": "pages_prefix()"
     },
     {
@@ -3067,7 +3247,7 @@
       "source_file": "rag/storage.py",
       "source_location": "L86",
       "id": "rag_storage_store_exists",
-      "community": 6,
+      "community": 11,
       "norm_label": ".exists()"
     },
     {
@@ -3364,7 +3544,7 @@
       "source_file": "rag/tree/tools.py",
       "source_location": "L1",
       "id": "rag_tree_tools_py",
-      "community": 22,
+      "community": 2,
       "norm_label": "tools.py"
     },
     {
@@ -3373,7 +3553,7 @@
       "source_file": "rag/tree/tools.py",
       "source_location": "L12",
       "id": "tree_tools_toolerror",
-      "community": 22,
+      "community": 2,
       "norm_label": "toolerror"
     },
     {
@@ -3382,7 +3562,7 @@
       "source_file": "rag/tree/tools.py",
       "source_location": "L16",
       "id": "tree_tools_check",
-      "community": 22,
+      "community": 2,
       "norm_label": "_check()"
     },
     {
@@ -3391,7 +3571,7 @@
       "source_file": "rag/tree/tools.py",
       "source_location": "L21",
       "id": "tree_tools_get_document_structure",
-      "community": 22,
+      "community": 2,
       "norm_label": "get_document_structure()"
     },
     {
@@ -3400,7 +3580,7 @@
       "source_file": "rag/tree/tools.py",
       "source_location": "L35",
       "id": "tree_tools_parse_pages",
-      "community": 22,
+      "community": 2,
       "norm_label": "parse_pages()"
     },
     {
@@ -3409,7 +3589,7 @@
       "source_file": "rag/tree/tools.py",
       "source_location": "L57",
       "id": "tree_tools_get_page_content",
-      "community": 22,
+      "community": 2,
       "norm_label": "get_page_content()"
     },
     {
@@ -3418,7 +3598,7 @@
       "source_file": "rag/tree/tools.py",
       "source_location": "L71",
       "id": "tree_tools_page_markdown",
-      "community": 22,
+      "community": 2,
       "norm_label": "page_markdown()"
     },
     {
@@ -3427,7 +3607,7 @@
       "source_file": "rag/tree/tools.py",
       "source_location": "L1",
       "id": "tree_tools_rationale_1",
-      "community": 22,
+      "community": 2,
       "norm_label": "pageindex's tool contract over postgres. read-only, scoped to the shortlist on t"
     },
     {
@@ -3436,7 +3616,7 @@
       "source_file": "rag/tree/tools.py",
       "source_location": "L22",
       "id": "tree_tools_rationale_22",
-      "community": 22,
+      "community": 2,
       "norm_label": "the trimmed outline of a document, or of one section's children."
     },
     {
@@ -3445,7 +3625,7 @@
       "source_file": "rag/tree/tools.py",
       "source_location": "L36",
       "id": "tree_tools_rationale_36",
-      "community": 22,
+      "community": 2,
       "norm_label": "41-43' / '41,43' / '41' -> [41, 42, 43]; at most max_pages."
     },
     {
@@ -3454,7 +3634,7 @@
       "source_file": "rag/tree/tools.py",
       "source_location": "L58",
       "id": "tree_tools_rationale_58",
-      "community": 22,
+      "community": 2,
       "norm_label": "block-tagged text of up to max_pages_per_call pages."
     },
     {
@@ -3472,7 +3652,7 @@
       "source_file": "rag/tree/outline.py",
       "source_location": "L1",
       "id": "rag_tree_outline_py",
-      "community": 61,
+      "community": 2,
       "norm_label": "outline.py"
     },
     {
@@ -3481,7 +3661,7 @@
       "source_file": "rag/tree/outline.py",
       "source_location": "L12",
       "id": "tree_outline_outline_for_prompt",
-      "community": 18,
+      "community": 2,
       "norm_label": "outline_for_prompt()"
     },
     {
@@ -3490,7 +3670,7 @@
       "source_file": "rag/tree/outline.py",
       "source_location": "L53",
       "id": "tree_outline_find_node",
-      "community": 61,
+      "community": 2,
       "norm_label": "find_node()"
     },
     {
@@ -3499,7 +3679,7 @@
       "source_file": "rag/tree/outline.py",
       "source_location": "L57",
       "id": "tree_outline_heading_path",
-      "community": 61,
+      "community": 2,
       "norm_label": "heading_path()"
     },
     {
@@ -3508,7 +3688,7 @@
       "source_file": "rag/tree/outline.py",
       "source_location": "L1",
       "id": "tree_outline_rationale_1",
-      "community": 61,
+      "community": 2,
       "norm_label": "trimmed outline for the agent prompt (spec code): as many top levels as fit in m"
     },
     {
@@ -3517,7 +3697,7 @@
       "source_file": "rag/tree/outline.py",
       "source_location": "L14",
       "id": "tree_outline_rationale_14",
-      "community": 18,
+      "community": 2,
       "norm_label": "top level always shown; then the collapsed section with the most hidden subsecti"
     },
     {
@@ -3526,7 +3706,7 @@
       "source_file": "rag/tree/outline.py",
       "source_location": "L58",
       "id": "tree_outline_rationale_58",
-      "community": 61,
+      "community": 2,
       "norm_label": "part ii > item 8 > note 4' for a node id, or for the deepest section containing"
     },
     {
@@ -3535,7 +3715,7 @@
       "source_file": "rag/tree/agent.py",
       "source_location": "L1",
       "id": "rag_tree_agent_py",
-      "community": 19,
+      "community": 2,
       "norm_label": "agent.py"
     },
     {
@@ -3544,7 +3724,7 @@
       "source_file": "rag/tree/agent.py",
       "source_location": "L44",
       "id": "tree_agent_treeresult",
-      "community": 19,
+      "community": 2,
       "norm_label": "treeresult"
     },
     {
@@ -3553,7 +3733,7 @@
       "source_file": "rag/tree/agent.py",
       "source_location": "L54",
       "id": "tree_agent_conversation",
-      "community": 19,
+      "community": 2,
       "norm_label": "_conversation()"
     },
     {
@@ -3562,7 +3742,7 @@
       "source_file": "rag/tree/agent.py",
       "source_location": "L61",
       "id": "tree_agent_run_tool",
-      "community": 19,
+      "community": 2,
       "norm_label": "_run_tool()"
     },
     {
@@ -3571,7 +3751,7 @@
       "source_file": "rag/tree/agent.py",
       "source_location": "L74",
       "id": "tree_agent_tree_search",
-      "community": 19,
+      "community": 2,
       "norm_label": "tree_search()"
     },
     {
@@ -3580,7 +3760,7 @@
       "source_file": "rag/tree/agent.py",
       "source_location": "L131",
       "id": "tree_agent_resolve",
-      "community": 19,
+      "community": 2,
       "norm_label": "_resolve()"
     },
     {
@@ -3598,7 +3778,7 @@
       "source_file": "rag/tree/agent.py",
       "source_location": "L1",
       "id": "tree_agent_rationale_1",
-      "community": 19,
+      "community": 2,
       "norm_label": "tree-search agent: one per shortlisted document, a hand-written tool loop with a"
     },
     {
@@ -3607,7 +3787,7 @@
       "source_file": "rag/tree/agent.py",
       "source_location": "L132",
       "id": "tree_agent_rationale_132",
-      "community": 19,
+      "community": 2,
       "norm_label": "turn the agent's {block, page, why} list into page evidence (full block-tagged p"
     },
     {
@@ -3796,7 +3976,7 @@
       "source_file": "rag/retrieval/statements.py",
       "source_location": "L1",
       "id": "rag_retrieval_statements_py",
-      "community": 30,
+      "community": 2,
       "norm_label": "statements.py"
     },
     {
@@ -3805,7 +3985,7 @@
       "source_file": "rag/retrieval/statements.py",
       "source_location": "L27",
       "id": "retrieval_statements_statement_pages",
-      "community": 30,
+      "community": 2,
       "norm_label": "statement_pages()"
     },
     {
@@ -3814,7 +3994,7 @@
       "source_file": "rag/retrieval/statements.py",
       "source_location": "L37",
       "id": "retrieval_statements_statement_evidence",
-      "community": 30,
+      "community": 2,
       "norm_label": "statement_evidence()"
     },
     {
@@ -3823,7 +4003,7 @@
       "source_file": "rag/retrieval/statements.py",
       "source_location": "L1",
       "id": "retrieval_statements_rationale_1",
-      "community": 30,
+      "community": 2,
       "norm_label": "the primary financial statements of a filing, found by section title, as extra e"
     },
     {
@@ -3832,7 +4012,7 @@
       "source_file": "rag/retrieval/statements.py",
       "source_location": "L28",
       "id": "retrieval_statements_rationale_28",
-      "community": 30,
+      "community": 2,
       "norm_label": "first tree section of each kind (income, balance sheet, cash flows) whose title"
     },
     {
@@ -4003,7 +4183,7 @@
       "source_file": "rag/generate/assemble.py",
       "source_location": "L1",
       "id": "rag_generate_assemble_py",
-      "community": 33,
+      "community": 2,
       "norm_label": "assemble.py"
     },
     {
@@ -4012,7 +4192,7 @@
       "source_file": "rag/generate/assemble.py",
       "source_location": "L16",
       "id": "generate_assemble_blocks_of",
-      "community": 33,
+      "community": 2,
       "norm_label": "blocks_of()"
     },
     {
@@ -4021,7 +4201,7 @@
       "source_file": "rag/generate/assemble.py",
       "source_location": "L20",
       "id": "generate_assemble_page_blocks",
-      "community": 33,
+      "community": 2,
       "norm_label": "page_blocks()"
     },
     {
@@ -4030,7 +4210,7 @@
       "source_file": "rag/generate/assemble.py",
       "source_location": "L26",
       "id": "generate_assemble_hits_to_evidence",
-      "community": 33,
+      "community": 2,
       "norm_label": "hits_to_evidence()"
     },
     {
@@ -4039,7 +4219,7 @@
       "source_file": "rag/generate/assemble.py",
       "source_location": "L54",
       "id": "generate_assemble_assemble",
-      "community": 33,
+      "community": 2,
       "norm_label": "assemble()"
     },
     {
@@ -4048,7 +4228,7 @@
       "source_file": "rag/generate/assemble.py",
       "source_location": "L1",
       "id": "generate_assemble_rationale_1",
-      "community": 33,
+      "community": 2,
       "norm_label": "context assembly: chunk hits -> block evidence; dedupe, budget in rank order, or"
     },
     {
@@ -4057,7 +4237,7 @@
       "source_file": "rag/generate/assemble.py",
       "source_location": "L21",
       "id": "generate_assemble_rationale_21",
-      "community": 33,
+      "community": 2,
       "norm_label": "{(doc, page): {block ref: text}} for the requested pages."
     },
     {
@@ -4066,7 +4246,7 @@
       "source_file": "rag/generate/assemble.py",
       "source_location": "L27",
       "id": "generate_assemble_rationale_27",
-      "community": 33,
+      "community": 2,
       "norm_label": "render each chunk as the block-tagged docling items it was built from (keeps blo"
     },
     {
@@ -4075,7 +4255,7 @@
       "source_file": "rag/generate/assemble.py",
       "source_location": "L55",
       "id": "generate_assemble_rationale_55",
-      "community": 33,
+      "community": 2,
       "norm_label": "returns (evidence_blocks string, included) with included = {\"pages\": {(doc, page"
     },
     {
@@ -4093,7 +4273,7 @@
       "source_file": "rag/routing/haiku_router.py",
       "source_location": "L1",
       "id": "rag_routing_haiku_router_py",
-      "community": 1,
+      "community": 0,
       "norm_label": "haiku_router.py"
     },
     {
@@ -4138,7 +4318,7 @@
       "source_file": "rag/routing/haiku_router.py",
       "source_location": "L1",
       "id": "routing_haiku_router_rationale_1",
-      "community": 1,
+      "community": 0,
       "norm_label": "haiku router (spec prompt plus the names_section and multi_doc signals) and evid"
     },
     {
@@ -4388,7 +4568,7 @@
       "label": "chat()",
       "file_type": "code",
       "source_file": "api/main.py",
-      "source_location": "L174",
+      "source_location": "L178",
       "id": "api_main_chat",
       "community": 10,
       "norm_label": "chat()"
@@ -4397,9 +4577,9 @@
       "label": "page_image()",
       "file_type": "code",
       "source_file": "api/main.py",
-      "source_location": "L217",
+      "source_location": "L221",
       "id": "api_main_page_image",
-      "community": 11,
+      "community": 10,
       "norm_label": "page_image()"
     },
     {
@@ -4448,21 +4628,21 @@
       "norm_label": "uploads that finished indexing, newest first, so they can be selected again afte"
     },
     {
-      "label": "Remove an uploaded document (index, PDF and page images). Refused while it is st",
+      "label": "Remove an uploaded document (index, PDF and page images). Refused (409) while it",
       "file_type": "rationale",
       "source_file": "api/main.py",
       "source_location": "L159",
       "id": "api_main_rationale_159",
       "community": 10,
-      "norm_label": "remove an uploaded document (index, pdf and page images). refused while it is st"
+      "norm_label": "remove an uploaded document (index, pdf and page images). refused (409) while it"
     },
     {
       "label": "Page PNG; with ?refs=... the cited blocks are outlined (bbox overlay via Pillow)",
       "file_type": "rationale",
       "source_file": "api/main.py",
-      "source_location": "L218",
-      "id": "api_main_rationale_218",
-      "community": 11,
+      "source_location": "L222",
+      "id": "api_main_rationale_222",
+      "community": 10,
       "norm_label": "page png; with ?refs=... the cited blocks are outlined (bbox overlay via pillow)"
     },
     {
@@ -4471,7 +4651,7 @@
       "source_file": "eval/run_eval.py",
       "source_location": "L1",
       "id": "eval_run_eval_py",
-      "community": 10,
+      "community": 12,
       "norm_label": "run_eval.py"
     },
     {
@@ -4480,7 +4660,7 @@
       "source_file": "eval/run_eval.py",
       "source_location": "L23",
       "id": "eval_run_eval_run_name",
-      "community": 10,
+      "community": 12,
       "norm_label": "run_name()"
     },
     {
@@ -4489,7 +4669,7 @@
       "source_file": "eval/run_eval.py",
       "source_location": "L27",
       "id": "eval_run_eval_git_commit",
-      "community": 10,
+      "community": 12,
       "norm_label": "git_commit()"
     },
     {
@@ -4498,7 +4678,7 @@
       "source_file": "eval/run_eval.py",
       "source_location": "L35",
       "id": "eval_run_eval_run",
-      "community": 10,
+      "community": 12,
       "norm_label": "run()"
     },
     {
@@ -4507,7 +4687,7 @@
       "source_file": "eval/run_eval.py",
       "source_location": "L71",
       "id": "eval_run_eval_main",
-      "community": 10,
+      "community": 12,
       "norm_label": "main()"
     },
     {
@@ -4516,7 +4696,7 @@
       "source_file": "eval/run_eval.py",
       "source_location": "L1",
       "id": "eval_run_eval_rationale_1",
-      "community": 10,
+      "community": 12,
       "norm_label": "run one system over a split; one jsonl row per question (resumable).      python"
     },
     {
@@ -4642,7 +4822,7 @@
       "source_file": "eval/build_questions.py",
       "source_location": "L191",
       "id": "eval_build_questions_load_questions",
-      "community": 13,
+      "community": 29,
       "norm_label": "load_questions()"
     },
     {
@@ -5279,7 +5459,7 @@
       "label": "Evaluation",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L80",
+      "source_location": "L88",
       "id": "docling_pageindex_rag_readme_evaluation",
       "community": 15,
       "norm_label": "evaluation"
@@ -5288,7 +5468,7 @@
       "label": "code:bash (uv run python -m eval.build_questions                 # spli)",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L82",
+      "source_location": "L90",
       "id": "docling_pageindex_rag_readme_codeblock_2",
       "community": 15,
       "norm_label": "code:bash (uv run python -m eval.build_questions                 # spli)"
@@ -5297,7 +5477,7 @@
       "label": "Results",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L115",
+      "source_location": "L123",
       "id": "docling_pageindex_rag_readme_results",
       "community": 15,
       "norm_label": "results"
@@ -5306,7 +5486,7 @@
       "label": "v3 held-out test \u2014 52 new filings, 52 FinanceBench questions, never tuned on, each version run once",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L123",
+      "source_location": "L131",
       "id": "docling_pageindex_rag_readme_v3_held_out_test_52_new_filings_52_financebench_questions_never_tuned_on_each_version_run_once",
       "community": 15,
       "norm_label": "v3 held-out test \u2014 52 new filings, 52 financebench questions, never tuned on, each version run once"
@@ -5315,7 +5495,7 @@
       "label": "Fresh held-out test \u2014 12 new filings, 24 FinanceBench questions, never tuned on, each version run once",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L146",
+      "source_location": "L154",
       "id": "docling_pageindex_rag_readme_fresh_held_out_test_12_new_filings_24_financebench_questions_never_tuned_on_each_version_run_once",
       "community": 15,
       "norm_label": "fresh held-out test \u2014 12 new filings, 24 financebench questions, never tuned on, each version run once"
@@ -5324,7 +5504,7 @@
       "label": "Report half \u2014 47 questions",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L160",
+      "source_location": "L168",
       "id": "docling_pageindex_rag_readme_report_half_47_questions",
       "community": 15,
       "norm_label": "report half \u2014 47 questions"
@@ -5333,7 +5513,7 @@
       "label": "Tune half (where all tuning happened)",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L176",
+      "source_location": "L184",
       "id": "docling_pageindex_rag_readme_tune_half_where_all_tuning_happened",
       "community": 15,
       "norm_label": "tune half (where all tuning happened)"
@@ -5342,7 +5522,7 @@
       "label": "What got worse",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L182",
+      "source_location": "L190",
       "id": "docling_pageindex_rag_readme_what_got_worse",
       "community": 15,
       "norm_label": "what got worse"
@@ -5351,7 +5531,7 @@
       "label": "Reading",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L194",
+      "source_location": "L202",
       "id": "docling_pageindex_rag_readme_reading",
       "community": 15,
       "norm_label": "reading"
@@ -5360,7 +5540,7 @@
       "label": "Layout",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L217",
+      "source_location": "L225",
       "id": "docling_pageindex_rag_readme_layout",
       "community": 15,
       "norm_label": "layout"
@@ -5369,7 +5549,7 @@
       "label": "code:block3 (ingest/   parse.py (Docling) \u00b7 adapter.py (tree, block-tagge)",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L219",
+      "source_location": "L227",
       "id": "docling_pageindex_rag_readme_codeblock_3",
       "community": 15,
       "norm_label": "code:block3 (ingest/   parse.py (docling) \u00b7 adapter.py (tree, block-tagge)"
@@ -5378,7 +5558,7 @@
       "label": "Notes and deviations from the plan",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L232",
+      "source_location": "L240",
       "id": "docling_pageindex_rag_readme_notes_and_deviations_from_the_plan",
       "community": 15,
       "norm_label": "notes and deviations from the plan"
@@ -5490,6 +5670,15 @@
       "id": "docs_decisions_uploads_can_be_selected_again_2_november_2026",
       "community": 27,
       "norm_label": "uploads can be selected again (2 november 2026)"
+    },
+    {
+      "label": "PDF bank, one list, resilient summaries (3 November 2026)",
+      "file_type": "document",
+      "source_file": "docs/decisions.md",
+      "source_location": "L262",
+      "id": "docs_decisions_pdf_bank_one_list_resilient_summaries_3_november_2026",
+      "community": 27,
+      "norm_label": "pdf bank, one list, resilient summaries (3 november 2026)"
     },
     {
       "label": "results_fresh.md",
@@ -5888,6 +6077,150 @@
       "norm_label": "paired bootstrap (95% ci, 10,000 resamples)"
     },
     {
+      "label": "The PDF was refused; the message is safe to show to the user.",
+      "file_type": "rationale",
+      "source_file": "ingest/upload.py",
+      "source_location": "L30",
+      "community": 11,
+      "norm_label": "the pdf was refused; the message is safe to show to the user.",
+      "id": "ingest_upload_rationale_30"
+    },
+    {
+      "label": "Display title from the uploaded file name (never used as a path).",
+      "file_type": "rationale",
+      "source_file": "ingest/upload.py",
+      "source_location": "L42",
+      "community": 11,
+      "norm_label": "display title from the uploaded file name (never used as a path).",
+      "id": "ingest_upload_rationale_42"
+    },
+    {
+      "label": "Page count of a readable, unencrypted PDF within the page limit; UploadError oth",
+      "file_type": "rationale",
+      "source_file": "ingest/upload.py",
+      "source_location": "L50",
+      "community": 11,
+      "norm_label": "page count of a readable, unencrypted pdf within the page limit; uploaderror oth",
+      "id": "ingest_upload_rationale_50"
+    },
+    {
+      "label": "Finished uploads, newest first: what a UI offers again after a reload.",
+      "file_type": "rationale",
+      "source_file": "ingest/upload.py",
+      "source_location": "L82",
+      "community": 11,
+      "norm_label": "finished uploads, newest first: what a ui offers again after a reload.",
+      "id": "ingest_upload_rationale_82"
+    },
+    {
+      "label": "Merge fields into the status object (one PUT, so a reader never sees half of it)",
+      "file_type": "rationale",
+      "source_file": "ingest/upload.py",
+      "source_location": "L94",
+      "community": 11,
+      "norm_label": "merge fields into the status object (one put, so a reader never sees half of it)",
+      "id": "ingest_upload_rationale_94"
+    },
+    {
+      "label": "Remove the document's rows and derived objects (parsed JSON, page images); keeps",
+      "file_type": "rationale",
+      "source_file": "ingest/upload.py",
+      "source_location": "L103",
+      "community": 11,
+      "norm_label": "remove the document's rows and derived objects (parsed json, page images); keeps",
+      "id": "ingest_upload_rationale_103"
+    },
+    {
+      "label": "Remove an uploaded document completely: database rows, PDF, parsed JSON, page im",
+      "file_type": "rationale",
+      "source_file": "ingest/upload.py",
+      "source_location": "L114",
+      "community": 11,
+      "norm_label": "remove an uploaded document completely: database rows, pdf, parsed json, page im",
+      "id": "ingest_upload_rationale_114"
+    },
+    {
+      "label": "False for a scanned PDF: OCR is off, so a page without a text layer would index",
+      "file_type": "rationale",
+      "source_file": "ingest/upload.py",
+      "source_location": "L123",
+      "community": 11,
+      "norm_label": "false for a scanned pdf: ocr is off, so a page without a text layer would index",
+      "id": "ingest_upload_rationale_123"
+    },
+    {
+      "label": "node_id -> plain text of the section: from its own heading block to the heading",
+      "file_type": "rationale",
+      "source_file": "ingest/summarize.py",
+      "source_location": "L61",
+      "community": 7,
+      "norm_label": "node_id -> plain text of the section: from its own heading block to the heading",
+      "id": "ingest_summarize_rationale_61"
+    },
+    {
+      "label": "Drop replies that ask for the text instead of summarizing it (blank beats mislea",
+      "file_type": "rationale",
+      "source_file": "ingest/summarize.py",
+      "source_location": "L80",
+      "community": 7,
+      "norm_label": "drop replies that ask for the text instead of summarizing it (blank beats mislea",
+      "id": "ingest_summarize_rationale_80"
+    },
+    {
+      "label": "Used when the model declines to describe the document: its title, size and top-l",
+      "file_type": "rationale",
+      "source_file": "ingest/summarize.py",
+      "source_location": "L86",
+      "community": 7,
+      "norm_label": "used when the model declines to describe the document: its title, size and top-l",
+      "id": "ingest_summarize_rationale_86"
+    },
+    {
+      "label": "A tiny valid one-page PDF with a text layer (no external files).",
+      "file_type": "rationale",
+      "source_file": "tests/test_ui.py",
+      "source_location": "L48",
+      "community": 25,
+      "norm_label": "a tiny valid one-page pdf with a text layer (no external files).",
+      "id": "tests_test_ui_rationale_48"
+    },
+    {
+      "label": "Whole upload flow through the UI: upload -> indexed -> auto-pinned -> offered ag",
+      "file_type": "rationale",
+      "source_file": "tests/test_ui.py",
+      "source_location": "L71",
+      "community": 25,
+      "norm_label": "whole upload flow through the ui: upload -> indexed -> auto-pinned -> offered ag",
+      "id": "tests_test_ui_rationale_71"
+    },
+    {
+      "label": "A PDF with no text layer fails with a clear message and leaves nothing behind on",
+      "file_type": "rationale",
+      "source_file": "tests/test_ui.py",
+      "source_location": "L121",
+      "community": 25,
+      "norm_label": "a pdf with no text layer fails with a clear message and leaves nothing behind on",
+      "id": "tests_test_ui_rationale_121"
+    },
+    {
+      "label": "The job writes `ready` just before its process exits; removing the document in t",
+      "file_type": "rationale",
+      "source_file": "tests/test_upload.py",
+      "source_location": "L264",
+      "community": 11,
+      "norm_label": "the job writes `ready` just before its process exits; removing the document in t",
+      "id": "tests_test_upload_rationale_264"
+    },
+    {
+      "label": "Page PNG; with ?refs=... the cited blocks are outlined (bbox overlay via Pillow)",
+      "file_type": "rationale",
+      "source_file": "api/main.py",
+      "source_location": "L218",
+      "community": 10,
+      "norm_label": "page png; with ?refs=... the cited blocks are outlined (bbox overlay via pillow)",
+      "id": "api_main_rationale_218"
+    },
+    {
       "label": "Poll an indexing job until it ends (about a minute per 50 pages) and show its pr",
       "file_type": "rationale",
       "source_file": "ui/app.py",
@@ -5946,7 +6279,7 @@
       "file_type": "rationale",
       "source_file": "ingest/load.py",
       "source_location": "L17",
-      "community": 12,
+      "community": 7,
       "norm_label": "('amd 2022 10-k', '10-k') from 'amd_2022_10k'; ('pfizer 2023q2 10-q', '10-q') fr",
       "id": "ingest_load_rationale_17"
     },
@@ -6036,7 +6369,7 @@
       "file_type": "rationale",
       "source_file": "rag/tree/agent.py",
       "source_location": "L131",
-      "community": 19,
+      "community": 2,
       "norm_label": "turn the agent's {block, page, why} list into page evidence (full block-tagged p",
       "id": "tree_agent_rationale_131"
     },
@@ -6054,7 +6387,7 @@
       "file_type": "rationale",
       "source_file": "api/main.py",
       "source_location": "L211",
-      "community": 11,
+      "community": 10,
       "norm_label": "page png; with ?refs=... the cited blocks are outlined (bbox overlay via pillow)",
       "id": "api_main_rationale_211"
     },
@@ -6468,7 +6801,7 @@
       "file_type": "rationale",
       "source_file": "api/main.py",
       "source_location": "L213",
-      "community": 11,
+      "community": 10,
       "norm_label": "page png; with ?refs=... the cited blocks are outlined (bbox overlay via pillow)",
       "id": "api_main_rationale_213"
     },
@@ -6508,7 +6841,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 16,
+      "community": 0,
       "norm_label": "financebench filings and questions",
       "id": "readme_financebench"
     },
@@ -6521,7 +6854,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 10,
+      "community": 12,
       "norm_label": "docling parsing (once per filing)",
       "id": "readme_docling_parsing"
     },
@@ -6535,7 +6868,7 @@
       "author": null,
       "contributor": null,
       "rationale": "One adapter turns the parsed document into everything both indexes need, so chunks, tree sections, pages and bounding boxes share one ID space. Adds a front-matter node so every chunk links to a section (spec test), nests flat Item N / Note N runs, falls back to 5-page windows when a document has fewer than 3 headings, and splits oversized leaves (>10 pages and 20k tokens). chunks.refs added so fast-path answers cite blocks too.",
-      "community": 10,
+      "community": 12,
       "norm_label": "adapter with one shared id space",
       "id": "readme_adapter_shared_id_space"
     },
@@ -6576,7 +6909,7 @@
       "author": null,
       "contributor": null,
       "rationale": "Keyword arm ORs content words via websearch_to_tsquery because plainto_tsquery ANDs every word and rarely matches; RRF ties broken by chunk id for reproducible runs; vector arm returns 50 candidates (ef_search fix).",
-      "community": 10,
+      "community": 12,
       "norm_label": "hybrid search (pgvector hnsw + full-text, rrf fusion, top 60)",
       "id": "readme_hybrid_search"
     },
@@ -6630,7 +6963,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 61,
+      "community": 2,
       "norm_label": "pageindex-format section tree",
       "id": "readme_pageindex_tree"
     },
@@ -6686,7 +7019,7 @@
       "author": null,
       "contributor": null,
       "rationale": "Answers cite <cite doc page block/>; a code check confirms every cited block was retrieved; the UI draws the cited block's bbox on the page image.",
-      "community": 10,
+      "community": 12,
       "norm_label": "block-level citations with bounding-box highlight",
       "id": "readme_citations_bbox"
     },
@@ -6767,7 +7100,7 @@
       "author": null,
       "contributor": null,
       "rationale": "Holds everything search needs: page text, block boxes, chunks and embeddings, section tree, descriptions.",
-      "community": 10,
+      "community": 12,
       "norm_label": "postgres 17 + pgvector store",
       "id": "readme_postgres_pgvector"
     },
@@ -6781,7 +7114,7 @@
       "author": null,
       "contributor": null,
       "rationale": "Holds source PDFs, Docling parsed JSON, page images, upload status files (pdfs/, parsed/, pages/, uploads/, inputs/financebench/). Chosen over MongoDB GridFS (heavier for images and PDFs) and Postgres bytea (database would grow from 0.3 GB to 8 GB and mix bulk storage with search); a local folder backend stays for tests; real S3 is a config change.",
-      "community": 10,
+      "community": 12,
       "norm_label": "minio / s3 object storage",
       "id": "readme_minio_object_storage"
     },
@@ -6795,7 +7128,7 @@
       "author": null,
       "contributor": null,
       "rationale": "AOF persistence, noeviction, no expiry because a lost entry costs a real API call; 28,124 replies take 27 MB in Redis vs 114 MB as files. A Redis outage degrades to uncached calls with a warning because a broken cache must not stop answers; eval.run_eval refuses to start without the cache because a silent miss would re-bill a run.",
-      "community": 10,
+      "community": 12,
       "norm_label": "redis claude reply cache",
       "id": "readme_redis_reply_cache"
     },
@@ -6809,7 +7142,7 @@
       "author": null,
       "contributor": null,
       "rationale": "PDF only: Docling's DOCX backend has no page numbers or bounding boxes and citations are page-based. OCR stays off; a PDF under 40 characters per page is refused as a scan. One job at a time in its own process (Docling is memory-heavy), at most 3 pending then HTTP 429; limits 50 MB / 300 pages.",
-      "community": 10,
+      "community": 12,
       "norm_label": "pdf upload and background indexing",
       "id": "readme_pdf_upload"
     },
@@ -6863,7 +7196,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 9,
+      "community": 0,
       "norm_label": "paired bootstrap 95% confidence intervals",
       "id": "readme_paired_bootstrap"
     },
@@ -6996,7 +7329,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 10,
+      "community": 12,
       "norm_label": "rag_fake_llm offline stand-in",
       "id": "readme_fake_llm"
     },
@@ -7049,7 +7382,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 10,
+      "community": 12,
       "norm_label": "fastapi service (/chat sse, /page, /documents, /upload)",
       "id": "readme_fastapi_service"
     },
@@ -7062,7 +7395,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 10,
+      "community": 12,
       "norm_label": "streamlit chat ui with citation panel and pdf upload",
       "id": "readme_streamlit_ui"
     },
@@ -7102,7 +7435,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 10,
+      "community": 12,
       "norm_label": "docker-compose.yml (local service stack)",
       "id": "docker_compose"
     },
@@ -7115,7 +7448,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 10,
+      "community": 12,
       "norm_label": "db service (pgvector/pgvector:pg17, host port 5433)",
       "id": "docker_compose_db_service"
     },
@@ -7128,7 +7461,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 10,
+      "community": 12,
       "norm_label": "minio service (s3 :9100, console :9101)",
       "id": "docker_compose_minio_service"
     },
@@ -7142,7 +7475,7 @@
       "author": null,
       "contributor": null,
       "rationale": "Persisted (AOF) and never evicted because a lost entry costs a real API call.",
-      "community": 10,
+      "community": 12,
       "norm_label": "redis service (aof, noeviction, host port 6380)",
       "id": "docker_compose_redis_service"
     },
@@ -7224,7 +7557,7 @@
       "author": null,
       "contributor": null,
       "rationale": "Dead code and duplicates removed with equivalence proofs: cached replay of 48 questions identical, rebuilt question/split files and results byte-identical, one filing re-ingested with identical rows, $0 API spend. Kept Jev's swap_option_order and opts.do_table_structure = True deliberately.",
-      "community": 1,
+      "community": 0,
       "norm_label": "ponytail cleanup pass (2026-11-02)",
       "id": "docs_decisions_ponytail_pass"
     },
@@ -7308,7 +7641,7 @@
       "author": null,
       "contributor": null,
       "rationale": "Requested: nothing the database does not hold should live in a project folder. 12,212 files (7.8 GB) uploaded, MD5-verified, then deleted locally one by one because disk was at 98%; 28,124 cached replies moved to Redis and read back before deleting. Keys are the strings the database already held (documents.s3_key, pages.image_key), so no row changed.",
-      "community": 10,
+      "community": 12,
       "norm_label": "migration out of data/ into minio and redis",
       "id": "docs_decisions_storage_migration"
     },
@@ -7322,7 +7655,7 @@
       "author": null,
       "contributor": null,
       "rationale": "The filing prompt made the model refuse to describe a non-filing and the refusal was stored; uploads now use a neutral prompt and fall back to title plus sections. The filing prompt is unchanged so corpus descriptions and evals are unaffected.",
-      "community": 10,
+      "community": 12,
       "norm_label": "neutral description prompt for uploads",
       "id": "docs_decisions_upload_neutral_description_prompt"
     },
@@ -7902,9 +8235,9 @@
       "source_file": "ui/app.py",
       "source_location": "L31",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "ui_app_py",
-      "target": "ui_app_ready_uploads",
-      "confidence_score": 1.0
+      "target": "ui_app_ready_uploads"
     },
     {
       "relation": "contains",
@@ -8002,9 +8335,9 @@
       "source_file": "ui/app.py",
       "source_location": "L32",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "ui_app_rationale_32",
-      "target": "ui_app_ready_uploads",
-      "confidence_score": 1.0
+      "target": "ui_app_ready_uploads"
     },
     {
       "relation": "calls",
@@ -8220,9 +8553,9 @@
       "source_file": "ingest/upload.py",
       "source_location": "L81",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "ingest_upload_py",
-      "target": "ingest_upload_list_ready",
-      "confidence_score": 1.0
+      "target": "ingest_upload_list_ready"
     },
     {
       "relation": "contains",
@@ -8320,6 +8653,17 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ingest/upload.py",
+      "source_location": "L120",
+      "weight": 1.0,
+      "source": "ingest_upload_delete_upload",
+      "target": "ingest_upload_uploaderror",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "ingest/upload.py",
       "source_location": "L133",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -8330,11 +8674,11 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "ingest/upload.py",
-      "source_location": "L30",
+      "source_location": "L33",
       "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "ingest_upload_rationale_30",
-      "target": "ingest_upload_uploaderror"
+      "source": "ingest_upload_rationale_33",
+      "target": "ingest_upload_uploaderror",
+      "confidence_score": 1.0
     },
     {
       "relation": "uses",
@@ -8345,6 +8689,16 @@
       "confidence_score": 0.5,
       "source": "ingest_upload_uploaderror",
       "target": "rag_storage_notfound"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "ingest/upload.py",
+      "source_location": "L30",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "ingest_upload_rationale_30",
+      "target": "ingest_upload_uploaderror"
     },
     {
       "relation": "inherits",
@@ -8363,9 +8717,9 @@
       "source_file": "ingest/upload.py",
       "source_location": "L86",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "ingest_upload_list_ready",
-      "target": "ingest_upload_is_upload_id",
-      "confidence_score": 1.0
+      "target": "ingest_upload_is_upload_id"
     },
     {
       "relation": "calls",
@@ -8382,11 +8736,31 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "ingest/upload.py",
+      "source_location": "L45",
+      "weight": 1.0,
+      "source": "ingest_upload_rationale_45",
+      "target": "ingest_upload_clean_title",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "ingest/upload.py",
       "source_location": "L42",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "ingest_upload_rationale_42",
       "target": "ingest_upload_clean_title"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "ingest/upload.py",
+      "source_location": "L53",
+      "weight": 1.0,
+      "source": "ingest_upload_rationale_53",
+      "target": "ingest_upload_validate_pdf",
+      "confidence_score": 1.0
     },
     {
       "relation": "rationale_for",
@@ -8405,9 +8779,9 @@
       "source_file": "ingest/upload.py",
       "source_location": "L86",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "ingest_upload_list_ready",
-      "target": "ingest_upload_read_status",
-      "confidence_score": 1.0
+      "target": "ingest_upload_read_status"
     },
     {
       "relation": "calls",
@@ -8419,6 +8793,17 @@
       "confidence_score": 1.0,
       "source": "ingest_upload_write_status",
       "target": "ingest_upload_read_status"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "ingest/upload.py",
+      "source_location": "L119",
+      "weight": 1.0,
+      "source": "ingest_upload_delete_upload",
+      "target": "ingest_upload_read_status",
+      "confidence_score": 1.0
     },
     {
       "relation": "calls",
@@ -8457,9 +8842,9 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "ingest/upload.py",
-      "source_location": "L82",
+      "source_location": "L85",
       "weight": 1.0,
-      "source": "ingest_upload_rationale_82",
+      "source": "ingest_upload_rationale_85",
       "target": "ingest_upload_list_ready",
       "confidence_score": 1.0
     },
@@ -8473,6 +8858,16 @@
       "weight": 1.0,
       "source": "ingest_upload_list_ready",
       "target": "rag_storage_store"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "ingest/upload.py",
+      "source_location": "L82",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "ingest_upload_rationale_82",
+      "target": "ingest_upload_list_ready"
     },
     {
       "relation": "calls",
@@ -8489,9 +8884,9 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "ingest/upload.py",
-      "source_location": "L94",
+      "source_location": "L97",
       "weight": 1.0,
-      "source": "ingest_upload_rationale_94",
+      "source": "ingest_upload_rationale_97",
       "target": "ingest_upload_write_status",
       "confidence_score": 1.0
     },
@@ -8516,6 +8911,16 @@
       "weight": 1.0,
       "source": "ingest_upload_write_status",
       "target": "rag_storage_status_key"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "ingest/upload.py",
+      "source_location": "L94",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "ingest_upload_rationale_94",
+      "target": "ingest_upload_write_status"
     },
     {
       "relation": "rationale_for",
@@ -8553,9 +8958,9 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "ingest/upload.py",
-      "source_location": "L103",
+      "source_location": "L106",
       "weight": 1.0,
-      "source": "ingest_upload_rationale_103",
+      "source": "ingest_upload_rationale_106",
       "target": "ingest_upload_delete_index",
       "confidence_score": 1.0
     },
@@ -8607,6 +9012,16 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "ingest/upload.py",
+      "source_location": "L103",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "ingest_upload_rationale_103",
+      "target": "ingest_upload_delete_index"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "ingest/upload.py",
       "source_location": "L91",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -8617,9 +9032,9 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "ingest/upload.py",
-      "source_location": "L114",
+      "source_location": "L117",
       "weight": 1.0,
-      "source": "ingest_upload_rationale_114",
+      "source": "ingest_upload_rationale_117",
       "target": "ingest_upload_delete_upload",
       "confidence_score": 1.0
     },
@@ -8660,6 +9075,16 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "ingest/upload.py",
+      "source_location": "L114",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "ingest_upload_rationale_114",
+      "target": "ingest_upload_delete_upload"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "ingest/upload.py",
       "source_location": "L102",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -8681,9 +9106,9 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "ingest/upload.py",
-      "source_location": "L123",
+      "source_location": "L128",
       "weight": 1.0,
-      "source": "ingest_upload_rationale_123",
+      "source": "ingest_upload_rationale_128",
       "target": "ingest_upload_has_text_layer",
       "confidence_score": 1.0
     },
@@ -8708,6 +9133,16 @@
       "weight": 1.0,
       "source": "ingest_upload_has_text_layer",
       "target": "rag_storage_parsed_key"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "ingest/upload.py",
+      "source_location": "L123",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "ingest_upload_rationale_123",
+      "target": "ingest_upload_has_text_layer"
     },
     {
       "relation": "rationale_for",
@@ -9034,9 +9469,9 @@
       "source_file": "ingest/adapter.py",
       "source_location": "L86",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "ingest_adapter_rationale_86",
-      "target": "ingest_adapter_docling_to_pageindex",
-      "confidence_score": 1.0
+      "target": "ingest_adapter_docling_to_pageindex"
     },
     {
       "relation": "calls",
@@ -9200,6 +9635,26 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "ingest/summarize.py",
+      "source_location": "L100",
+      "weight": 1.0,
+      "source": "ingest_summarize_py",
+      "target": "ingest_summarize_stored_title",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ingest/summarize.py",
+      "source_location": "L109",
+      "weight": 1.0,
+      "source": "ingest_summarize_py",
+      "target": "ingest_summarize_ask",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ingest/summarize.py",
       "source_location": "L96",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -9275,11 +9730,11 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "ingest/summarize.py",
-      "source_location": "L61",
+      "source_location": "L64",
       "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "ingest_summarize_rationale_61",
-      "target": "ingest_summarize_section_texts"
+      "source": "ingest_summarize_rationale_64",
+      "target": "ingest_summarize_section_texts",
+      "confidence_score": 1.0
     },
     {
       "relation": "calls",
@@ -9304,6 +9759,16 @@
       "target": "ingest_summarize_section_texts"
     },
     {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "ingest/summarize.py",
+      "source_location": "L61",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "ingest_summarize_rationale_61",
+      "target": "ingest_summarize_section_texts"
+    },
+    {
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
@@ -9318,11 +9783,11 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "ingest/summarize.py",
-      "source_location": "L80",
+      "source_location": "L83",
       "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "ingest_summarize_rationale_80",
-      "target": "ingest_summarize_clean_summary"
+      "source": "ingest_summarize_rationale_83",
+      "target": "ingest_summarize_clean_summary",
+      "confidence_score": 1.0
     },
     {
       "relation": "calls",
@@ -9338,6 +9803,27 @@
     {
       "relation": "calls",
       "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "tests/test_summarize.py",
+      "source_location": "L201",
+      "weight": 1.0,
+      "source": "tests_test_summarize_test_a_chatty_preamble_before_the_description_is_dropped",
+      "target": "ingest_summarize_clean_summary"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "ingest/summarize.py",
+      "source_location": "L80",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "ingest_summarize_rationale_80",
+      "target": "ingest_summarize_clean_summary"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ingest/summarize.py",
       "source_location": "L123",
@@ -9345,6 +9831,16 @@
       "confidence_score": 1.0,
       "source": "ingest_summarize_summarize_doc",
       "target": "ingest_summarize_fallback_description"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "ingest/summarize.py",
+      "source_location": "L90",
+      "weight": 1.0,
+      "source": "ingest_summarize_rationale_90",
+      "target": "ingest_summarize_fallback_description",
+      "confidence_score": 1.0
     },
     {
       "relation": "rationale_for",
@@ -9370,13 +9866,76 @@
     {
       "relation": "calls",
       "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "ingest/summarize.py",
+      "source_location": "L127",
+      "weight": 1.0,
+      "source": "ingest_summarize_summarize_doc",
+      "target": "ingest_summarize_stored_title",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "ingest/summarize.py",
+      "source_location": "L101",
+      "weight": 1.0,
+      "source": "ingest_summarize_rationale_101",
+      "target": "ingest_summarize_stored_title",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "ingest/summarize.py",
-      "source_location": "L97",
+      "source_location": "L103",
+      "weight": 1.0,
+      "source": "ingest_summarize_stored_title",
+      "target": "ingest_load_doc_title"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "ingest/summarize.py",
+      "source_location": "L104",
+      "weight": 1.0,
+      "source": "ingest_summarize_stored_title",
+      "target": "rag_db_connect"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "ingest/summarize.py",
+      "source_location": "L158",
       "weight": 1.0,
       "source": "ingest_summarize_summarize_doc",
-      "target": "ingest_load_doc_title"
+      "target": "ingest_summarize_ask",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "ingest/summarize.py",
+      "source_location": "L110",
+      "weight": 1.0,
+      "source": "ingest_summarize_rationale_110",
+      "target": "ingest_summarize_ask",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "ingest/summarize.py",
+      "source_location": "L125",
+      "weight": 1.0,
+      "source": "ingest_summarize_rationale_125",
+      "target": "ingest_summarize_summarize_doc",
+      "confidence_score": 1.0
     },
     {
       "relation": "calls",
@@ -9399,6 +9958,17 @@
       "weight": 1.0,
       "source": "ingest_summarize_summarize_doc",
       "target": "ingest_load_update_tree"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "ingest/summarize.py",
+      "source_location": "L97",
+      "weight": 1.0,
+      "source": "ingest_summarize_summarize_doc",
+      "target": "ingest_load_doc_title"
     },
     {
       "relation": "contains",
@@ -9594,9 +10164,9 @@
       "source_file": "ingest/load.py",
       "source_location": "L18",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "ingest_load_rationale_18",
-      "target": "ingest_load_doc_title",
-      "confidence_score": 1.0
+      "target": "ingest_load_doc_title"
     },
     {
       "relation": "calls",
@@ -9850,9 +10420,9 @@
       "source_file": "ingest/chunk_embed.py",
       "source_location": "L36",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "ingest_chunk_embed_rationale_36",
-      "target": "ingest_chunk_embed_chunk_document",
-      "confidence_score": 1.0
+      "target": "ingest_chunk_embed_chunk_document"
     },
     {
       "relation": "calls",
@@ -10684,8 +11254,28 @@
       "source_file": "tests/test_ui.py",
       "source_location": "L65",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "tests_test_ui_py",
-      "target": "tests_test_ui_upload_ids",
+      "target": "tests_test_ui_upload_ids"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ui.py",
+      "source_location": "L71",
+      "weight": 1.0,
+      "source": "tests_test_ui_py",
+      "target": "tests_test_ui_bank",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ui.py",
+      "source_location": "L79",
+      "weight": 1.0,
+      "source": "tests_test_ui_py",
+      "target": "tests_test_ui_fresh_app",
       "confidence_score": 1.0
     },
     {
@@ -10733,6 +11323,16 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ui.py",
+      "source_location": "L50",
+      "weight": 1.0,
+      "source": "tests_test_ui_rationale_50",
+      "target": "tests_test_ui_text_pdf",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ui.py",
       "source_location": "L48",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -10746,9 +11346,9 @@
       "source_file": "tests/test_ui.py",
       "source_location": "L90",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "tests_test_ui_test_upload_a_pdf_pin_ask_and_remove",
-      "target": "tests_test_ui_upload_ids",
-      "confidence_score": 1.0
+      "target": "tests_test_ui_upload_ids"
     },
     {
       "relation": "calls",
@@ -10757,8 +11357,50 @@
       "source_file": "tests/test_ui.py",
       "source_location": "L143",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "tests_test_ui_test_failed_upload_shows_the_reason_and_is_discarded",
-      "target": "tests_test_ui_upload_ids",
+      "target": "tests_test_ui_upload_ids"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ui.py",
+      "source_location": "L131",
+      "weight": 1.0,
+      "source": "tests_test_ui_test_upload_a_pdf_pin_ask_and_remove",
+      "target": "tests_test_ui_bank",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ui.py",
+      "source_location": "L72",
+      "weight": 1.0,
+      "source": "tests_test_ui_rationale_72",
+      "target": "tests_test_ui_bank",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ui.py",
+      "source_location": "L116",
+      "weight": 1.0,
+      "source": "tests_test_ui_test_upload_a_pdf_pin_ask_and_remove",
+      "target": "tests_test_ui_fresh_app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ui.py",
+      "source_location": "L87",
+      "weight": 1.0,
+      "source": "tests_test_ui_rationale_87",
+      "target": "tests_test_ui_test_upload_a_pdf_pin_ask_and_remove",
       "confidence_score": 1.0
     },
     {
@@ -10767,9 +11409,9 @@
       "source_file": "tests/test_ui.py",
       "source_location": "L71",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "tests_test_ui_rationale_71",
-      "target": "tests_test_ui_test_upload_a_pdf_pin_ask_and_remove",
-      "confidence_score": 1.0
+      "target": "tests_test_ui_test_upload_a_pdf_pin_ask_and_remove"
     },
     {
       "relation": "rationale_for",
@@ -10785,11 +11427,21 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_ui.py",
-      "source_location": "L121",
+      "source_location": "L164",
       "weight": 1.0,
-      "source": "tests_test_ui_rationale_121",
+      "source": "tests_test_ui_rationale_164",
       "target": "tests_test_ui_test_failed_upload_shows_the_reason_and_is_discarded",
       "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_ui.py",
+      "source_location": "L121",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "tests_test_ui_rationale_121",
+      "target": "tests_test_ui_test_failed_upload_shows_the_reason_and_is_discarded"
     },
     {
       "relation": "rationale_for",
@@ -11491,6 +12143,16 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_upload.py",
+      "source_location": "L142",
+      "weight": 1.0,
+      "source": "tests_test_upload_py",
+      "target": "tests_test_upload_test_job_reports_how_many_summaries_were_skipped",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_upload.py",
       "source_location": "L141",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -11573,8 +12235,28 @@
       "source_file": "tests/test_upload.py",
       "source_location": "L219",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "tests_test_upload_py",
-      "target": "tests_test_upload_test_uploads_lists_finished_ones_newest_first",
+      "target": "tests_test_upload_test_uploads_lists_finished_ones_newest_first"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_upload.py",
+      "source_location": "L242",
+      "weight": 1.0,
+      "source": "tests_test_upload_py",
+      "target": "tests_test_upload_test_the_pdf_bank_is_listed_and_cannot_be_removed",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_upload.py",
+      "source_location": "L256",
+      "weight": 1.0,
+      "source": "tests_test_upload_py",
+      "target": "tests_test_upload_test_bank_command_marks_finished_uploads_only",
       "confidence_score": 1.0
     },
     {
@@ -11719,7 +12401,18 @@
       "source_file": "tests/test_upload.py",
       "source_location": "L220",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "tests_test_upload_test_uploads_lists_finished_ones_newest_first",
+      "target": "tests_test_upload_make_pdf"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_upload.py",
+      "source_location": "L243",
+      "weight": 1.0,
+      "source": "tests_test_upload_test_the_pdf_bank_is_listed_and_cannot_be_removed",
       "target": "tests_test_upload_make_pdf",
       "confidence_score": 1.0
     },
@@ -11849,6 +12542,17 @@
       "source_file": "tests/test_upload.py",
       "source_location": "L145",
       "weight": 1.0,
+      "source": "tests_test_upload_test_job_reports_how_many_summaries_were_skipped",
+      "target": "tests_test_upload_run_job_with",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_upload.py",
+      "source_location": "L145",
+      "weight": 1.0,
       "confidence_score": 1.0,
       "source": "tests_test_upload_test_job_scanned_pdf_fails_with_a_clear_message_and_leaves_nothing_indexed",
       "target": "tests_test_upload_run_job_with"
@@ -11959,7 +12663,18 @@
       "source_file": "tests/test_upload.py",
       "source_location": "L220",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "tests_test_upload_test_uploads_lists_finished_ones_newest_first",
+      "target": "tests_test_upload_post"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_upload.py",
+      "source_location": "L243",
+      "weight": 1.0,
+      "source": "tests_test_upload_test_the_pdf_bank_is_listed_and_cannot_be_removed",
       "target": "tests_test_upload_post",
       "confidence_score": 1.0
     },
@@ -12046,6 +12761,28 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_upload.py",
+      "source_location": "L250",
+      "weight": 1.0,
+      "source": "tests_test_upload_test_the_pdf_bank_is_listed_and_cannot_be_removed",
+      "target": "rag_storage_store"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "tests/test_upload.py",
+      "source_location": "L250",
+      "weight": 1.0,
+      "source": "tests_test_upload_test_the_pdf_bank_is_listed_and_cannot_be_removed",
+      "target": "rag_storage_pdf_key"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "tests/test_upload.py",
       "source_location": "L234",
       "weight": 1.0,
       "source": "tests_test_upload_test_delete_removes_an_upload_and_never_a_corpus_document",
@@ -12066,11 +12803,21 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_upload.py",
-      "source_location": "L264",
+      "source_location": "L305",
       "weight": 1.0,
-      "source": "tests_test_upload_rationale_264",
+      "source": "tests_test_upload_rationale_305",
       "target": "tests_test_upload_test_delete_right_after_ready_waits_for_the_job_to_exit",
       "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_upload.py",
+      "source_location": "L264",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "tests_test_upload_rationale_264",
+      "target": "tests_test_upload_test_delete_right_after_ready_waits_for_the_job_to_exit"
     },
     {
       "relation": "rationale_for",
@@ -12323,6 +13070,86 @@
       "target": "tests_test_summarize_test_a_refusal_is_not_stored_as_the_description"
     },
     {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_summarize.py",
+      "source_location": "L99",
+      "weight": 1.0,
+      "source": "tests_test_summarize_py",
+      "target": "tests_test_summarize_doc_of",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_summarize.py",
+      "source_location": "L107",
+      "weight": 1.0,
+      "source": "tests_test_summarize_py",
+      "target": "tests_test_summarize_summarising",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_summarize.py",
+      "source_location": "L129",
+      "weight": 1.0,
+      "source": "tests_test_summarize_py",
+      "target": "tests_test_summarize_test_one_section_that_keeps_failing_does_not_discard_the_other_summaries",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_summarize.py",
+      "source_location": "L143",
+      "weight": 1.0,
+      "source": "tests_test_summarize_py",
+      "target": "tests_test_summarize_test_a_rate_limited_call_succeeds_on_retry",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_summarize.py",
+      "source_location": "L156",
+      "weight": 1.0,
+      "source": "tests_test_summarize_py",
+      "target": "tests_test_summarize_test_a_failing_description_call_falls_back_instead_of_losing_the_summaries",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_summarize.py",
+      "source_location": "L166",
+      "weight": 1.0,
+      "source": "tests_test_summarize_py",
+      "target": "tests_test_summarize_test_a_spent_budget_stops_the_run_and_is_not_retried",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_summarize.py",
+      "source_location": "L179",
+      "weight": 1.0,
+      "source": "tests_test_summarize_py",
+      "target": "tests_test_summarize_test_a_rerun_uses_the_stored_title_for_uploads_and_the_derived_one_for_filings",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_summarize.py",
+      "source_location": "L199",
+      "weight": 1.0,
+      "source": "tests_test_summarize_py",
+      "target": "tests_test_summarize_test_a_chatty_preamble_before_the_description_is_dropped",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
@@ -12343,6 +13170,17 @@
       "confidence_score": 1.0,
       "source": "tests_test_summarize_test_parent_text_spans_its_children",
       "target": "tests_test_summarize_n"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_summarize.py",
+      "source_location": "L101",
+      "weight": 1.0,
+      "source": "tests_test_summarize_doc_of",
+      "target": "tests_test_summarize_n",
+      "confidence_score": 1.0
     },
     {
       "relation": "calls",
@@ -12386,6 +13224,60 @@
       "confidence_score": 1.0,
       "source": "tests_test_summarize_rationale_56",
       "target": "tests_test_summarize_described"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_summarize.py",
+      "source_location": "L100",
+      "weight": 1.0,
+      "source": "tests_test_summarize_rationale_100",
+      "target": "tests_test_summarize_doc_of",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_summarize.py",
+      "source_location": "L134",
+      "weight": 1.0,
+      "source": "tests_test_summarize_test_one_section_that_keeps_failing_does_not_discard_the_other_summaries",
+      "target": "tests_test_summarize_summarising",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_summarize.py",
+      "source_location": "L152",
+      "weight": 1.0,
+      "source": "tests_test_summarize_test_a_rate_limited_call_succeeds_on_retry",
+      "target": "tests_test_summarize_summarising",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_summarize.py",
+      "source_location": "L161",
+      "weight": 1.0,
+      "source": "tests_test_summarize_test_a_failing_description_call_falls_back_instead_of_losing_the_summaries",
+      "target": "tests_test_summarize_summarising",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_summarize.py",
+      "source_location": "L175",
+      "weight": 1.0,
+      "source": "tests_test_summarize_test_a_spent_budget_stops_the_run_and_is_not_retried",
+      "target": "tests_test_summarize_summarising",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -14772,9 +15664,9 @@
       "source_file": "rag/storage.py",
       "source_location": "L239",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rag_storage_rationale_239",
-      "target": "rag_storage_store",
-      "confidence_score": 1.0
+      "target": "rag_storage_store"
     },
     {
       "relation": "calls",
@@ -14879,9 +15771,9 @@
       "source_file": "rag/storage.py",
       "source_location": "L94",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rag_storage_rationale_94",
-      "target": "rag_storage_store_put_files",
-      "confidence_score": 1.0
+      "target": "rag_storage_store_put_files"
     },
     {
       "relation": "rationale_for",
@@ -15372,9 +16264,9 @@
       "source_file": "rag/storage.py",
       "source_location": "L253",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "rag_storage_rationale_253",
-      "target": "rag_storage_reset",
-      "confidence_score": 1.0
+      "target": "rag_storage_reset"
     },
     {
       "relation": "rationale_for",
@@ -15915,9 +16807,9 @@
       "source_file": "rag/tree/agent.py",
       "source_location": "L132",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "tree_agent_rationale_132",
-      "target": "tree_agent_resolve",
-      "confidence_score": 1.0
+      "target": "tree_agent_resolve"
     },
     {
       "relation": "rationale_for",
@@ -17024,9 +17916,9 @@
       "source_file": "api/main.py",
       "source_location": "L144",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "api_main_py",
-      "target": "api_main_list_uploads",
-      "confidence_score": 1.0
+      "target": "api_main_list_uploads"
     },
     {
       "relation": "contains",
@@ -17208,9 +18100,9 @@
       "source_file": "api/main.py",
       "source_location": "L145",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "api_main_rationale_145",
-      "target": "api_main_list_uploads",
-      "confidence_score": 1.0
+      "target": "api_main_list_uploads"
     },
     {
       "relation": "rationale_for",
@@ -17218,9 +18110,9 @@
       "source_file": "api/main.py",
       "source_location": "L159",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "api_main_rationale_159",
-      "target": "api_main_delete_upload",
-      "confidence_score": 1.0
+      "target": "api_main_delete_upload"
     },
     {
       "relation": "rationale_for",
@@ -17246,11 +18138,21 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "api/main.py",
-      "source_location": "L218",
+      "source_location": "L222",
       "weight": 1.0,
-      "source": "api_main_rationale_218",
+      "source": "api_main_rationale_222",
       "target": "api_main_page_image",
       "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "api/main.py",
+      "source_location": "L218",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "api_main_rationale_218",
+      "target": "api_main_page_image"
     },
     {
       "relation": "rationale_for",
@@ -18284,9 +19186,9 @@
       "source_file": "data/cache/llm/d0/d043913f206e0fc35cb4b82644726e4131c11c1dded09194361e26820368a550.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "data_cache_llm_d0_d043913f206e0fc35cb4b82644726e4131c11c1dded09194361e26820368a550_json",
-      "target": "d0_d043913f206e0fc35cb4b82644726e4131c11c1dded09194361e26820368a550_content",
-      "confidence_score": 1.0
+      "target": "d0_d043913f206e0fc35cb4b82644726e4131c11c1dded09194361e26820368a550_content"
     },
     {
       "relation": "contains",
@@ -18294,9 +19196,9 @@
       "source_file": "data/cache/llm/d0/d043913f206e0fc35cb4b82644726e4131c11c1dded09194361e26820368a550.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "data_cache_llm_d0_d043913f206e0fc35cb4b82644726e4131c11c1dded09194361e26820368a550_json",
-      "target": "d0_d043913f206e0fc35cb4b82644726e4131c11c1dded09194361e26820368a550_stop_reason",
-      "confidence_score": 1.0
+      "target": "d0_d043913f206e0fc35cb4b82644726e4131c11c1dded09194361e26820368a550_stop_reason"
     },
     {
       "relation": "contains",
@@ -18304,9 +19206,9 @@
       "source_file": "data/cache/llm/d0/d043913f206e0fc35cb4b82644726e4131c11c1dded09194361e26820368a550.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "data_cache_llm_d0_d043913f206e0fc35cb4b82644726e4131c11c1dded09194361e26820368a550_json",
-      "target": "d0_d043913f206e0fc35cb4b82644726e4131c11c1dded09194361e26820368a550_usage",
-      "confidence_score": 1.0
+      "target": "d0_d043913f206e0fc35cb4b82644726e4131c11c1dded09194361e26820368a550_usage"
     },
     {
       "relation": "contains",
@@ -18314,9 +19216,9 @@
       "source_file": "data/cache/llm/d0/d043913f206e0fc35cb4b82644726e4131c11c1dded09194361e26820368a550.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "d0_d043913f206e0fc35cb4b82644726e4131c11c1dded09194361e26820368a550_usage",
-      "target": "d0_d043913f206e0fc35cb4b82644726e4131c11c1dded09194361e26820368a550_usage_input_tokens",
-      "confidence_score": 1.0
+      "target": "d0_d043913f206e0fc35cb4b82644726e4131c11c1dded09194361e26820368a550_usage_input_tokens"
     },
     {
       "relation": "contains",
@@ -18324,9 +19226,9 @@
       "source_file": "data/cache/llm/d0/d043913f206e0fc35cb4b82644726e4131c11c1dded09194361e26820368a550.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "d0_d043913f206e0fc35cb4b82644726e4131c11c1dded09194361e26820368a550_usage",
-      "target": "d0_d043913f206e0fc35cb4b82644726e4131c11c1dded09194361e26820368a550_usage_output_tokens",
-      "confidence_score": 1.0
+      "target": "d0_d043913f206e0fc35cb4b82644726e4131c11c1dded09194361e26820368a550_usage_output_tokens"
     },
     {
       "relation": "contains",
@@ -18334,9 +19236,9 @@
       "source_file": "data/cache/llm/d0/d043913f206e0fc35cb4b82644726e4131c11c1dded09194361e26820368a550.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "d0_d043913f206e0fc35cb4b82644726e4131c11c1dded09194361e26820368a550_usage",
-      "target": "d0_d043913f206e0fc35cb4b82644726e4131c11c1dded09194361e26820368a550_usage_cache_read",
-      "confidence_score": 1.0
+      "target": "d0_d043913f206e0fc35cb4b82644726e4131c11c1dded09194361e26820368a550_usage_cache_read"
     },
     {
       "relation": "contains",
@@ -18344,9 +19246,9 @@
       "source_file": "data/cache/llm/d0/d043913f206e0fc35cb4b82644726e4131c11c1dded09194361e26820368a550.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "d0_d043913f206e0fc35cb4b82644726e4131c11c1dded09194361e26820368a550_usage",
-      "target": "d0_d043913f206e0fc35cb4b82644726e4131c11c1dded09194361e26820368a550_usage_cache_write",
-      "confidence_score": 1.0
+      "target": "d0_d043913f206e0fc35cb4b82644726e4131c11c1dded09194361e26820368a550_usage_cache_write"
     },
     {
       "relation": "contains",
@@ -18354,9 +19256,9 @@
       "source_file": "data/cache/llm/ec/ecb9f19eadd3847c65ec8c388e24e20cfaeb2d8cb18207318f61b8f5b9547824.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "data_cache_llm_ec_ecb9f19eadd3847c65ec8c388e24e20cfaeb2d8cb18207318f61b8f5b9547824_json",
-      "target": "ec_ecb9f19eadd3847c65ec8c388e24e20cfaeb2d8cb18207318f61b8f5b9547824_content",
-      "confidence_score": 1.0
+      "target": "ec_ecb9f19eadd3847c65ec8c388e24e20cfaeb2d8cb18207318f61b8f5b9547824_content"
     },
     {
       "relation": "contains",
@@ -18364,9 +19266,9 @@
       "source_file": "data/cache/llm/ec/ecb9f19eadd3847c65ec8c388e24e20cfaeb2d8cb18207318f61b8f5b9547824.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "data_cache_llm_ec_ecb9f19eadd3847c65ec8c388e24e20cfaeb2d8cb18207318f61b8f5b9547824_json",
-      "target": "ec_ecb9f19eadd3847c65ec8c388e24e20cfaeb2d8cb18207318f61b8f5b9547824_stop_reason",
-      "confidence_score": 1.0
+      "target": "ec_ecb9f19eadd3847c65ec8c388e24e20cfaeb2d8cb18207318f61b8f5b9547824_stop_reason"
     },
     {
       "relation": "contains",
@@ -18374,9 +19276,9 @@
       "source_file": "data/cache/llm/ec/ecb9f19eadd3847c65ec8c388e24e20cfaeb2d8cb18207318f61b8f5b9547824.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "data_cache_llm_ec_ecb9f19eadd3847c65ec8c388e24e20cfaeb2d8cb18207318f61b8f5b9547824_json",
-      "target": "ec_ecb9f19eadd3847c65ec8c388e24e20cfaeb2d8cb18207318f61b8f5b9547824_usage",
-      "confidence_score": 1.0
+      "target": "ec_ecb9f19eadd3847c65ec8c388e24e20cfaeb2d8cb18207318f61b8f5b9547824_usage"
     },
     {
       "relation": "contains",
@@ -18384,9 +19286,9 @@
       "source_file": "data/cache/llm/ec/ecb9f19eadd3847c65ec8c388e24e20cfaeb2d8cb18207318f61b8f5b9547824.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "ec_ecb9f19eadd3847c65ec8c388e24e20cfaeb2d8cb18207318f61b8f5b9547824_usage",
-      "target": "ec_ecb9f19eadd3847c65ec8c388e24e20cfaeb2d8cb18207318f61b8f5b9547824_usage_input_tokens",
-      "confidence_score": 1.0
+      "target": "ec_ecb9f19eadd3847c65ec8c388e24e20cfaeb2d8cb18207318f61b8f5b9547824_usage_input_tokens"
     },
     {
       "relation": "contains",
@@ -18394,9 +19296,9 @@
       "source_file": "data/cache/llm/ec/ecb9f19eadd3847c65ec8c388e24e20cfaeb2d8cb18207318f61b8f5b9547824.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "ec_ecb9f19eadd3847c65ec8c388e24e20cfaeb2d8cb18207318f61b8f5b9547824_usage",
-      "target": "ec_ecb9f19eadd3847c65ec8c388e24e20cfaeb2d8cb18207318f61b8f5b9547824_usage_output_tokens",
-      "confidence_score": 1.0
+      "target": "ec_ecb9f19eadd3847c65ec8c388e24e20cfaeb2d8cb18207318f61b8f5b9547824_usage_output_tokens"
     },
     {
       "relation": "contains",
@@ -18404,9 +19306,9 @@
       "source_file": "data/cache/llm/ec/ecb9f19eadd3847c65ec8c388e24e20cfaeb2d8cb18207318f61b8f5b9547824.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "ec_ecb9f19eadd3847c65ec8c388e24e20cfaeb2d8cb18207318f61b8f5b9547824_usage",
-      "target": "ec_ecb9f19eadd3847c65ec8c388e24e20cfaeb2d8cb18207318f61b8f5b9547824_usage_cache_read",
-      "confidence_score": 1.0
+      "target": "ec_ecb9f19eadd3847c65ec8c388e24e20cfaeb2d8cb18207318f61b8f5b9547824_usage_cache_read"
     },
     {
       "relation": "contains",
@@ -18414,9 +19316,9 @@
       "source_file": "data/cache/llm/ec/ecb9f19eadd3847c65ec8c388e24e20cfaeb2d8cb18207318f61b8f5b9547824.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "ec_ecb9f19eadd3847c65ec8c388e24e20cfaeb2d8cb18207318f61b8f5b9547824_usage",
-      "target": "ec_ecb9f19eadd3847c65ec8c388e24e20cfaeb2d8cb18207318f61b8f5b9547824_usage_cache_write",
-      "confidence_score": 1.0
+      "target": "ec_ecb9f19eadd3847c65ec8c388e24e20cfaeb2d8cb18207318f61b8f5b9547824_usage_cache_write"
     },
     {
       "relation": "contains",
@@ -18424,9 +19326,9 @@
       "source_file": "data/cache/llm/e6/e6764c94b6a74621986aa25767d20768e3af1e64abb50e7bb481d471b03a28f4.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "data_cache_llm_e6_e6764c94b6a74621986aa25767d20768e3af1e64abb50e7bb481d471b03a28f4_json",
-      "target": "e6_e6764c94b6a74621986aa25767d20768e3af1e64abb50e7bb481d471b03a28f4_content",
-      "confidence_score": 1.0
+      "target": "e6_e6764c94b6a74621986aa25767d20768e3af1e64abb50e7bb481d471b03a28f4_content"
     },
     {
       "relation": "contains",
@@ -18434,9 +19336,9 @@
       "source_file": "data/cache/llm/e6/e6764c94b6a74621986aa25767d20768e3af1e64abb50e7bb481d471b03a28f4.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "data_cache_llm_e6_e6764c94b6a74621986aa25767d20768e3af1e64abb50e7bb481d471b03a28f4_json",
-      "target": "e6_e6764c94b6a74621986aa25767d20768e3af1e64abb50e7bb481d471b03a28f4_stop_reason",
-      "confidence_score": 1.0
+      "target": "e6_e6764c94b6a74621986aa25767d20768e3af1e64abb50e7bb481d471b03a28f4_stop_reason"
     },
     {
       "relation": "contains",
@@ -18444,9 +19346,9 @@
       "source_file": "data/cache/llm/e6/e6764c94b6a74621986aa25767d20768e3af1e64abb50e7bb481d471b03a28f4.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "data_cache_llm_e6_e6764c94b6a74621986aa25767d20768e3af1e64abb50e7bb481d471b03a28f4_json",
-      "target": "e6_e6764c94b6a74621986aa25767d20768e3af1e64abb50e7bb481d471b03a28f4_usage",
-      "confidence_score": 1.0
+      "target": "e6_e6764c94b6a74621986aa25767d20768e3af1e64abb50e7bb481d471b03a28f4_usage"
     },
     {
       "relation": "contains",
@@ -18454,9 +19356,9 @@
       "source_file": "data/cache/llm/e6/e6764c94b6a74621986aa25767d20768e3af1e64abb50e7bb481d471b03a28f4.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "e6_e6764c94b6a74621986aa25767d20768e3af1e64abb50e7bb481d471b03a28f4_usage",
-      "target": "e6_e6764c94b6a74621986aa25767d20768e3af1e64abb50e7bb481d471b03a28f4_usage_input_tokens",
-      "confidence_score": 1.0
+      "target": "e6_e6764c94b6a74621986aa25767d20768e3af1e64abb50e7bb481d471b03a28f4_usage_input_tokens"
     },
     {
       "relation": "contains",
@@ -18464,9 +19366,9 @@
       "source_file": "data/cache/llm/e6/e6764c94b6a74621986aa25767d20768e3af1e64abb50e7bb481d471b03a28f4.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "e6_e6764c94b6a74621986aa25767d20768e3af1e64abb50e7bb481d471b03a28f4_usage",
-      "target": "e6_e6764c94b6a74621986aa25767d20768e3af1e64abb50e7bb481d471b03a28f4_usage_output_tokens",
-      "confidence_score": 1.0
+      "target": "e6_e6764c94b6a74621986aa25767d20768e3af1e64abb50e7bb481d471b03a28f4_usage_output_tokens"
     },
     {
       "relation": "contains",
@@ -18474,9 +19376,9 @@
       "source_file": "data/cache/llm/e6/e6764c94b6a74621986aa25767d20768e3af1e64abb50e7bb481d471b03a28f4.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "e6_e6764c94b6a74621986aa25767d20768e3af1e64abb50e7bb481d471b03a28f4_usage",
-      "target": "e6_e6764c94b6a74621986aa25767d20768e3af1e64abb50e7bb481d471b03a28f4_usage_cache_read",
-      "confidence_score": 1.0
+      "target": "e6_e6764c94b6a74621986aa25767d20768e3af1e64abb50e7bb481d471b03a28f4_usage_cache_read"
     },
     {
       "relation": "contains",
@@ -18484,9 +19386,9 @@
       "source_file": "data/cache/llm/e6/e6764c94b6a74621986aa25767d20768e3af1e64abb50e7bb481d471b03a28f4.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "e6_e6764c94b6a74621986aa25767d20768e3af1e64abb50e7bb481d471b03a28f4_usage",
-      "target": "e6_e6764c94b6a74621986aa25767d20768e3af1e64abb50e7bb481d471b03a28f4_usage_cache_write",
-      "confidence_score": 1.0
+      "target": "e6_e6764c94b6a74621986aa25767d20768e3af1e64abb50e7bb481d471b03a28f4_usage_cache_write"
     },
     {
       "relation": "contains",
@@ -18494,9 +19396,9 @@
       "source_file": "data/cache/llm/cb/cba63f0e72d5387133fe110ec74b388efe5fa3d257693cc5a0aae49e3240d779.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "data_cache_llm_cb_cba63f0e72d5387133fe110ec74b388efe5fa3d257693cc5a0aae49e3240d779_json",
-      "target": "cb_cba63f0e72d5387133fe110ec74b388efe5fa3d257693cc5a0aae49e3240d779_content",
-      "confidence_score": 1.0
+      "target": "cb_cba63f0e72d5387133fe110ec74b388efe5fa3d257693cc5a0aae49e3240d779_content"
     },
     {
       "relation": "contains",
@@ -18504,9 +19406,9 @@
       "source_file": "data/cache/llm/cb/cba63f0e72d5387133fe110ec74b388efe5fa3d257693cc5a0aae49e3240d779.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "data_cache_llm_cb_cba63f0e72d5387133fe110ec74b388efe5fa3d257693cc5a0aae49e3240d779_json",
-      "target": "cb_cba63f0e72d5387133fe110ec74b388efe5fa3d257693cc5a0aae49e3240d779_stop_reason",
-      "confidence_score": 1.0
+      "target": "cb_cba63f0e72d5387133fe110ec74b388efe5fa3d257693cc5a0aae49e3240d779_stop_reason"
     },
     {
       "relation": "contains",
@@ -18514,9 +19416,9 @@
       "source_file": "data/cache/llm/cb/cba63f0e72d5387133fe110ec74b388efe5fa3d257693cc5a0aae49e3240d779.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "data_cache_llm_cb_cba63f0e72d5387133fe110ec74b388efe5fa3d257693cc5a0aae49e3240d779_json",
-      "target": "cb_cba63f0e72d5387133fe110ec74b388efe5fa3d257693cc5a0aae49e3240d779_usage",
-      "confidence_score": 1.0
+      "target": "cb_cba63f0e72d5387133fe110ec74b388efe5fa3d257693cc5a0aae49e3240d779_usage"
     },
     {
       "relation": "contains",
@@ -18524,9 +19426,9 @@
       "source_file": "data/cache/llm/cb/cba63f0e72d5387133fe110ec74b388efe5fa3d257693cc5a0aae49e3240d779.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "cb_cba63f0e72d5387133fe110ec74b388efe5fa3d257693cc5a0aae49e3240d779_usage",
-      "target": "cb_cba63f0e72d5387133fe110ec74b388efe5fa3d257693cc5a0aae49e3240d779_usage_input_tokens",
-      "confidence_score": 1.0
+      "target": "cb_cba63f0e72d5387133fe110ec74b388efe5fa3d257693cc5a0aae49e3240d779_usage_input_tokens"
     },
     {
       "relation": "contains",
@@ -18534,9 +19436,9 @@
       "source_file": "data/cache/llm/cb/cba63f0e72d5387133fe110ec74b388efe5fa3d257693cc5a0aae49e3240d779.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "cb_cba63f0e72d5387133fe110ec74b388efe5fa3d257693cc5a0aae49e3240d779_usage",
-      "target": "cb_cba63f0e72d5387133fe110ec74b388efe5fa3d257693cc5a0aae49e3240d779_usage_output_tokens",
-      "confidence_score": 1.0
+      "target": "cb_cba63f0e72d5387133fe110ec74b388efe5fa3d257693cc5a0aae49e3240d779_usage_output_tokens"
     },
     {
       "relation": "contains",
@@ -18544,9 +19446,9 @@
       "source_file": "data/cache/llm/cb/cba63f0e72d5387133fe110ec74b388efe5fa3d257693cc5a0aae49e3240d779.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "cb_cba63f0e72d5387133fe110ec74b388efe5fa3d257693cc5a0aae49e3240d779_usage",
-      "target": "cb_cba63f0e72d5387133fe110ec74b388efe5fa3d257693cc5a0aae49e3240d779_usage_cache_read",
-      "confidence_score": 1.0
+      "target": "cb_cba63f0e72d5387133fe110ec74b388efe5fa3d257693cc5a0aae49e3240d779_usage_cache_read"
     },
     {
       "relation": "contains",
@@ -18554,9 +19456,9 @@
       "source_file": "data/cache/llm/cb/cba63f0e72d5387133fe110ec74b388efe5fa3d257693cc5a0aae49e3240d779.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "cb_cba63f0e72d5387133fe110ec74b388efe5fa3d257693cc5a0aae49e3240d779_usage",
-      "target": "cb_cba63f0e72d5387133fe110ec74b388efe5fa3d257693cc5a0aae49e3240d779_usage_cache_write",
-      "confidence_score": 1.0
+      "target": "cb_cba63f0e72d5387133fe110ec74b388efe5fa3d257693cc5a0aae49e3240d779_usage_cache_write"
     },
     {
       "relation": "contains",
@@ -18814,8 +19716,18 @@
       "source_file": "docs/decisions.md",
       "source_location": "L248",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "docs_decisions_build_decisions_and_review_outcomes",
-      "target": "docs_decisions_uploads_can_be_selected_again_2_november_2026",
+      "target": "docs_decisions_uploads_can_be_selected_again_2_november_2026"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "docs/decisions.md",
+      "source_location": "L262",
+      "weight": 1.0,
+      "source": "docs_decisions_build_decisions_and_review_outcomes",
+      "target": "docs_decisions_pdf_bank_one_list_resilient_summaries_3_november_2026",
       "confidence_score": 1.0
     },
     {
@@ -21895,5 +22807,5 @@
       "source_file": "eval/results/results_v3.md"
     }
   ],
-  "built_at_commit": "057ee29fe8ef2c256faca5c681cd5b7f42a55b89"
+  "built_at_commit": "379d24b38c3c2a1d91f2249f1ef1dc0bee461931"
 }
