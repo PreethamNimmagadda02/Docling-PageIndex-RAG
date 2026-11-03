@@ -18,4 +18,4 @@ def connect():
 
 def apply_schema() -> None:
     with psycopg.connect(config.DB_URL, autocommit=True) as conn:
-        conn.execute((config.ROOT / "db" / "schema.sql").read_text())
+        conn.execute((config.ROOT / "db" / "schema.sql").read_bytes())

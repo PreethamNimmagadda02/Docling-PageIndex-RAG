@@ -55,7 +55,7 @@ async def grade(question: str, gold: str, justification: str, candidate: str) ->
     except ValueError:
         v = None
     verdict = str(v.get("verdict", "")).lower() if isinstance(v, dict) else ""
-    if verdict not in ("correct", "incorrect"):
+    if verdict not in ("correct", "incorrect") or not isinstance(v, dict):
         return None, f"unparseable judge reply: {res.text[:100]!r}", res.cost
     return verdict == "correct", str(v.get("reason", "")), res.cost
 
@@ -79,9 +79,10 @@ async def judge_run(path: Path) -> Path:
         for r in judged:
             f.write(json.dumps(r) + "\n")
     acc = [r["correct"] for r in judged if r["correct"] is not None]
+    correct = sum(1 for x in acc if x)
     fails = sum(1 for r in judged if r.get("judge_error"))
     errs = sum(1 for r in judged if r.get("error"))
-    print(f"{out.name}: {sum(acc)}/{len(acc)} correct; {errs} run errors; {fails} judge failures")
+    print(f"{out.name}: {correct}/{len(acc)} correct; {errs} run errors; {fails} judge failures")
     return out
 
 

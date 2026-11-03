@@ -111,12 +111,11 @@ async def answer(question: str, history: list[dict] | None = None, doc_filter: l
         sel = await select_docs(q)
         trace["doc_select"] = {"doc_ids": sel.doc_ids, "confidence": sel.confidence}
         pinned = sel.doc_ids or None
+    router = HaikuRouter()
     route_task = None
-    if system == "C":
-        router = HaikuRouter()
-        if pinned:  # the filing is known: route concurrently with the search
-            meta = doc_meta(pinned)
-            route_task = asyncio.create_task(router.route(q, [meta[d] for d in pinned if d in meta]))
+    if system == "C" and pinned:  # the filing is known: route concurrently with the search
+        meta = doc_meta(pinned)
+        route_task = asyncio.create_task(router.route(q, [meta[d] for d in pinned if d in meta]))
     hits = await asyncio.to_thread(_search, q, pinned or corpus_docs())
     trace["hits"] = [(h.doc_id, h.pages, h.node_id, round(h.score, 4)) for h in hits]
 
@@ -151,7 +150,7 @@ async def answer(question: str, history: list[dict] | None = None, doc_filter: l
             chunk_task = None if evidence else asyncio.create_task(asyncio.to_thread(
                 lambda: hits_to_evidence(_rerank(q, hits))))
             tree_ev = await deep_path(q, hits, history, pinned, trace)
-            chunk_ev = evidence or await chunk_task
+            chunk_ev = evidence if evidence else (await chunk_task if chunk_task else [])
             evidence = tree_ev + chunk_ev
         else:
             evidence = await deep_path(q, hits, history, pinned, trace)

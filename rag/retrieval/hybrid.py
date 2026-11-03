@@ -57,4 +57,4 @@ def hybrid_search(question: str, doc_ids: list[str] | None = None, top: int = co
         prepare(conn)
         rows = conn.execute(HYBRID_SQL, {"emb": emb, "q": _or_query(question), "docs": doc_ids,
                                          "k": config.HYBRID_K, "top": top, "rrf": config.RRF_K}).fetchall()
-    return [Hit(*r[:5], float(r[5])) for r in rows]
+    return [Hit(r[0], r[1], r[2], r[3], r[4], float(r[5])) for r in rows]

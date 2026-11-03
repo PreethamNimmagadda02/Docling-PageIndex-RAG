@@ -13,7 +13,8 @@ def _need_amd():
     from rag.db import connect
     try:
         with connect() as c:
-            n = c.execute("SELECT count(*) FROM chunks WHERE doc_id='AMD_2022_10K' AND refs IS NOT NULL").fetchone()[0]
+            row = c.execute("SELECT count(*) FROM chunks WHERE doc_id='AMD_2022_10K' AND refs IS NOT NULL").fetchone()
+            n = row[0] if row else 0
     except Exception as e:  # noqa: BLE001
         pytest.skip(f"database unavailable: {e}")
     if not n:

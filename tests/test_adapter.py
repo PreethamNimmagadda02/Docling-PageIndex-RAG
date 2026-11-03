@@ -99,7 +99,10 @@ def test_oversized_leaf_split_into_page_windows():
     assert all(e - s + 1 <= config.LEAF_SPLIT_PAGES for s, e in spans)
     # items inside the split leaf now map to the window node for their page
     child_ids = {c["node_id"] for c in notes["nodes"]}
-    page20_ref = next(it.self_ref for it, _ in doc.iterate_items() if it.prov and it.prov[0].page_no == 20)
+    page20_ref = next(
+        it.self_ref for it, _ in doc.iterate_items()
+        if (prov := getattr(it, "prov", None)) and prov[0].page_no == 20
+    )
     assert r["item_node"][page20_ref] in child_ids
 
 
