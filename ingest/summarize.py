@@ -11,9 +11,10 @@ import re
 
 import config
 from ingest.adapter import walk_nodes
-from ingest.load import doc_title, load_tree, update_tree
+from ingest.load import load_tree, stored_title, update_tree
 from rag import llm
 from rag.db import connect
+from rag.profiles import profile_for
 
 SECTION_CHARS = 8_000  # ~2k tokens of section text per summary call
 RETRY_WAITS = (20, 60, 120)  # seconds before each retry of a failed call: the API client's own quick retries cannot
@@ -26,30 +27,6 @@ Name the specific figures, tables, entities and periods it covers. Do not interp
 
 Section: {title} (pages {start}-{end})
 {section_text}"""
-
-DOC_PROMPT = """Describe this document in at most 60 words for someone choosing which filing to search.
-Name the company, form type, fiscal period, and the main kinds of content (statements, segments, notes).
-Do not add facts that are not shown.
-
-Document: {doc_title} ({num_pages} pages)
-Outline:
-{outline}
-
-First page text:
-{first_page}"""
-
-# Uploaded PDFs are not necessarily filings, so they get a neutral prompt (the filing prompt above is unchanged).
-DOC_PROMPT_GENERIC = """Describe this document in at most 60 words for someone choosing which document to search.
-Say what kind of document it is, who wrote it or what it is about, its date or period if shown, and its main topics.
-Do not add facts that are not shown.
-
-Document: {doc_title} ({num_pages} pages)
-Outline:
-{outline}
-
-First page text:
-{first_page}"""
-
 
 def strip_tags(md: str) -> str:
     return re.sub(r"</?block[^>]*>", "", md)
@@ -97,15 +74,6 @@ def has_body(text: str, title: str) -> bool:
     return len(body.strip()) >= MIN_BODY_CHARS
 
 
-def _stored_title(doc_id: str) -> str:
-    """The title chosen at upload time (an upload's id says nothing about it); filings derive theirs from the id."""
-    if not doc_id.startswith(config.UPLOAD_PREFIX):
-        return doc_title(doc_id)[0]
-    with connect() as conn:
-        row = conn.execute("SELECT title FROM documents WHERE doc_id = %s", (doc_id,)).fetchone()
-    return row[0] if row else doc_title(doc_id)[0]
-
-
 async def _ask(prompt: str, max_tokens: int, tag: str) -> llm.LLMResult:
     """One Haiku call. A failure (rate limit, overload, timeout) is retried after a growing, jittered wait; running out
     of budget or a missing key is not retried, because every other call would fail the same way."""
@@ -125,7 +93,7 @@ async def _ask(prompt: str, max_tokens: int, tag: str) -> llm.LLMResult:
 async def summarize_doc(doc_id: str, title: str | None = None) -> dict:
     """Summaries are independent: a section whose call keeps failing is left without one (and is picked up by the next
     run, which skips the finished ones) instead of discarding every other summary. Returns the number left unsummarized."""
-    title = title or _stored_title(doc_id)
+    title = title or stored_title(doc_id)
     tree = load_tree(doc_id)
     pages_md = _page_markdown(doc_id)
     texts = section_texts(tree, pages_md)
@@ -154,7 +122,7 @@ async def summarize_doc(doc_id: str, title: str | None = None) -> dict:
             raise err  # out of budget or no key stops the run; so would a bug
     outline = "\n".join(f'{"  " * d}{n["title"]} (pp. {n["start_index"]}-{n["end_index"]})'
                         for d, n in walk_nodes(tree) if d <= 1)[:4000]
-    prompt = DOC_PROMPT_GENERIC if doc_id.startswith(config.UPLOAD_PREFIX) else DOC_PROMPT
+    prompt = profile_for([doc_id]).doc_prompt
     try:
         r = await _ask(prompt.format(doc_title=title, num_pages=len(pages_md), outline=outline,
                                      first_page=strip_tags(pages_md.get(1, ""))[:3000]), 200, "description")

@@ -76,10 +76,6 @@ LONG_DOC_PAGES = 40
 GATE_THRESHOLD = 0.8   # tuned on the tune half: wrong fast answers scored 0.6-0.7
 
 
-# User uploads: ids start with UPLOAD_PREFIX and never join the shared corpus (search/catalog with no document
-# scope skip them); they are searched only when named in doc_filter.
-UPLOAD_PREFIX = "UPLOAD_"
-UPLOAD_LIKE = UPLOAD_PREFIX.replace("_", r"\_") + "%"   # SQL LIKE pattern matching upload ids (_ is a wildcard)
 UPLOAD_MAX_MB = int(_env("UPLOAD_MAX_MB", "50"))
 UPLOAD_MAX_PAGES = int(_env("UPLOAD_MAX_PAGES", "300"))
 UPLOAD_MAX_PENDING = 3          # queued + running jobs; the next upload is refused with 429

@@ -5,7 +5,7 @@ import re
 from dataclasses import dataclass, field
 
 import config
-from ingest.load import doc_title, load_tree
+from ingest.load import load_tree, stored_title
 from rag import llm
 from rag.db import connect
 from rag.tree.outline import heading_path, outline_for_prompt
@@ -77,7 +77,7 @@ async def tree_search(doc_id: str, question: str, *, history: list[dict] | None 
                       allowed: set[str] | None = None) -> TreeResult:
     allowed = allowed if allowed is not None else {doc_id}
     tree = load_tree(doc_id)
-    title, _ = doc_title(doc_id)
+    title = stored_title(doc_id)
     with connect() as conn:
         row = conn.execute("SELECT num_pages FROM documents WHERE doc_id = %s", (doc_id,)).fetchone()
         num_pages = row[0] if row else 0
@@ -144,12 +144,9 @@ def _resolve(doc_id: str, tree: list, items: list[dict], fallback_pages: list[in
         notes.setdefault(page, []).append(f'{it.get("block", "")}: {it.get("why", "")}'.strip(": "))
     pages = list(notes) or fallback_pages[-3:]
     md = page_markdown(doc_id, pages) if pages else {}
-    out = []
-    for p in pages:
-        if p in md:
-            out.append(Evidence(doc_id=doc_id, page=p, text=md[p], source="tree",
-                                heading=heading_path(tree, page=p), note="; ".join(notes.get(p, []))))
-    return out
+    return [Evidence(doc_id=doc_id, page=p, text=md[p], source="tree",
+                     heading=heading_path(tree, page=p), note="; ".join(notes.get(p, [])))
+            for p in pages if p in md]
 
 
 def summarize_steps(results: list[TreeResult]) -> list[dict]:

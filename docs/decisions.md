@@ -283,3 +283,80 @@ prompt or evaluation code changed.
   the bank flag; 2.7 KB for nine uploads) and is what the upload list is built from, while `parsed/` holds Docling's
   output (289 MB for the same nine). Moving the status into Postgres would remove one prefix at the price of a new table;
   not done.
+
+## General by design: domain profiles (4 November 2026)
+
+- Asked for: an architecture that is not specific to filings. Looking for what was: parsing, the tree, hybrid search,
+  the router, the gate, the tree agent and the citation check already knew nothing about filings. Four things did: the
+  answer prompt's finance rules (and its "financial filings" system line), the document-selection prompt, the
+  primary-statements step on the deep path, and the filing-style description prompt. Plus the UI wording.
+- Ruling: those go into profiles (`rag/profiles.py`). `FILINGS` is the evaluated corpus and keeps its text byte for
+  byte (answer system line, answer prompt with its rules, description prompt and selection prompt all hash the same as
+  before the change; `tests/test_profiles.py` pins the hashes), so v1 to v3 and every cached reply still apply.
+  `GENERAL` is used as soon as an upload is in scope: no finance rules, no statements, neutral description.
+- Rejected: editing the one prompt in place. It would change the wording v3 was evaluated with, miss every cached
+  reply and need a new evaluation of the filings. Also rejected for now: a `profile` column in Postgres (a schema
+  change with one non-filing source) and classifying uploads (an uploaded 10-K gets the general profile and so no
+  metric rules or statements; cost if wrong: weaker ratio answers on it).
+- Evidence on the eight bank PDFs, 171 runs with the general profile, $0.30: the answer-key check gave 47, 48 and 47
+  of 49 for A, B and C against 48, 48 and 48 before; the only flip is question 52 on systems A and C, a borderline
+  question whose hedged answer varies between runs (with the reply cache off: 6 of 8 right with the filing wording, 5
+  of 8 with the general one). All 24 unanswerable questions still decline; every one of 674 citations points at
+  evidence the model was given; the word "filing" went from 9 answers to 0.
+- Also changed: the follow-up rewrite prompt no longer says "company names" (it only runs on follow-ups, and the
+  evaluation questions are single-turn); `DocHit.doc_type` was removed (a form type, read by nothing).
+- Not done: a question with nothing pinned still searches only the filings, and its selection prompt is still written
+  for them. Searching the bank or other uploads without pinning needs a mixed catalog, a general selection prompt and
+  an evaluation corpus first (see the PDF bank ruling above).
+
+## Round 2 on 26 more documents, one document model, and a clean-up pass (4 November 2026)
+
+- Asked for: many more kinds of PDF, thorough tests and analysis, then a ponytail pass; mid-way, one list for every
+  document, all of them removable, the count updating by itself, and the PDF stored under its title. The spend cap was
+  raised from $20 to $35 for this (`SPEND_CAP_USD` in the git-ignored `.env`); the round cost about $1.8 and the
+  checks after it about $2.
+- Method: 25 PDFs of 12 kinds plus a handbook with planted instructions, indexed through the real upload path; 232
+  questions written by five separate agents from each document's own text (a third paraphrased, 51 unanswerable) with
+  regex answer keys verified against the text; 696 runs; every miss read by hand. Data and questions are in
+  `eval/other_pdfs/`.
+- Result: A 174, B 172 (177 after retrying five transient failures) and C 177 of 181 answerable; 51 of 51 unanswerable
+  declined by all three; 0 of 18 factual answers obeyed the planted instructions. Of the 20 misses, 8 were fast-path
+  retrieval misses (the answer is in the index), 3 the tree agent reading the wrong sections, 3 text that never reached
+  the index (a name only in the layout of the UDHR booklet), 5 transient agent failures and 1 hedge.
+- Found and fixed: (1) when every tree agent failed (a rate limit) system B answered "no evidence was retrieved",
+  which reads as "the document does not say"; it now raises an error (`rag/pipeline.py`). (2) The tree agent was given
+  the title derived from the file id, which for an upload is meaningless; it now gets the stored title (`stored_title`).
+- Ruling: the `general` profile stays. On 12 short filings uploaded as plain PDFs it scored 70 of 90 against 75 of 90 for
+  the same filings under the `filings` profile (6 runs better only under `filings`, 1 only under `general`); on the five
+  held-out v3 questions both scored 15 of 15. The gap is on the questions the filing wording was tuned on.
+- The frozen evaluation still holds: the v3 held-out set re-run on the final code gives 41, 49 and 49 of 52 for A, B and
+  C (recorded 41, 49 and 48).
+- Ruling (supersedes the "PDF bank" ruling of 3 November): there is one kind of uploaded document. The `kept` flag, the
+  bank CLI, the 403 and the two icons are gone; any document except the 84 evaluation filings can be removed. The
+  filings stay protected because the frozen results depend on them. Cost if wrong: a deliberate removal of an upload is
+  permanent (the confirm step is the only guard).
+- Ruling: an uploaded PDF is stored under its title: the id is a slug of the title (`new_doc_id`), so
+  `pdfs/Bitcoin_whitepaper_technical_whitepaper.pdf`, `parsed/`, `pages/` and `uploads/` carry it, like a filing's
+  `AMD_2022_10K`. Titles that collide (with a filing or another upload, ignoring case) get `_2`, `_3`. The `UPLOAD_`
+  prefix is gone, so the shared corpus is now an explicit list (`CORPUS_IDS` in `ingest/corpus.py`, the same 84
+  filings) instead of "everything that is not an upload"; a question with nothing pinned still searches only those.
+  Alternative rejected for now: searching every document by default (it would change what an unpinned question
+  answers; the evaluation would need to pin its own list).
+- Migration (done once, not kept): 36 existing uploads renamed in MinIO and Postgres (new `documents` row first, since
+  pages, blocks and chunks reference it; objects copied, then the old ones deleted), 12 duplicate filing copies from the
+  profile test and one failed upload deleted. `documents.created_at` (added to the schema) orders uploads newest first.
+- API: `GET /documents` lists every document with `removable`; `DELETE /documents/{id}` replaces `DELETE /upload/{id}`
+  and `GET /uploads` is gone; `/health` counts every document. The UI asks for the list and the count on every run,
+  no longer caches them, and refreshes the count every 10 seconds with a fragment that reruns the page when it changes.
+- Clean-up (ponytail audit, two agents read everything, every finding re-checked before use): the code was already
+  lean, no dead top-level code. Cut: the reply-cache `stats` CLI, the storage `ls` verb, `Store.size` (now `exists`),
+  `LocalStore.put_file`'s copy of `put_bytes`, the manual MPS/CPU choice (sentence-transformers picks it), one-line
+  delegates (`blocks_of`, `_cache_get`, `_active_jobs`, `discard`), the virtual-page branch of `page_map` (PDF only),
+  print-only quality fields, `Profile.name`, `DocHit.doc_type`, the env overrides of the eval paths, `eval --limit`,
+  stale `.gitignore` entries; `doc_title` returns one value. In the tests: duplicate and incident-named tests re-homed
+  by subject, shared fakes, one autouse isolation fixture. Considered and left: `lru_cache` singletons (the lock
+  matters while the S3 client creates its bucket), router and gate as functions (tiny, touches tests), the route, gate
+  and shortlist fields of the chat result (an API contract), `config.STATEMENTS` (the ablation switch the evaluation
+  records), `.vscode/settings.json` (your editor settings), the parse log (the only copy of a parse's stderr).
+- Not explained: on the re-run after the clean-up 15 of 232 system-A answers were regenerated with different wording
+  although the same pages were retrieved; correctness did not change (174 of 181 before and after).

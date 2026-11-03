@@ -1,28 +1,30 @@
 """User-uploaded PDFs: validation, status files, the indexing job and cleanup.
 
-A finished upload can be marked as part of the PDF bank (`python -m ingest.upload --bank add ID ...`): it stays listed
-with the filings and cannot be removed from the UI or the API. Like every upload it is searched only when pinned.
+An uploaded PDF is a document like any other. Its id is made from its title (``Bitcoin whitepaper`` becomes
+``Bitcoin_whitepaper``, the way a filing is ``AMD_2022_10K``), so the PDF is stored as pdfs/Bitcoin_whitepaper.pdf and its
+parsed JSON, page images and status follow the same names. The API stores the PDF and starts this job in its own
+process (Docling is memory heavy, so it must not share the API process):
 
-The API stores the PDF in object storage as pdfs/UPLOAD_<hex>.pdf and starts this job in its own process (Docling
-is memory heavy, so it must not share the API process):
-
-    python -m ingest.upload UPLOAD_ab12cd34ef56
+    python -m ingest.upload Bitcoin_whitepaper
 
 The job runs the same steps as the filings: parse -> section tree, chunks and embeddings -> Postgres -> Haiku
-summaries. Progress goes to uploads/<doc_id>.json in storage, which the API serves. An uploaded document is searched
-only when a chat names it in doc_filter; it never joins the shared corpus.
+summaries. Progress goes to uploads/<doc_id>.json in storage, which the API serves. A question with nothing pinned
+searches the evaluation filings only (ingest/corpus.py); a document of yours is searched when you pin it. Any
+document except those filings can be removed.
 """
 from __future__ import annotations
 
 import argparse
 import asyncio
+import itertools
 import json
 import re
 import time
-import uuid
+import unicodedata
 from pathlib import Path
 
 import config
+from ingest.corpus import CORPUS_IDS
 from rag.storage import STATUS_PREFIX, NotFound, pages_prefix, parsed_key, pdf_key, status_key, store
 
 TERMINAL = ("ready", "failed")
@@ -33,12 +35,14 @@ class UploadError(ValueError):
     """The PDF was refused; the message is safe to show to the user."""
 
 
-def new_doc_id() -> str:
-    return f"{config.UPLOAD_PREFIX}{uuid.uuid4().hex[:12]}"
-
-
-def is_upload_id(doc_id: str) -> bool:
-    return re.fullmatch(re.escape(config.UPLOAD_PREFIX) + r"[0-9a-f]{12}", doc_id) is not None
+def new_doc_id(title: str) -> str:
+    """A storage-safe id from the title ('Bitcoin whitepaper (technical)' -> 'Bitcoin_whitepaper_technical'); a number is
+    appended when the id is taken, by a filing or by another upload (compared ignoring case: a local disk may not tell
+    'Bitcoin' from 'bitcoin')."""
+    ascii_title = unicodedata.normalize("NFKD", title).encode("ascii", "ignore").decode()
+    base = re.sub(r"[^A-Za-z0-9]+", "_", ascii_title).strip("_")[:80].strip("_") or "document"
+    taken = {d.lower() for d in CORPUS_IDS} | {k.removeprefix(STATUS_PREFIX).removesuffix(".json").lower() for k in store().list(STATUS_PREFIX)}
+    return next(c for c in itertools.chain([base], (f"{base}_{n}" for n in itertools.count(2))) if c.lower() not in taken)
 
 
 def clean_title(filename: str | None) -> str:
@@ -81,18 +85,6 @@ def read_status(doc_id: str) -> dict | None:
         return None
 
 
-def list_ready() -> list[dict]:
-    """Finished uploads, newest first: what a UI offers again after a reload."""
-    found = []
-    for key in store().list(STATUS_PREFIX):
-        doc_id = key.removeprefix(STATUS_PREFIX).removesuffix(".json")
-        st = read_status(doc_id) if is_upload_id(doc_id) else None
-        if st and st.get("stage") == "ready":
-            found.append(st)
-    found.sort(key=lambda s: s.get("created", 0), reverse=True)
-    return [{"doc_id": s["doc_id"], "title": s.get("title"), "pages": s.get("pages"), "kept": bool(s.get("kept"))} for s in found]
-
-
 def write_status(doc_id: str, **fields) -> dict:
     """Merge fields into the status object (one PUT, so a reader never sees half of it)."""
     st = read_status(doc_id) or {"doc_id": doc_id, "created": time.time()}
@@ -113,11 +105,10 @@ def delete_index(doc_id: str) -> None:
     store().delete_prefix(pages_prefix(doc_id))
 
 
-def delete_upload(doc_id: str) -> None:
-    """Remove an uploaded document completely: database rows, PDF, parsed JSON, page images, status, log."""
-    assert is_upload_id(doc_id), doc_id
-    if (read_status(doc_id) or {}).get("kept"):
-        raise UploadError("This PDF is part of the PDF bank and cannot be removed.")
+def delete_document(doc_id: str) -> None:
+    """Remove a document completely: database rows, PDF, parsed JSON, page images, status, log. The evaluation filings stay."""
+    if doc_id in CORPUS_IDS:
+        raise UploadError("This document is part of the evaluation corpus and cannot be removed.")
     delete_index(doc_id)
     store().delete(pdf_key(doc_id))
     store().delete(status_key(doc_id))
@@ -172,19 +163,5 @@ def run_job(doc_id: str) -> None:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("doc_id", nargs="+")
-    ap.add_argument("--bank", choices=["add", "remove"], help="mark finished uploads as part of the PDF bank (or take them out) instead of indexing")
-    a = ap.parse_args()
-    bad = [d for d in a.doc_id if not is_upload_id(d)]
-    if bad:
-        raise SystemExit(f"not an upload id: {bad[0]}")
-    if a.bank:
-        for d in a.doc_id:
-            if (read_status(d) or {}).get("stage") != "ready":
-                raise SystemExit(f"{d} is not a finished upload")
-            write_status(d, kept=a.bank == "add")
-            print(f"{d}: {'in' if a.bank == 'add' else 'out of'} the PDF bank")
-    elif len(a.doc_id) != 1:
-        raise SystemExit("index one upload at a time")
-    else:
-        run_job(a.doc_id[0])
+    ap.add_argument("doc_id")
+    run_job(ap.parse_args().doc_id)

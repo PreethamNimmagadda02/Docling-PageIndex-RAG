@@ -1,8 +1,5 @@
 from rag.tree.outline import heading_path, outline_for_prompt
-
-
-def node(nid, title, s, e, kids=()):
-    return {"node_id": nid, "title": title, "start_index": s, "end_index": e, "nodes": list(kids), "summary": ""}
+from tests.fakes import node
 
 
 def big_tree():

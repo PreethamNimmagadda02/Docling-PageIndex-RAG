@@ -7,15 +7,14 @@ from __future__ import annotations
 import argparse
 import csv
 import json
-import os
 from pathlib import Path
 
 import numpy as np
 
 import config
 
-RUNS = Path(os.environ.get("RAG_RUNS_DIR") or config.ROOT / "eval" / "runs")
-RESULTS = Path(os.environ.get("RAG_RESULTS_DIR") or config.ROOT / "eval" / "results")
+RUNS = config.ROOT / "eval" / "runs"
+RESULTS = config.ROOT / "eval" / "results"
 
 
 def paired_bootstrap(a, b, n: int = 10_000, seed: int = 0):

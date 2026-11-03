@@ -1,5 +1,5 @@
-"""Hybrid search: top-50 by vector distance + top-50 by keyword rank, fused with RRF (spec SQL),
-with an optional doc_id filter. No filter = every corpus document (user uploads are only searched when named)."""
+"""Hybrid search: top-50 by vector distance + top-50 by keyword rank, fused with RRF (spec SQL), over the given
+documents (default: the evaluation filings; a document of yours is searched when you name it)."""
 from __future__ import annotations
 
 import re
@@ -7,17 +7,18 @@ from dataclasses import dataclass
 
 import config
 from ingest.chunk_embed import embed_query
+from ingest.corpus import CORPUS_IDS
 from rag.db import connect
 
 HYBRID_SQL = """
 WITH v AS (
   SELECT chunk_id, row_number() OVER (ORDER BY embedding <=> %(emb)s, chunk_id) AS r
-  FROM chunks WHERE ((%(docs)s::text[] IS NULL AND doc_id NOT LIKE '{upload}') OR doc_id = ANY(%(docs)s::text[]))
+  FROM chunks WHERE doc_id = ANY(%(docs)s::text[])
   ORDER BY embedding <=> %(emb)s, chunk_id LIMIT %(k)s
 ), k AS (
   SELECT c.chunk_id, row_number() OVER (ORDER BY ts_rank(c.tsv, q) DESC, c.chunk_id) AS r
   FROM chunks c, websearch_to_tsquery('english', %(q)s) AS q
-  WHERE c.tsv @@ q AND ((%(docs)s::text[] IS NULL AND c.doc_id NOT LIKE '{upload}') OR c.doc_id = ANY(%(docs)s::text[]))
+  WHERE c.tsv @@ q AND c.doc_id = ANY(%(docs)s::text[])
   ORDER BY ts_rank(c.tsv, q) DESC, c.chunk_id LIMIT %(k)s
 ), fused AS (
   SELECT chunk_id, sum(1.0 / (%(rrf)s + r)) AS score
@@ -26,7 +27,7 @@ WITH v AS (
 )
 SELECT c.chunk_id, c.doc_id, c.node_id, c.pages, c.text, f.score
 FROM fused f JOIN chunks c USING (chunk_id) ORDER BY f.score DESC, c.chunk_id
-""".replace("{upload}", config.UPLOAD_LIKE.replace("%", "%%"))  # %% = a literal % in a psycopg query
+"""
 
 
 @dataclass
@@ -53,8 +54,9 @@ def prepare(conn) -> None:
 
 def hybrid_search(question: str, doc_ids: list[str] | None = None, top: int = config.HYBRID_TOP) -> list[Hit]:
     emb = embed_query(question)
+    docs = list(doc_ids or CORPUS_IDS)
     with connect() as conn:
         prepare(conn)
-        rows = conn.execute(HYBRID_SQL, {"emb": emb, "q": _or_query(question), "docs": doc_ids,
+        rows = conn.execute(HYBRID_SQL, {"emb": emb, "q": _or_query(question), "docs": docs,
                                          "k": config.HYBRID_K, "top": top, "rrf": config.RRF_K}).fetchall()
     return [Hit(r[0], r[1], r[2], r[3], r[4], float(r[5])) for r in rows]

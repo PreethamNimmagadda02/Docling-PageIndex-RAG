@@ -63,9 +63,7 @@ def heading_path(structure: list, node_id: str | None = None, page: int | None =
                 return t
             if node_id is None and page is not None and n["start_index"] <= page <= n["end_index"]:
                 return rec(n.get("nodes", []), t) or t
-            if node_id is not None:
-                r = rec(n.get("nodes", []), t)
-                if r:
-                    return r
+            if node_id is not None and (r := rec(n.get("nodes", []), t)):
+                return r
         return None
     return " › ".join(rec(structure, []) or [])

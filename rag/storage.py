@@ -74,17 +74,13 @@ class Store(ABC):
     def download(self, key: str, dest: Path) -> None: ...
 
     @abstractmethod
-    def size(self, key: str) -> int | None:
-        """Size in bytes, or None when the key does not exist."""
+    def exists(self, key: str) -> bool: ...
 
     @abstractmethod
     def list(self, prefix: str = "") -> list[str]: ...
 
     @abstractmethod
     def delete(self, key: str) -> None: ...
-
-    def exists(self, key: str) -> bool:
-        return self.size(key) is not None
 
     def delete_prefix(self, prefix: str) -> None:
         for key in self.list(prefix):
@@ -115,11 +111,7 @@ class LocalStore(Store):
         return p
 
     def put_file(self, key, path):
-        dest = self._path(key)
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        tmp = dest.with_name(dest.name + ".part")
-        tmp.write_bytes(Path(path).read_bytes())
-        tmp.replace(dest)
+        self.put_bytes(key, Path(path).read_bytes())
 
     def put_bytes(self, key, data):
         dest = self._path(key)
@@ -137,9 +129,8 @@ class LocalStore(Store):
     def download(self, key, dest):
         Path(dest).write_bytes(self.get_bytes(key))
 
-    def size(self, key):
-        p = self._path(key)
-        return p.stat().st_size if p.is_file() else None
+    def exists(self, key):
+        return self._path(key).is_file()
 
     def list(self, prefix=""):
         base = self.root.resolve()
@@ -206,13 +197,14 @@ class S3Store(Store):
                 raise NotFound(key) from None
             raise
 
-    def size(self, key):
+    def exists(self, key):
         from botocore.exceptions import ClientError
         try:
-            return self.client.head_object(Bucket=self.bucket, Key=key)["ContentLength"]
+            self.client.head_object(Bucket=self.bucket, Key=key)
+            return True
         except ClientError as e:
             if self._missing(e):
-                return None
+                return False
             raise
 
     def list(self, prefix=""):
@@ -257,12 +249,9 @@ def reset() -> None:
 
 
 if __name__ == "__main__":
-    cmd, args = (sys.argv[1] if len(sys.argv) > 1 else "ls"), sys.argv[2:]
+    cmd, args = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
     s = store()
-    if cmd == "ls":
-        keys = s.list(args[0] if args else "")
-        print("\n".join(keys[:200]) + (f"\n... {len(keys)} keys" if len(keys) > 200 else f"\n{len(keys)} keys"))
-    elif cmd == "exists":
+    if cmd == "exists":
         sys.exit(0 if s.exists(args[0]) else 1)
     elif cmd == "put":
         s.put_file(args[0], Path(args[1]))

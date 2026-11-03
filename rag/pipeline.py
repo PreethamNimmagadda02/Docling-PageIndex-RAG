@@ -10,14 +10,15 @@ import asyncio
 import threading
 import time
 from functools import lru_cache
+from itertools import zip_longest
 
 import config
-from ingest.load import doc_title
 from rag import llm
 from rag.db import connect
 from rag.generate.answer import generate, rewrite
 from rag.generate.assemble import assemble, hits_to_evidence
 from rag.generate.citations import check_citations
+from rag.profiles import Profile, profile_for
 from rag.retrieval.doc_select import corpus_docs, select_docs
 from rag.retrieval.hybrid import hybrid_search
 from rag.retrieval.shortlist import shortlist
@@ -35,7 +36,7 @@ _model_lock = threading.Lock()  # embedding / reranker models are shared across 
 def _doc_meta() -> dict[str, DocHit]:
     with connect() as conn:
         rows = conn.execute("SELECT doc_id, title, num_pages FROM documents").fetchall()
-    return {d: DocHit(doc_id=d, title=t, doc_type=doc_title(d)[1], pages=n or 0) for d, t, n in rows}
+    return {d: DocHit(doc_id=d, title=t, pages=n or 0) for d, t, n in rows}
 
 
 def doc_meta(need: list[str] | tuple = ()) -> dict[str, DocHit]:
@@ -61,19 +62,15 @@ def _rerank(q: str, hits: list):
 
 
 def interleave(lists: list[list]) -> list:
-    """Round-robin across documents so one filing cannot use up the context budget."""
-    out, i = [], 0
-    while any(i < len(x) for x in lists):
-        out.extend(x[i] for x in lists if i < len(x))
-        i += 1
-    return out
+    """Round-robin across documents so one document cannot use up the context budget."""
+    return [x for row in zip_longest(*lists) for x in row if x is not None]
 
 
 def hint_pages(hits: list, doc_id: str, n: int = 6) -> list[int]:
     return list(dict.fromkeys(p for h in hits if h.doc_id == doc_id for p in h.pages))[:n]
 
 
-async def deep_path(q: str, hits: list, history, doc_filter, trace: dict) -> list[Evidence]:
+async def deep_path(q: str, hits: list, history, doc_filter, trace: dict, profile: Profile) -> list[Evidence]:
     ranked = shortlist(hits)
     if doc_filter:  # a document the user (or the document selector) picked skips the shortlist step
         hint_map = dict(ranked)
@@ -92,7 +89,7 @@ async def deep_path(q: str, hits: list, history, doc_filter, trace: dict) -> lis
     if errors:
         trace["tree_errors"] = errors
     tree_ev = interleave([r.evidence for r in results])  # shortlist order, round-robin
-    return tree_ev + (await asyncio.to_thread(statement_evidence, docs) if config.STATEMENTS else [])
+    return tree_ev + (await asyncio.to_thread(statement_evidence, docs) if profile.statements and config.STATEMENTS else [])
 
 
 async def answer(question: str, history: list[dict] | None = None, doc_filter: list[str] | None = None,
@@ -111,9 +108,10 @@ async def answer(question: str, history: list[dict] | None = None, doc_filter: l
         sel = await select_docs(q)
         trace["doc_select"] = {"doc_ids": sel.doc_ids, "confidence": sel.confidence}
         pinned = sel.doc_ids or None
+    profile = profile_for(pinned)  # the shared filings keep their evaluated wording; any upload gets the general one
     router = HaikuRouter()
     route_task = None
-    if system == "C" and pinned:  # the filing is known: route concurrently with the search
+    if system == "C" and pinned:  # the document is known: route concurrently with the search
         meta = doc_meta(pinned)
         route_task = asyncio.create_task(router.route(q, [meta[d] for d in pinned if d in meta]))
     hits = await asyncio.to_thread(_search, q, pinned or corpus_docs())
@@ -149,15 +147,17 @@ async def answer(question: str, history: list[dict] | None = None, doc_filter: l
             # (reranking runs while the agents work, so it adds no latency).
             chunk_task = None if evidence else asyncio.create_task(asyncio.to_thread(
                 lambda: hits_to_evidence(_rerank(q, hits))))
-            tree_ev = await deep_path(q, hits, history, pinned, trace)
+            tree_ev = await deep_path(q, hits, history, pinned, trace, profile)
             chunk_ev = evidence if evidence else (await chunk_task if chunk_task else [])
             evidence = tree_ev + chunk_ev
         else:
-            evidence = await deep_path(q, hits, history, pinned, trace)
+            evidence = await deep_path(q, hits, history, pinned, trace, profile)
+            if not evidence and trace.get("tree_errors"):   # every agent failed: report that, not a misleading "the document does not say"
+                raise RuntimeError(f"tree search failed: {next(iter(trace['tree_errors'].values()))}")
 
     budget = config.CONTEXT_TOKEN_BUDGET + (config.STATEMENTS_BUDGET if any(e.source == "statements" for e in evidence) else 0)
     context, included = await asyncio.to_thread(assemble, evidence, budget)
-    r = await generate(q, context, on_text=lambda t: emit("token", t))
+    r = await generate(q, context, profile, on_text=lambda t: emit("token", t))
     trace["answer_stop_reason"] = r.stop_reason  # "max_tokens" = truncated answer
     cites = await asyncio.to_thread(check_citations, r.text, included)
     retrieved = list(dict.fromkeys((e.doc_id, e.page) for e in evidence))

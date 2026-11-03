@@ -2,21 +2,14 @@
 __pycache__/
 *.pyc
 .env
-data/pdfs/
-data/parsed/
-data/pages/
-data/cache/
-data/financebench/*.jsonl
+data/
 logs/
 .superpowers/
 .remember/
 .pytest_cache/
 eval/runs/
 *.egg-info/
-data/text/
 .worktrees/
-data/uploads/
-data/store/
 
 # graphify: keep machine-specific working files out of git (graph.json, graph.html, GRAPH_REPORT.md, cost.json are committed)
 graphify-out/.graphify_*

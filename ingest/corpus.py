@@ -41,3 +41,5 @@ V3_DOC_IDS = [
     "NIKE_2018_10K", "NIKE_2019_10K", "NIKE_2021_10K", "NIKE_2023_10K", "PAYPAL_2022_10K", "PEPSICO_2021_10K",
     "PEPSICO_2023_8K_dated-2023-05-05", "WALMART_2018_10K", "WALMART_2019_10K", "WALMART_2020_10K",
 ]
+
+CORPUS_IDS = DOC_IDS + FRESH_DOC_IDS + V3_DOC_IDS   # the 84 filings every version was evaluated on; they cannot be removed

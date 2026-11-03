@@ -55,19 +55,12 @@ def walk_nodes(nodes: list, depth: int = 0) -> Iterator[tuple[int, dict]]:
         yield from walk_nodes(n.get("nodes", []), depth + 1)
 
 
-def page_map(doc: DoclingDocument, window_tokens: int = 800) -> dict[str, int]:
-    """Item ref -> page. Real pages where Docling records them (PDF, images);
-    virtual pages of about window_tokens, in reading order, for DOCX, HTML, email."""
-    paginated = doc.num_pages() > 0
-    pages, page, used = {}, 1, 0
+def page_map(doc: DoclingDocument) -> dict[str, int]:
+    """Item ref -> page, from the page Docling records for each item (the previous item's page when it has none)."""
+    pages, page = {}, 1
     for item, _ in doc.iterate_items():
-        if paginated:
-            prov = getattr(item, "prov", None)
-            page = prov[0].page_no if prov else page
-        else:
-            used += len(getattr(item, "text", "") or "") // 4  # rough token count
-            if used > window_tokens:
-                page, used = page + 1, 0
+        prov = getattr(item, "prov", None)
+        page = prov[0].page_no if prov else page
         pages[item.self_ref] = page
     return pages
 
@@ -123,14 +116,7 @@ def docling_to_pageindex(doc: DoclingDocument) -> dict:
         stack.append((h["level"], node))
 
     nest_numbered(root)
-    leaves = [n for _, n in walk_nodes(root) if not n["nodes"]]
-    quality: dict[str, Any] = {
-        "n_heads": len(heads),
-        "depth": max((d for d, _ in walk_nodes(root)), default=-1) + 1,
-        "max_leaf_share": round(max(((n["end_index"] - n["start_index"] + 1) / last_page for n in leaves),
-                                    default=1.0), 3),
-        "fallback": None, "split_leaves": 0,
-    }
+    quality: dict[str, Any] = {"fallback": None}
 
     if len(heads) < MIN_HEADS and last_page > 3:
         # No usable headings: page-window nodes, items mapped by page.
@@ -153,7 +139,6 @@ def docling_to_pageindex(doc: DoclingDocument) -> dict:
             if n["nodes"] or span <= config.LEAF_SPLIT_PAGES or toks <= config.LEAF_SPLIT_TOKENS:
                 continue
             n["nodes"] = _window_nodes(n["start_index"], n["end_index"], n["node_id"] + ".", n["title"])
-            quality["split_leaves"] += 1
             by_page = {p: c["node_id"] for c in n["nodes"] for p in range(c["start_index"], c["end_index"] + 1)}
             for ref, nid in list(item_node.items()):
                 if nid == n["node_id"] and ref not in head_refs:

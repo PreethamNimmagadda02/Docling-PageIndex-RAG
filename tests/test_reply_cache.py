@@ -62,7 +62,7 @@ def test_a_redis_outage_degrades_to_a_miss_with_one_warning(capsys):
         c.ping()
 
 
-def test_factory_follows_the_configuration(tmp_path, monkeypatch):
+def test_factory_follows_the_configuration(monkeypatch):
     assert isinstance(reply_cache.cache(), FileCache)                 # conftest selects the file cache for tests
     monkeypatch.setattr(config, "CACHE_BACKEND", "bogus")
     reply_cache.reset()

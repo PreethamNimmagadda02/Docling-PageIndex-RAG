@@ -6,8 +6,10 @@ CREATE TABLE IF NOT EXISTS documents (
   s3_key      text NOT NULL,            -- original PDF (local path in this build)
   num_pages   int,
   description text,                     -- written by Haiku during ingestion
-  tree        jsonb NOT NULL            -- PageIndex-format tree from the adapter
+  tree        jsonb NOT NULL,           -- PageIndex-format tree from the adapter
+  created_at  timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE documents ADD COLUMN IF NOT EXISTS created_at timestamptz NOT NULL DEFAULT now();
 
 CREATE TABLE IF NOT EXISTS pages (
   doc_id    text REFERENCES documents,

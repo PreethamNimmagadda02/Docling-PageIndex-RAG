@@ -6,8 +6,6 @@ makes evaluation reruns free. Two backends:
 
 A broken cache must never break an answer, so a Redis error on get or put is a warning and the call goes through
 uncached; evaluation runs check the cache first (`ping`), because a silent miss there means paying again.
-
-    python -m rag.reply_cache stats
 """
 from __future__ import annotations
 
@@ -120,12 +118,3 @@ def reset() -> None:
     with _lock:
         _cache = None
 
-
-if __name__ == "__main__":
-    cmd = sys.argv[1] if len(sys.argv) > 1 else "stats"
-    if cmd == "stats":
-        c = cache()
-        c.ping()
-        print(f"{config.CACHE_BACKEND} cache: {c.count()} replies")
-    else:
-        sys.exit(__doc__)

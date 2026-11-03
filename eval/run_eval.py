@@ -75,7 +75,6 @@ def main():
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--no-rerank", action="store_true")
     ap.add_argument("--concurrency", type=int, default=4)
-    ap.add_argument("--limit", type=int)
     ap.add_argument("--tag", default="", help="run-name suffix, e.g. v3a -> C-v3a_tune")
     ap.add_argument("--no-cache", action="store_true", help="ignore cached LLM replies (real latency; spends again)")
     a = ap.parse_args()
@@ -93,8 +92,6 @@ def main():
         llm.CACHE_READ = False
     split = "smoke" if a.smoke else a.split
     qs = load_questions(None if a.smoke else a.split, smoke=a.smoke)
-    if a.limit:
-        qs = qs[: a.limit]
     RUNS.mkdir(parents=True, exist_ok=True)
     name = run_name(a.system, split, config.RERANK, a.tag)
     out = RUNS / f"{name}.jsonl"

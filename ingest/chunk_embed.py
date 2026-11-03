@@ -25,11 +25,9 @@ def _chunker():
 
 @lru_cache(maxsize=1)
 def embedder():
-    import torch
     from sentence_transformers import SentenceTransformer
 
-    device = "mps" if torch.backends.mps.is_available() else "cpu"
-    return SentenceTransformer(config.EMBED_MODEL, device=device)
+    return SentenceTransformer(config.EMBED_MODEL)
 
 
 def chunk_document(doc: DoclingDocument, item_node: dict[str, str]) -> list[dict]:

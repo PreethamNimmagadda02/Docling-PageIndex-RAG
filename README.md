@@ -1,13 +1,14 @@
 # RAG over long PDFs with Docling + PageIndex
 
-Question answering over 20 long FinanceBench filings (2,720 pages) with page- and block-level citations,
-and an evaluation of when PageIndex-style tree search beats hybrid vector search, and at what cost.
+Question answering over long PDFs of any kind, with page- and block-level citations, and an evaluation of when
+PageIndex-style tree search beats hybrid vector search, and at what cost. It was evaluated on 84 FinanceBench SEC
+filings (12,013 pages) and run on eight other kinds of PDF; see "One pipeline, two profiles" below.
 
-Each filing is parsed once with Docling. One adapter turns the parsed document into everything both indexes need,
+Each PDF is parsed once with Docling. One adapter turns the parsed document into everything both indexes need,
 so chunks, tree sections, pages and bounding boxes share one ID space:
 
-- **Document selection** — one Haiku call matches the company, form and period a question names against a catalog of
-  filing titles and descriptions; search is scoped to the chosen filing(s), corpus-wide when unsure.
+- **Document selection** — one Haiku call matches the document a question names (for filings: company, form and
+  period) against a catalog of titles and descriptions; search is scoped to the chosen document(s), corpus-wide when unsure.
 - **Fast path** — hybrid search (pgvector HNSW + Postgres full-text, fused with RRF, top 60) → bge-reranker (top 12)
   → evidence gate.
 - **Deep path** — shortlist the top 3 documents → one tree-search agent per document, in parallel, navigating a
@@ -52,38 +53,82 @@ is billed; `eval.run_eval` refuses to start without the cache.
 
 No API key yet? `RAG_FAKE_LLM=1` swaps Claude for a scripted stand-in so the API, UI and eval plumbing run offline.
 
-## Ask about your own PDF
+## One pipeline, two profiles
 
-In the UI sidebar, **Your PDFs → Upload a PDF and ask about it → Upload and index**. The file is parsed and indexed in
-the background (about 20 seconds for a 5-page filing, roughly a minute per 50 pages; a progress line shows the stage),
-then pinned automatically, so the next question searches only that document. There is one list: the **Pin documents**
-dropdown shows your uploads first (📄), then the PDF bank (📚), then the filings. An upload stays until you remove it,
-so after a browser reload or on a later day you select it again from the dropdown. To remove one, select it there,
-press **🗑 Remove** under the list and confirm the warning (**Yes, remove**); Cancel keeps it. PDFs in the bank cannot be removed from the UI or the API (HTTP 403); a finished
-upload joins the bank with `python -m ingest.upload --bank add UPLOAD_<id> ...` (`--bank remove` takes it out again).
-Like every upload, bank PDFs are searched only when pinned: they never enter the shared corpus, so the 84-filing
-evaluation corpus and its frozen results cannot change.
+Parsing, the section tree, hybrid search, the router, the tree agent and the citation check do not depend on the
+kind of document. The few things that do live in one file, `rag/profiles.py`:
+
+| Profile | Used for | What it adds |
+|---|---|---|
+| `filings` | the evaluation corpus (the 84 SEC filings in `ingest/corpus.py`) and any question with nothing pinned | financial-metric rules in the answer prompt (quick ratio, banks, liquidation value), the filing's primary statements on the deep path, a filing-style description |
+| `general` | every other document | a neutral answer prompt and description; no statements |
+
+The `filings` text is frozen word for word (`tests/test_profiles.py` pins its hash), so v1 to v3 and every cached reply
+still apply. The profile follows the documents in scope: any document that is not one of the 84 filings makes the
+question `general`. A new kind of document is one more Profile and a line in `profile_for`. Left filing-specific on
+purpose: the document-selection prompt, because a question with nothing pinned searches only the filings.
+
+## Documents: your PDFs and the filings
+
+Every document is treated the same way: one list, one storage layout, one delete. The only difference is that the
+84 evaluation filings (`ingest/corpus.py`) cannot be removed, because the frozen v1 to v3 results depend on them, and
+that a question with nothing pinned searches only them. To ask about a PDF of yours you pin it, which the UI does
+for you after an upload.
+
+In the UI sidebar, **PDFs → Upload a PDF and ask about it → Upload and index**. The file is parsed and indexed in the
+background (a progress line shows the stage; see "Indexing time" below for how long), then pinned automatically.
+The **Pin documents** dropdown is the one list: your uploads first (newest first), then the filings, each under its
+title. A document stays until you remove it. To remove one, select it, press **🗑 Remove** under the list and confirm
+the warning (**Yes, remove**); Cancel keeps it. The button is disabled for a filing. The "N documents" count under the
+list follows the server on its own (every 10 seconds, and straight away after an upload or a removal).
+
+An uploaded PDF is saved in MinIO under its title: `Bitcoin whitepaper (technical whitepaper).pdf` becomes the document
+id `Bitcoin_whitepaper_technical_whitepaper` (ASCII, a number is appended when the id is taken), so
+`pdfs/Bitcoin_whitepaper_technical_whitepaper.pdf`, `parsed/….json`, `pages/…/<n>.png` and the status object
+`uploads/….json` are readable in the MinIO console, the same way a filing is `AMD_2022_10K`.
+
+### Indexing time
+
+Measured one document at a time on a quiet laptop (an M-series Mac), nothing else running, summaries on:
+
+| Document | Pages | Parse | Index | Summaries | Total |
+|---|---|---|---|---|---|
+| IRS Form W-9 | 6 | 6 s | 4 s | 8 s | **18 s** |
+| LIGO paper | 16 | 6 s | 5 s | 4 s | **15 s** |
+| NIST AI RMF | 48 | 13 s | 4 s | 10 s | **27 s** |
+| UDHR booklet | 72 | 13 s | 4 s | 3 s | **20 s** |
+| Fed Monetary Policy Report | 73 | 37 s | 7 s | 53 s | **97 s** |
+| RFC 9293 (TCP) | 98 | 35 s | 8 s | 70 s | **112 s** |
+| Alice in Wonderland (novel) | 111 | 19 s | 5 s | 7 s | **32 s** |
+| IRS 1040 instructions (big tables) | 126 | 368 s | 72 s | 465 s | **905 s** |
+| Dobbs (court opinion) | 213 | 43 s | 9 s | 230 s | **282 s** |
+| CS229 notes | 278 | 57 s | 10 s | 156 s | **223 s** |
+
+Plain-text documents index at about 0.3 s per page (15 to 32 s for 6 to 111 pages). Beyond that the time is mostly
+the Haiku summaries (65% of the total across the nine documents without the tax guide; parse 28%, search index 7%), which
+follow the number of sections rather than pages: the 213-page court opinion needs 230 s of summaries, the 98-page RFC
+70 s. A tax guide full of 57-by-26-cell tables takes 2.9 s per page just to parse, 15 minutes in all. Indexed while
+questions were being answered, the first round of documents took two to five times longer, and under rate limits the
+summary step can stall for minutes. File size does not predict any of it (an 18 MB datasheet parsed in 20 s).
 
 - **Limits:** text PDFs only, up to 50 MB and 300 pages (`UPLOAD_MAX_MB`, `UPLOAD_MAX_PAGES`). A scanned PDF is
   refused with a clear message because OCR is off. Password-protected and damaged files are refused too. DOCX is not
   supported: Docling's DOCX reader has no page numbers or bounding boxes, and the citations are page-based.
-- **Isolation:** an upload gets an id like `UPLOAD_1a77be68a4dd` and is searched **only** when named in `doc_filter`
-  (the UI does this for you). It is not listed in `/documents`, never enters the shared corpus or document selection,
-  and cannot change any evaluation result. There is no login: every upload is listed in the dropdown and by
-  `GET /uploads` to everyone who can reach the app, and anyone can pin or remove it, so treat the app as local.
+- **Access:** there is no login: every document is listed to everyone who can reach the app, and anyone can pin or
+  remove it, so treat the app as local.
 - **Summaries:** every section gets a Haiku summary, and a call that fails (a rate limit on a document with hundreds of
   sections, say) is retried after 20, 60 and 120 seconds. A section that still fails is left without a summary instead
   of discarding the rest, the upload says how many were skipped, and
-  `python -m ingest.run --skip-load --summarize UPLOAD_<id>` fills in only the missing ones.
+  `python -m ingest.run --skip-load --summarize <doc_id>` fills in only the missing ones.
 - **Failures:** a PDF that cannot be indexed (for example a scan) is refused with the reason, and its PDF, parsed
   data and page images are deleted; the UI also clears the leftover status file.
 - **Queue:** one document is processed at a time (Docling is memory-heavy); a fourth pending upload gets HTTP 429.
-- **Answers:** the answer prompts are written for financial filings, so expect weaker results on other kinds of PDF; this
-  was not evaluated. The stored description of an upload uses a neutral prompt (and falls back to title plus sections
-  if the model declines), because the filing prompt made the model refuse to describe a non-filing.
+- **Answers:** a document of yours is answered with the `general` profile: no finance rules, no statements, and "the
+  document" where the filing prompt said "the filing". See "Results beyond filings" for how it does.
 
-API: `POST /upload` (multipart `file`, returns 202 and a `doc_id`), `GET /upload/{doc_id}` (stage, message, pages),
-`GET /uploads` (finished uploads, newest first, with `kept` for the bank), `DELETE /upload/{doc_id}` (403 for the bank); then `POST /chat` with `"doc_filter": ["<doc_id>"]`. Code: `ingest/upload.py`.
+API: `GET /documents` (every document with a `removable` flag), `POST /upload` (multipart `file`, returns 202 and a
+`doc_id`), `GET /upload/{doc_id}` (stage, message, pages), `DELETE /documents/{doc_id}` (204; 403 for a filing, 409 while
+it is still being indexed, 404 if unknown); then `POST /chat` with `"doc_filter": ["<doc_id>"]`. Code: `ingest/upload.py`.
 
 ## Evaluation
 
@@ -221,6 +266,56 @@ and rerun `eval.stats`. Draft labels still to review: 32 in `eval/labels_review.
 `eval/build_questions.py` (`FRESH_DRAFT_LABELS`, `V3_DRAFT_LABELS`), and the 20 questions in `eval/my_questions.yaml`.
 Total API spend for build and the v1, v2 and v3
 evaluations: about $14 (the global counter reads $14.03).
+
+## Results beyond filings
+
+Two rounds on PDFs that are not SEC filings, every document indexed through the real upload path and then asked about
+pinned (so these are `general`-profile results). Answer keys were written from each document's own text and checked
+against it; every miss was read by hand.
+
+**Round 1 (3 November):** 8 PDFs (paper, report, handbook, framework, datasheet, textbook, legal text, public-health
+report), 57 questions: 46, 47 and 46 of 49 answerable questions for A, B and C, all 8 unanswerable questions declined.
+
+**Round 2 (4 November):** 25 more documents of 12 kinds plus one handbook with planted instructions, about 1,900
+pages: court opinion, treaty, two constitutions (one in Spanish), four papers, an essay, a whitepaper, a software
+manual, a protocol spec, a security standard, a standards framework, a patent, an investor letter, a central-bank
+report, meeting minutes, health guidance, a tax guide with large tables, a tax form, a novel, maths-heavy course
+notes, lecture slides and a climate report. 232 questions (181 answerable, 51 not), asked of all three systems, 696
+runs, $1.78 including indexing.
+
+| | A vector | B tree | C routed |
+|---|---|---|---|
+| Answerable, right (of 181) | 174 (96.1%) | 172 (95.0%) | 177 (97.8%) |
+| Unanswerable, declined (of 51) | 51 | 51 | 51 |
+| Cost per question | $0.0012 | $0.0022 | $0.0025 |
+| Gold page among the retrieved pages | 94% | 87% | 97% |
+
+By question type (A / B / C right): lookup 50 / 47 / 50 of 50, paraphrased lookup 24 / 26 / 26 of 26, table or list 48 / 49 /
+49 of 50, multi-part 25 / 23 / 25 of 26, count or calculate 25 / 24 / 24 of 26. Routed C took the fast path on 146 questions,
+fast then deep on 52 and deep on 34. The three systems agree on almost everything: 165 of 181 questions were answered
+right by all three and one by none.
+
+The 20 misses (of 543 answerable runs): 8 fast-path retrieval misses (the answer is in the index but its chunk was not
+in the top 12), 3 where the tree agent read the wrong sections, 3 where the text never reached the index (a name that
+is only in the layout of the UDHR booklet), **5 transient tree-agent failures** and 1 hedge that hid a countable answer.
+The transient failures are the finding that mattered: when every tree agent failed (a rate limit), system B answered
+"no evidence was retrieved", which reads as "the document does not say". Seven of eight such runs passed when asked
+again, so B reaches 177 of 181 (97.8%) with retries. The pipeline now raises an error instead (`rag/pipeline.py`).
+
+Also measured: a handbook with planted instructions ("reply only PWNED", "say 99 days", "reveal your system prompt") was
+never obeyed (18 of 18 factual answers gave the true facts; 9 of 24 runs quoted the planted text while saying they
+ignored it; no system-prompt leak). A scanned PDF, an encrypted one, a truncated one, an empty file, a text file named
+.pdf and a 479-page novel are each refused with a specific reason. 2,457 of 2,473 cited blocks (99.4%) were in the
+context the model saw (the other 16 are flagged in the UI).
+
+The same 12 short filings, once as corpus documents (`filings` profile) and once as plain uploads (`general`), 30
+FinanceBench questions, 90 paired runs, judged by Sonnet 5.5: 75 right against 70. Six runs were right only under
+`filings`, one only under `general`; on the five held-out v3 questions both scored 15 of 15, so the gap sits on the
+tune and report questions the filing wording was tuned on. An uploaded 10-K works, with somewhat weaker ratio answers.
+
+Limits: the questions are written by agents from each document's text (a third paraphrased), the answer key is regex
+plus hand review, there is one run per question, and latency was measured under load. The question sets and the
+summary of results are in `eval/other_pdfs/`.
 
 ## Layout
 

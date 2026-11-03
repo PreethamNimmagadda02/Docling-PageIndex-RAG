@@ -1,14 +1,12 @@
 import asyncio
+from contextlib import nullcontext
+from unittest.mock import MagicMock
 
 import pytest
 
 from ingest.summarize import section_texts
 from rag import llm
-from tests.fakes import _reply
-
-
-def n(nid, title, s, e, ref, kids=()):
-    return {"node_id": nid, "title": title, "start_index": s, "end_index": e, "docling_ref": ref, "nodes": list(kids)}
+from tests.fakes import _reply, node
 
 
 def test_section_text_runs_from_heading_to_next_section_heading():
@@ -17,9 +15,9 @@ def test_section_text_runs_from_heading_to_next_section_heading():
            '<block id="#/texts/3">Website Access</block>\n<block id="#/texts/4">Filings are online.</block>',
         6: '<block id="#/texts/5">Our Industry</block>\n<block id="#/texts/6">Semiconductors.</block>',
     }
-    tree = [n("0012", "Additional Information", 5, 5, "#/texts/1"),
-            n("0013", "Website Access", 5, 6, "#/texts/3"),
-            n("0014", "Our Industry", 6, 6, "#/texts/5")]
+    tree = [node("0012", "Additional Information", 5, 5, docling_ref="#/texts/1"),
+            node("0013", "Website Access", 5, 6, docling_ref="#/texts/3"),
+            node("0014", "Our Industry", 6, 6, docling_ref="#/texts/5")]
     t = section_texts(tree, pages)
     assert "Delaware" in t["0012"] and "Filings" not in t["0012"]
     assert t["0013"].startswith("Website Access") and "Filings are online." in t["0013"]
@@ -30,11 +28,10 @@ def test_section_text_runs_from_heading_to_next_section_heading():
 def test_parent_text_spans_its_children():
     pages = {1: '<block id="#/texts/0">PART I</block>\n<block id="#/texts/1">Item 1</block>\n<block id="#/texts/2">a</block>',
              2: '<block id="#/texts/3">PART II</block>\n<block id="#/texts/4">b</block>'}
-    tree = [n("p1", "PART I", 1, 2, "#/texts/0", [n("i1", "Item 1", 1, 1, "#/texts/1")]),
-            n("p2", "PART II", 2, 2, "#/texts/3")]
+    tree = [node("p1", "PART I", 1, 2, [node("i1", "Item 1", 1, 1, docling_ref="#/texts/1")], docling_ref="#/texts/0"),
+            node("p2", "PART II", 2, 2, docling_ref="#/texts/3")]
     t = section_texts(tree, pages)
     assert "Item 1" in t["p1"] and "a" in t["p1"] and "PART II" not in t["p1"]
-
 
 
 def test_heading_only_sections_get_no_llm_call():
@@ -44,71 +41,39 @@ def test_heading_only_sections_get_no_llm_call():
     assert has_body("Data Center Market " + "Server CPUs and GPUs power cloud workloads. " * 5, "Data Center Market")
 
 
-def test_non_summary_replies_are_dropped():
+@pytest.mark.parametrize("reply,cleaned", [
+    ("I don't have the section text in this conversation.", ""),
+    ("I can't summarize this section yet.", ""),
+    ("Net revenue $23,601M; segment table for 2022 and 2021.", "Net revenue $23,601M; segment table for 2022 and 2021."),
+    ("I'll describe the document from the outline; no retrieval is needed. **Description:** NASA handbook, 297 pages.",
+     "NASA handbook, 297 pages."),     # a chatty preamble before the description is dropped
+    ("Net revenue $23,601M; segment table.", "Net revenue $23,601M; segment table."),
+])
+def test_clean_summary(reply, cleaned):
     from ingest.summarize import clean_summary
-    assert clean_summary("I don't have the section text in this conversation.") == ""
-    assert clean_summary("I can't summarize this section yet.") == ""
-    assert clean_summary("Net revenue $23,601M; segment table for 2022 and 2021.") == "Net revenue $23,601M; segment table for 2022 and 2021."
+    assert clean_summary(reply) == cleaned
 
 
-@pytest.fixture
-def described(isolated_llm, monkeypatch):
-    """summarize_doc on a one-section document with a scripted model; returns (description, prompts)."""
-    import ingest.summarize as S
-
-    def run(doc_id, reply):
-        tree = [n("0001", "Introduction", 1, 2, "#/texts/1")]
-        pages = {1: '<block id="#/texts/1">Introduction</block>\n<block id="#/texts/2">' + "Some body text. " * 20 + "</block>", 2: ""}
-        saved, prompts = {}, []
-        monkeypatch.setattr(S, "load_tree", lambda d: tree)
-        monkeypatch.setattr(S, "_page_markdown", lambda d: pages)
-        monkeypatch.setattr(S, "update_tree", lambda d, t, desc: saved.update(desc=desc))
-
-        def backend(req):
-            prompt = req["messages"][0]["content"]
-            prompts.append(prompt)
-            return _reply("A short section summary." if prompt.startswith("Summarize this section") else reply)
-        llm.set_backend(backend)
-        asyncio.run(S.summarize_doc(doc_id, title="My doc"))
-        return saved["desc"], prompts
-    return run
-
-
-def test_uploads_get_the_neutral_description_prompt_and_filings_keep_theirs(described):
-    _, up_prompts = described("UPLOAD_ab12cd34ef56", "A maintenance report.")
-    _, filing_prompts = described("AMD_2022_10K", "AMD annual report.")
-    assert "Say what kind of document it is" in up_prompts[-1] and "form type" not in up_prompts[-1]
-    assert "Name the company, form type, fiscal period" in filing_prompts[-1]
-
-
-def test_description_is_stored_when_the_model_answers(described):
-    desc, _ = described("UPLOAD_ab12cd34ef56", "A  maintenance\nreport for the Zanzibar turbine.")
-    assert desc == "A maintenance report for the Zanzibar turbine."
-
-
-def test_a_refusal_is_not_stored_as_the_description(described):
-    desc, _ = described("UPLOAD_ab12cd34ef56", "I can't give you a description that meets your requirements from what's shown.")
-    assert desc == "My doc (2 pages). Sections: Introduction."
-
-
-# ---- failures must not discard the other summaries -------------------------------------------------------------
+# ---- running summarize_doc against a scripted model ------------------------------------------------------------
 
 BODY = "Some body text about this section. " * 10
 
 
 def doc_of(*titles):
     """A document whose sections each have a body; the model call is scripted per section title."""
-    tree = [n(f"{i:04d}", t, 1, 1, f"#/texts/{i}") for i, t in enumerate(titles)]
+    tree = [node(f"{i:04d}", t, 1, 1, docling_ref=f"#/texts/{i}") for i, t in enumerate(titles)]
     page = "\n".join(f'<block id="#/texts/{i}">{t}</block>\n<block id="#/texts/{100 + i}">{BODY}</block>' for i, t in enumerate(titles))
     return tree, {1: page}
 
 
 @pytest.fixture
-def summarising(isolated_llm, monkeypatch):
+def summarising(monkeypatch):
+    """summarize_doc on a document with one section per title and a model scripted by `behave(prompt)`;
+    returns (result, what was saved, the prompts sent)."""
     import ingest.summarize as S
     monkeypatch.setattr(S, "RETRY_WAITS", (0, 0, 0))          # no real waiting in tests
 
-    def run(titles, behave, doc_id="UPLOAD_ab12cd34ef56"):
+    def run(titles, behave, doc_id="Annual_report"):
         tree, pages = doc_of(*titles)
         saved = {}
         monkeypatch.setattr(S, "load_tree", lambda d: tree)
@@ -119,15 +84,39 @@ def summarising(isolated_llm, monkeypatch):
         def backend(req):
             prompt = req["messages"][0]["content"]
             calls.append(prompt)
-            return behave(prompt, len(calls))
+            return behave(prompt)
         llm.set_backend(backend)
         out = asyncio.run(S.summarize_doc(doc_id, title="Doc"))
         return out, saved, calls
     return run
 
 
+def describing(reply):
+    """A scripted model: a fixed section summary, and `reply` for the document description."""
+    return lambda prompt: _reply("A short section summary." if prompt.startswith("Summarize this section") else reply)
+
+
+def test_uploaded_documents_get_the_neutral_description_prompt_and_filings_keep_theirs(summarising):
+    _, _, up_prompts = summarising(["Introduction"], describing("A maintenance report."), doc_id="Annual_report")
+    _, _, filing_prompts = summarising(["Introduction"], describing("AMD annual report."), doc_id="AMD_2022_10K")
+    assert "Say what kind of document it is" in up_prompts[-1] and "form type" not in up_prompts[-1]
+    assert "Name the company, form type, fiscal period" in filing_prompts[-1]
+
+
+def test_description_is_stored_when_the_model_answers(summarising):
+    _, saved, _ = summarising(["Introduction"], describing("A  maintenance\nreport for the Zanzibar turbine."))
+    assert saved["desc"] == "A maintenance report for the Zanzibar turbine."
+
+
+def test_a_refusal_is_not_stored_as_the_description(summarising):
+    _, saved, _ = summarising(["Introduction"], describing("I can't give you a description that meets your requirements from what's shown."))
+    assert saved["desc"] == "Doc (1 pages). Sections: Introduction."
+
+
+# ---- failures must not discard the other summaries -------------------------------------------------------------
+
 def test_one_section_that_keeps_failing_does_not_discard_the_other_summaries(summarising):
-    def behave(prompt, k):
+    def behave(prompt):
         if "Section: Broken" in prompt:
             raise RuntimeError("429 rate limit")
         return _reply("A fine summary." if prompt.startswith("Summarize") else "A short description.")
@@ -143,7 +132,7 @@ def test_one_section_that_keeps_failing_does_not_discard_the_other_summaries(sum
 def test_a_rate_limited_call_succeeds_on_retry(summarising):
     seen = {"n": 0}
 
-    def behave(prompt, k):
+    def behave(prompt):
         if prompt.startswith("Summarize"):
             seen["n"] += 1
             if seen["n"] <= 2:
@@ -154,7 +143,7 @@ def test_a_rate_limited_call_succeeds_on_retry(summarising):
 
 
 def test_a_failing_description_call_falls_back_instead_of_losing_the_summaries(summarising):
-    def behave(prompt, k):
+    def behave(prompt):
         if prompt.startswith("Describe"):
             raise RuntimeError("overloaded")
         return _reply("A fine summary.")
@@ -172,31 +161,17 @@ def test_a_spent_budget_stops_the_run_and_is_not_retried(summarising, monkeypatc
         raise llm.SpendCapExceeded("cap")
     monkeypatch.setattr(S.llm, "acomplete", broke)
     with pytest.raises(llm.SpendCapExceeded):
-        summarising(["Alpha", "Beta"], lambda p, k: None)
+        summarising(["Alpha", "Beta"], lambda p: None)
     assert len(attempts) == 2                                   # one attempt per section, no retries
 
 
-def test_a_rerun_uses_the_stored_title_for_uploads_and_the_derived_one_for_filings(monkeypatch):
-    import ingest.summarize as S
-
-    class Conn:   # stands in for the database: one row, the title chosen at upload time
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *exc):
-            return False
-
-        def execute(self, query, args):
-            return self
-
-        def fetchone(self):
-            return ("My uploaded report",)
-    monkeypatch.setattr(S, "connect", Conn)
-    assert S._stored_title("UPLOAD_ab12cd34ef56") == "My uploaded report"
-    assert S._stored_title("AMD_2022_10K") == "AMD 2022 10-K"        # filings never ask the database
-
-
-def test_a_chatty_preamble_before_the_description_is_dropped():
-    from ingest.summarize import clean_summary
-    assert clean_summary("I'll describe the document from the outline; no retrieval is needed. **Description:** NASA handbook, 297 pages.") == "NASA handbook, 297 pages."
-    assert clean_summary("Net revenue $23,601M; segment table.") == "Net revenue $23,601M; segment table."
+def test_a_rerun_uses_the_stored_title_for_uploaded_documents_and_the_derived_one_for_filings(monkeypatch):
+    import ingest.load as L
+    conn = MagicMock()   # stands in for the database: one row, the title chosen at upload time
+    conn.execute.return_value.fetchone.return_value = ("My uploaded report",)
+    connect = MagicMock(return_value=nullcontext(conn))
+    monkeypatch.setattr(L, "connect", connect)
+    assert L.stored_title("Annual_report") == "My uploaded report"
+    connect.assert_called_once()
+    assert L.stored_title("AMD_2022_10K") == "AMD 2022 10-K"        # filings never ask the database
+    connect.assert_called_once()

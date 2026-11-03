@@ -10,7 +10,6 @@ import config
 class DocHit:
     doc_id: str
     title: str
-    doc_type: str
     pages: int
 
 

@@ -5,9 +5,7 @@ import pytest
 
 import config
 from rag import llm
-
-
-pytestmark = pytest.mark.usefixtures("isolated_llm")
+from tests.fakes import _reply
 
 
 def complete(messages, **kw):
@@ -19,8 +17,7 @@ def test_cache_and_cost_log():
 
     def fake(req):
         calls.append(req)
-        return {"content": [{"type": "text", "text": "hi"}], "stop_reason": "end_turn",
-                "usage": {"input_tokens": 1_000_000, "output_tokens": 0}}
+        return {**_reply("hi"), "usage": {"input_tokens": 1_000_000, "output_tokens": 0}}
 
     llm.set_backend(fake)
     r1 = complete([{"role": "user", "content": "x"}], model="claude-haiku-5-5")
@@ -51,16 +48,14 @@ def test_cache_read_and_write_priced():
 
 def test_cache_prompt_sets_top_level_cache_control():
     seen = []
-    llm.set_backend(lambda req: seen.append(req) or {"content": [], "stop_reason": "end_turn",
-                                                       "usage": {"input_tokens": 1, "output_tokens": 1}})
+    llm.set_backend(lambda req: seen.append(req) or _reply(""))
     complete([{"role": "user", "content": "x"}], cache_prompt=True)
     assert seen[0]["cache_control"] == {"type": "ephemeral"}
 
 
 def test_fake_replies_never_served_to_real_backend(monkeypatch):
     """A scripted reply cached under a request must not be replayed once the real API is in use."""
-    llm.set_backend(lambda req: {"content": [{"type": "text", "text": "FAKE"}], "stop_reason": "end_turn",
-                                 "usage": {"input_tokens": 1, "output_tokens": 1}})
+    llm.set_backend(lambda req: _reply("FAKE"))
     msgs = [{"role": "user", "content": "same request"}]
     assert complete(msgs).text == "FAKE"
     llm.set_backend(None)
@@ -72,11 +67,24 @@ def test_fake_replies_never_served_to_real_backend(monkeypatch):
 
 def test_drop_mismatched_thinking_uses_binding_beta():
     seen = []
-    llm.set_backend(lambda req: seen.append(req) or {"content": [], "stop_reason": "end_turn",
-                                                       "usage": {"input_tokens": 1, "output_tokens": 1},
-                                                       "input_transformations": [{"type": "thinking_dropped"}]})
+    llm.set_backend(lambda req: seen.append(req) or {**_reply(""), "input_transformations": [{"type": "thinking_dropped"}]})
     r = complete([{"role": "user", "content": "x"}], drop_mismatched_thinking=True)
     assert seen[0]["betas"] == ["thinking-binding-controls-2026-08-01"]
     assert seen[0]["thinking"] == {"type": "adaptive", "block_binding": {"prefix_mismatch_behavior": "drop_block"}}
     assert r.input_transformations == [{"type": "thinking_dropped"}]
 
+
+# a torn last line (a crash mid-write) must not break spend accounting
+def test_torn_log_line_tolerated():
+    llm.CALL_LOG.write_text('{"cost": 0.5, "cached": false}\n{"cost": 0.2, "cach')
+    assert llm.spent() == pytest.approx(0.5)
+
+
+# cache reads can be switched off so latency is measured on real calls
+def test_cache_read_can_be_disabled(monkeypatch):
+    calls = []
+    llm.set_backend(lambda req: calls.append(1) or _reply("x"))
+    asyncio.run(llm.acomplete([{"role": "user", "content": "same"}]))
+    monkeypatch.setattr(llm, "CACHE_READ", False)
+    r = asyncio.run(llm.acomplete([{"role": "user", "content": "same"}]))
+    assert len(calls) == 2 and not r.cached

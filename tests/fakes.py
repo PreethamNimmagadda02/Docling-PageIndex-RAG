@@ -15,14 +15,29 @@ def _reply(text, stop="end_turn", content=None):
             "usage": {"input_tokens": 100, "output_tokens": 20}}
 
 
+def _read_page_54():
+    """The tree-search agent's first turn: it asks for page 54."""
+    return _reply("", stop="tool_use", content=[{"type": "tool_use", "id": "t1", "name": "get_page_content",
+                                                 "input": {"pages": "54"}}])
+
+
+def agent_backend(final_json):
+    """A tree-search agent that reads page 54, then ends with `final_json` as its answer."""
+    return lambda req: _read_page_54() if len(req["messages"]) == 1 else _reply(final_json)
+
+
+def node(nid, title, s, e, kids=(), **extra):
+    """A section of a document tree, as stored in documents.tree."""
+    return {"node_id": nid, "title": title, "start_index": s, "end_index": e, "nodes": list(kids), **extra}
+
+
 def fake_claude(route_kind="lookup", gate_enough=True):
     def fn(req):
         prompt = _text(req)
         if req.get("tools"):  # tree-search agent
             msgs = req["messages"]
             if len(msgs) == 1:
-                return _reply("", stop="tool_use", content=[{"type": "tool_use", "id": "t1", "name": "get_page_content",
-                                                             "input": {"pages": "54"}}])
+                return _read_page_54()
             tool_out = msgs[-1]["content"][0]["content"]
             m = re.search(r'<page number="(\d+)">\s*<block id="([^"]+)">', tool_out)
             ev = [{"block": m.group(2), "page": int(m.group(1)), "why": "statement"}] if m else []

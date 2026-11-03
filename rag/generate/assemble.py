@@ -13,13 +13,9 @@ from rag.types import Evidence
 BLOCK_RE = re.compile(r'<block id="([^"]+)">(.*?)</block>', re.S)
 
 
-def blocks_of(markdown: str) -> list[tuple[str, str]]:
-    return BLOCK_RE.findall(markdown)
-
-
 def page_blocks(need: set[tuple[str, int]]) -> dict[tuple[str, int], dict[str, str]]:
     """{(doc, page): {block ref: text}} for the requested pages."""
-    return {(d, p): dict(blocks_of(m)) for d in {d for d, _ in need}
+    return {(d, p): dict(BLOCK_RE.findall(m)) for d in {d for d, _ in need}
             for p, m in page_markdown(d, [q for dd, q in need if dd == d]).items()}
 
 
@@ -59,7 +55,7 @@ def assemble(evidence: list[Evidence], budget_tokens: int = config.CONTEXT_TOKEN
     merged: dict[tuple[str, int], dict] = {}
     used = 0
     for ev in evidence:
-        tagged = blocks_of(ev.text)
+        tagged = BLOCK_RE.findall(ev.text)
         blocks = [(r, t) for r, t in tagged if (ev.doc_id, r) not in seen] if tagged else [("", ev.text)]
         if not blocks:
             continue

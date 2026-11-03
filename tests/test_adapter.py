@@ -9,7 +9,7 @@ from docling_core.types.doc import (
 )
 
 import config
-from ingest.adapter import docling_to_pageindex, page_map, walk_nodes
+from ingest.adapter import docling_to_pageindex, walk_nodes
 
 
 def _prov(page):
@@ -17,26 +17,24 @@ def _prov(page):
                           bbox=BoundingBox(l=50, t=700, r=550, b=680, coord_origin=CoordOrigin.BOTTOMLEFT))
 
 
-def _synthetic(paginated: bool = True) -> DoclingDocument:
+def _synthetic() -> DoclingDocument:
     pages = 6
     doc = DoclingDocument(name="synth")
-    if paginated:
-        for p in range(1, pages + 1):
-            doc.add_page(page_no=p, size=Size(width=600, height=800))
-    P = _prov if paginated else (lambda p: None)
-    doc.add_text(label=DocItemLabel.PARAGRAPH, text="cover page text", prov=P(1))
-    doc.add_title(text="Annual Report", prov=P(1))
-    doc.add_heading(text="Part I", level=1, prov=P(2))
-    doc.add_heading(text="Item 1. Business", level=2, prov=P(2))
-    doc.add_text(label=DocItemLabel.PARAGRAPH, text="business text " * 50, prov=P(2))
-    doc.add_heading(text="Item 1A. Risk Factors", level=2, prov=P(3))
-    doc.add_text(label=DocItemLabel.PARAGRAPH, text="risk text " * 50, prov=P(4))
-    doc.add_heading(text="Part II", level=1, prov=P(5))
-    doc.add_text(label=DocItemLabel.PARAGRAPH, text="financial text " * 50, prov=P(pages))
+    for p in range(1, pages + 1):
+        doc.add_page(page_no=p, size=Size(width=600, height=800))
+    doc.add_text(label=DocItemLabel.PARAGRAPH, text="cover page text", prov=_prov(1))
+    doc.add_title(text="Annual Report", prov=_prov(1))
+    doc.add_heading(text="Part I", level=1, prov=_prov(2))
+    doc.add_heading(text="Item 1. Business", level=2, prov=_prov(2))
+    doc.add_text(label=DocItemLabel.PARAGRAPH, text="business text " * 50, prov=_prov(2))
+    doc.add_heading(text="Item 1A. Risk Factors", level=2, prov=_prov(3))
+    doc.add_text(label=DocItemLabel.PARAGRAPH, text="risk text " * 50, prov=_prov(4))
+    doc.add_heading(text="Part II", level=1, prov=_prov(5))
+    doc.add_text(label=DocItemLabel.PARAGRAPH, text="financial text " * 50, prov=_prov(pages))
     return doc
 
 
-def test_tree_shape_and_ranges_paginated():
+def test_tree_shape_and_ranges():
     r = docling_to_pageindex(_synthetic())
     titles = [n["title"] for n in r["structure"]]
     # front matter node first, then the title node that holds the two parts
@@ -71,15 +69,6 @@ def test_every_item_linked_and_pages_block_tagged():
     x0, y0, x1, y1 = b["bbox"]
     assert 0 <= x0 < x1 <= 1 and 0 <= y0 < y1 <= 1
     assert y0 == pytest.approx(0.125, abs=1e-3)  # top=700 of 800 -> 100/800 from the top
-
-
-def test_non_paginated_gets_virtual_pages():
-    doc = _synthetic(paginated=False)
-    pm = page_map(doc, window_tokens=100)
-    assert max(pm.values()) > 1
-    r = docling_to_pageindex(doc)
-    assert r["blocks"] == []
-    assert all(n["start_index"] >= 1 for _, n in walk_nodes(r["structure"]))
 
 
 def test_oversized_leaf_split_into_page_windows():

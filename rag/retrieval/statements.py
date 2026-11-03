@@ -1,4 +1,5 @@
-"""The primary financial statements of a filing, found by section title, as extra evidence for the deep path.
+"""The primary financial statements of a filing, found by section title, as extra evidence for the deep path
+(the FILINGS profile only: rag/profiles.py).
 
 Ratio and judgement questions ("is it capital intensive", "quick ratio") need inputs from the income statement,
 balance sheet and cash-flow statement; the tree agent often reads only the page that names the metric and then

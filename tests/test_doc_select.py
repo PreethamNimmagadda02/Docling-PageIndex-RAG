@@ -3,12 +3,10 @@ import json
 
 import pytest
 
+import config
+from ingest.corpus import CORPUS_IDS, DOC_IDS, FRESH_DOC_IDS, V3_DOC_IDS
 from rag import llm
 from tests.fakes import _reply
-
-
-pytestmark = pytest.mark.usefixtures("isolated_llm")
-
 
 CATALOG = {"AMD_2022_10K": ("AMD 2022 10-K", "AMD annual report FY2022"),
            "BOEING_2022_10K": ("Boeing 2022 10-K", "Boeing annual report FY2022"),
@@ -51,3 +49,47 @@ def test_pipeline_uses_selected_docs_for_search_and_shortlist(monkeypatch):
     assert r.trace["shortlist"] == ["AMD_2022_10K"]
     assert {d for d, *_ in r.trace["hits"]} == {"AMD_2022_10K"}
 
+
+
+def test_the_corpus_is_the_84_evaluation_filings():
+    assert len(CORPUS_IDS) == 84 == len(set(CORPUS_IDS))
+    assert CORPUS_IDS == DOC_IDS + FRESH_DOC_IDS + V3_DOC_IDS
+
+
+@pytest.mark.parametrize("setting,expected", [("core", DOC_IDS), ("fresh", DOC_IDS + FRESH_DOC_IDS),
+                                              ("all", CORPUS_IDS), ("anything else", CORPUS_IDS)])
+def test_corpus_docs_is_always_a_list_of_filings(monkeypatch, setting, expected):
+    from rag.retrieval.doc_select import corpus_docs
+    monkeypatch.setattr(config, "CORPUS", setting)
+    docs = corpus_docs()
+    assert isinstance(docs, list) and docs == expected and set(docs) <= set(CORPUS_IDS)
+
+
+def test_the_selector_reads_the_catalog_of_the_corpus_only(monkeypatch):
+    from rag.retrieval import doc_select
+    scopes = []
+    monkeypatch.setattr(doc_select, "load_catalog", lambda scope: scopes.append(scope) or CATALOG)
+    monkeypatch.setattr(config, "CORPUS", "all")
+    llm.set_backend(lambda req: _reply(json.dumps({"doc_ids": ["AMD_2022_10K"], "confidence": 0.9})))
+    assert asyncio.run(doc_select.select_docs("AMD revenue?")).doc_ids == ["AMD_2022_10K"]
+    assert scopes == [tuple(CORPUS_IDS)]
+
+
+def test_the_catalog_scope_must_be_a_tuple():
+    from rag.retrieval.doc_select import load_catalog
+    with pytest.raises(TypeError):
+        load_catalog(["AMD_2022_10K"])  # type: ignore[arg-type]   (a list cannot be a cache key)
+
+
+@pytest.mark.db
+def test_the_catalog_holds_the_documents_of_its_scope_only(scratch_docs):
+    from rag.retrieval.doc_select import corpus_docs, load_catalog
+    doc = scratch_docs.add("Annual report of a test company")
+    load_catalog.cache_clear()
+    try:
+        corpus = load_catalog(tuple(corpus_docs()))
+        assert doc not in corpus and set(corpus) <= set(CORPUS_IDS) and corpus["AMD_2022_10K"][0] == "AMD 2022 10-K"
+        assert load_catalog((doc,)) == {doc: ("Annual report of a test company", "About Annual report of a test company")}
+        assert set(load_catalog((doc, "AMD_2022_10K"))) == {doc, "AMD_2022_10K"}
+    finally:
+        load_catalog.cache_clear()

@@ -7,26 +7,36 @@ import numpy as np
 from psycopg import sql
 from psycopg.types.json import Jsonb
 
-from ingest.corpus import COMPANY
+from ingest.corpus import COMPANY, CORPUS_IDS
 from rag.db import connect
 from rag.storage import page_key, pages_prefix, store
 
 FORMS = [("EARNINGS", "Earnings release"), ("10K", "10-K"), ("10Q", "10-Q"), ("8K", "8-K")]
 
 
-def doc_title(doc_id: str) -> tuple[str, str]:
-    """('AMD 2022 10-K', '10-K') from 'AMD_2022_10K'; ('Pfizer 2023Q2 10-Q', '10-Q') from 'Pfizer_2023Q2_10Q'."""
+def doc_title(doc_id: str) -> str:
+    """'AMD 2022 10-K' from 'AMD_2022_10K'; 'Pfizer 2023Q2 10-Q' from 'Pfizer_2023Q2_10Q'."""
     form = next((label for key, label in FORMS if key in doc_id.upper()), "Filing")
     m = re.match(r"^(.*?)_(\d{4}(?:Q\d)?)_", doc_id)
     raw, period = (m.group(1), m.group(2)) if m else (doc_id, "")
     company = COMPANY.get(raw, raw.replace("_", " ").title())
     dated = re.search(r"dated-(\d{4}-\d{2}-\d{2})", doc_id)
-    return f"{company} {period} {form}{f' ({dated.group(1)})' if dated else ''}".strip(), form
+    return f"{company} {period} {form}{f' ({dated.group(1)})' if dated else ''}".strip()
+
+
+def stored_title(doc_id: str) -> str:
+    """The title a document was given when it was uploaded; the evaluation filings derive theirs from the id."""
+    if doc_id not in CORPUS_IDS:
+        with connect() as conn:
+            row = conn.execute("SELECT title FROM documents WHERE doc_id = %s", (doc_id,)).fetchone()
+        if row:
+            return row[0]
+    return doc_title(doc_id)
 
 
 def load_document(doc_id: str, result: dict, chunks: list[dict], embeddings: np.ndarray,
                   num_pages: int, title: str | None = None) -> dict:
-    title = title or doc_title(doc_id)[0]
+    title = title or doc_title(doc_id)
     images = set(store().list(pages_prefix(doc_id)))  # which pages have an image in storage
     with connect() as conn, conn.cursor() as cur:
         for table in ("chunks", "blocks", "pages"):

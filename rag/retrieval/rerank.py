@@ -9,11 +9,9 @@ import config
 
 @lru_cache(maxsize=1)
 def _model():
-    import torch
     from sentence_transformers import CrossEncoder
 
-    device = "mps" if torch.backends.mps.is_available() else "cpu"
-    return CrossEncoder(config.RERANK_MODEL, device=device, max_length=512)
+    return CrossEncoder(config.RERANK_MODEL, max_length=512)
 
 
 def rerank(question: str, hits: list, top: int = config.RERANK_TOP) -> list:

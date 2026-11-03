@@ -1,6 +1,6 @@
 """Single Claude entry point: reply cache (Redis, rag/reply_cache.py), per-call cost/latency log, hard spend cap.
 
-Every model call in the project goes through `acomplete` (async) or `complete` (sync).
+Every model call in the project goes through `acomplete`.
 Tests swap the backend with `set_backend(fake)`; a fake receives the request dict and
 returns {"content": [...], "stop_reason": str, "usage": {"input_tokens", "output_tokens"}}.
 """
@@ -101,10 +101,6 @@ def _key(req: dict) -> str:
     return hashlib.sha256(json.dumps(req, sort_keys=True, default=str).encode()).hexdigest()
 
 
-def _cache_get(key: str) -> dict | None:
-    return reply_cache.cache().get(key)
-
-
 def _cache_put(key: str, resp: dict) -> None:
     reply_cache.cache().put(key, resp)
 
@@ -180,7 +176,7 @@ async def acomplete(messages: list[dict], *, model: str | None = None, system: s
     # Scripted (fake) replies live in their own cache namespace so they can never be replayed to real runs.
     key = _key(req) if _backend is None else _key({**req, "_backend": "fake"})
     t0 = time.time()
-    cached = _cache_get(key) if CACHE_READ else None
+    cached = reply_cache.cache().get(key) if CACHE_READ else None
     if cached is None:
         if _backend is None and spent() >= config.SPEND_CAP_USD:
             raise SpendCapExceeded(f"spend cap ${config.SPEND_CAP_USD:.2f} reached (${spent():.2f} spent)")
