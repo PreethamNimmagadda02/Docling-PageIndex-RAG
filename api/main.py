@@ -6,6 +6,9 @@ Documents: GET /documents lists every document (your uploads first, then the eva
 starts a background indexing job and GET /upload/{id} reports its progress; DELETE /documents/{id} removes a document
 (any except the evaluation filings). A question names documents in /chat's doc_filter; with none named it searches
 the evaluation filings.
+
+Conversations: PUT /conversations/{id} saves one (the UI sends the whole conversation after each answer), GET
+/conversations lists them, GET /conversations/{id} opens one and DELETE /conversations/{id} removes it.
 """
 from __future__ import annotations
 
@@ -18,6 +21,7 @@ import tempfile
 import time
 from dataclasses import asdict
 from pathlib import Path
+from typing import Literal
 
 from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.responses import JSONResponse, Response, StreamingResponse
@@ -25,7 +29,7 @@ from pydantic import BaseModel, Field
 
 import config
 from ingest import upload as uploads
-from rag import llm
+from rag import conversations, llm
 from ingest.corpus import CORPUS_IDS
 from rag.db import connect
 from rag.generate.citations import render
@@ -42,6 +46,19 @@ class ChatRequest(BaseModel):
     history: list[dict] = Field(default_factory=list)
     doc_filter: list[str] | None = None
     system: str = "C"
+
+
+class Message(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(max_length=100_000)
+    rendered: str | None = Field(default=None, max_length=100_000)
+    result: dict | None = None   # an answer's citations, cost and path, as /chat sent them
+
+
+class ConversationBody(BaseModel):
+    messages: list[Message] = Field(min_length=1, max_length=conversations.MAX_MESSAGES)
+    system: Literal["A", "B", "C"] = "C"
+    doc_ids: list[str] = Field(default_factory=list, max_length=100)
 
 
 def _sse(event: str, data) -> bytes:
@@ -162,6 +179,37 @@ async def delete_document(doc_id: str):
     except uploads.UploadError as e:
         raise HTTPException(403, str(e)) from e
     UPLOAD_JOBS.pop(doc_id, None)
+    return Response(status_code=204)
+
+
+@app.get("/conversations")
+def list_conversations(limit: int = Query(50, ge=1, le=200)):
+    """Saved conversations, the most recently changed first (without their messages)."""
+    return conversations.listing(limit)
+
+
+@app.get("/conversations/{conv_id}")
+def get_conversation(conv_id: str):
+    found = conversations.ID_RE.match(conv_id) and conversations.get(conv_id)
+    if not found:
+        raise HTTPException(404, "unknown conversation")
+    return found
+
+
+@app.put("/conversations/{conv_id}")
+def save_conversation(conv_id: str, body: ConversationBody):
+    """Create a conversation or replace its contents (the UI sends the whole conversation after every answer)."""
+    if not conversations.ID_RE.match(conv_id):
+        raise HTTPException(400, "bad conversation id")
+    if not all(DOC_RE.match(d) for d in body.doc_ids):
+        raise HTTPException(400, "bad doc_ids")
+    return conversations.save(conv_id, [m.model_dump() for m in body.messages], body.system, body.doc_ids)
+
+
+@app.delete("/conversations/{conv_id}", status_code=204)
+def delete_conversation(conv_id: str):
+    if not (conversations.ID_RE.match(conv_id) and conversations.delete(conv_id)):
+        raise HTTPException(404, "unknown conversation")
     return Response(status_code=204)
 
 

@@ -26,6 +26,22 @@ def _api_up():
 pytestmark = pytest.mark.skipif(not _api_up(), reason="API not running")
 
 
+@pytest.fixture(autouse=True)
+def saved_by_the_test(monkeypatch):
+    """The UI saves every conversation it answers into the real database, which also holds real conversations: record
+    each id saved during a test and delete exactly those afterwards. Yields the list of ids."""
+    ids, real_put = [], httpx.put
+
+    def put(url, **kw):
+        if "/conversations/" in str(url):
+            ids.append(str(url).rsplit("/", 1)[1])
+        return real_put(url, **kw)
+    monkeypatch.setattr(httpx, "put", put)
+    yield ids
+    for i in set(ids):
+        httpx.delete(f"{API}/conversations/{i}", timeout=10)
+
+
 def test_chat_follow_up_and_citations(monkeypatch):
     monkeypatch.setenv("RAG_API", API)
     at = fresh_app()
@@ -102,7 +118,7 @@ def fresh_app():
 def caption_count(at) -> int:
     """The N of the sidebar caption 'N documents · spent $X of $Y cap'."""
     for c in at.sidebar.caption:
-        if m := re.match(r"(\d+) documents · spent \$[\d.]+ of \$\d+ cap", c.value):
+        if m := re.match(r"(\d+) documents · spent \\\$[\d.]+ of \\\$\d+ cap", c.value):   # \$ so it is not read as maths
             return int(m.group(1))
     raise AssertionError(f"no count caption in {[c.value for c in at.sidebar.caption]}")
 
@@ -168,7 +184,9 @@ def test_the_footer_reruns_the_page_when_the_server_count_differs(monkeypatch):
     monkeypatch.setattr(httpx, "get", get)
     at = fresh_app()
     assert not at.exception
-    assert calls == {"/health": 4, "/documents": 2}      # page, footer (differs) -> page again, footer (agrees)
+    # page, footer (differs) -> page again, footer (agrees). The saved-conversation list comes after the footer, so the
+    # first run, which the footer cuts short, never asks for it.
+    assert calls == {"/health": 4, "/documents": 2, "/conversations": 1}
     assert at.session_state.doc_count == caption_count(at)
 
 
@@ -273,3 +291,143 @@ def test_failed_upload_shows_the_reason_and_is_discarded(monkeypatch):
     (url,) = deleted                                                        # the UI discards the leftover of its own upload
     assert re.search(r"/documents/scan(_\d+)?$", url)
     assert httpx.get(f"{API}/upload/{url.rsplit('/', 1)[1]}", timeout=10).status_code == 404   # status file removed too
+
+
+# ---- saved conversations ----------------------------------------------------------------------------------------
+
+def turn(question: str, answer: str = "It was $23.6 billion.") -> list[dict]:
+    return [{"role": "user", "content": question}, {"role": "assistant", "content": answer, "rendered": answer}]
+
+
+def put_conversation(question: str, doc_ids=("AMD_2022_10K",), system="A") -> str:
+    """A conversation saved straight through the API (no model call); returns its id."""
+    import uuid
+    cid = uuid.uuid4().hex
+    r = httpx.put(f"{API}/conversations/{cid}", json={"messages": turn(question), "system": system, "doc_ids": list(doc_ids)}, timeout=10)
+    assert r.status_code == 200
+    return cid
+
+
+def saved(cid: str) -> dict | None:
+    r = httpx.get(f"{API}/conversations/{cid}", timeout=10)
+    return r.json() if r.status_code == 200 else None
+
+
+def conv_rows(at) -> list[str]:
+    """Ids of the conversations listed in the sidebar, top to bottom."""
+    return [b.key.removeprefix("conv-") for b in at.sidebar.button if (b.key or "").startswith("conv-")]
+
+
+def is_open(at, cid: str) -> bool:
+    """The conversation on screen is marked with a check in its row; the others show a speech bubble."""
+    icon = at.sidebar.button(key=f"conv-{cid}").proto.icon
+    assert icon in (":material/check_circle:", ":material/chat_bubble:"), icon
+    return icon == ":material/check_circle:"
+
+
+def delete_prompt(at) -> bool:
+    return any("Delete this conversation permanently" in w.value for w in at.sidebar.warning)
+
+
+def test_a_conversation_is_saved_after_each_answer_and_opened_again_after_a_reload(monkeypatch):
+    monkeypatch.setenv("RAG_API", API)
+    at = fresh_app()
+    cid = at.session_state.conv_id
+    assert re.fullmatch(r"[0-9a-f]{32}", cid) and saved(cid) is None            # nothing is saved before the first answer
+    at.sidebar.radio[0].set_value("A")
+    at.sidebar.multiselect[0].set_value(["AMD_2022_10K"])
+    at.chat_input[0].set_value("What was AMD's total net revenue in 2022?").run()
+    assert not at.exception
+    s = saved(cid)
+    assert s and len(s["messages"]) == 2 and s["title"] == "What was AMD's total net revenue in 2022?"
+    assert s["system"] == "A" and s["doc_ids"] == ["AMD_2022_10K"] and s["messages"][1]["result"]["citations"]
+    assert conv_rows(at)[0] == cid                                              # newest first, in the list at once
+    at.chat_input[0].set_value("and how did that compare with 2021?").run()
+    assert not at.exception and len((saved(cid) or {})["messages"]) == 4 and conv_rows(at).count(cid) == 1   # replaced, not duplicated
+
+    at = fresh_app()                                                            # a browser reload: a new, empty session
+    assert at.session_state.messages == [] and at.session_state.conv_id != cid and conv_rows(at)[0] == cid
+    at.sidebar.button(key=f"conv-{cid}").click().run()
+    assert not at.exception and at.session_state.conv_id == cid and len(at.session_state.messages) == 4
+    assert at.session_state.system == "A" and at.session_state.pinned == ["AMD_2022_10K"]   # asked the same way as before
+    assert at.sidebar.radio[0].value == "A" and at.sidebar.multiselect[0].value == ["AMD_2022_10K"]
+    assert len(at.chat_message) == 4 and is_open(at, cid)   # the open one is marked
+    at.chat_input[0].set_value("and in 2020?").run()                            # carries on in the same saved conversation
+    assert not at.exception and len((saved(cid) or {})["messages"]) == 6
+
+
+def test_a_saved_conversation_is_deleted_after_a_confirmation(monkeypatch):
+    monkeypatch.setenv("RAG_API", API)
+    a, b = put_conversation("Zz delete me first"), put_conversation("Zz keep me")
+    at = fresh_app()
+    assert {a, b} <= set(conv_rows(at)) and conv_rows(at).index(b) < conv_rows(at).index(a)   # newest first
+    at.sidebar.button(key=f"cdel-{a}").click().run()
+    assert not at.exception and delete_prompt(at) and saved(a)                  # the first press only asks
+    at.sidebar.button(key=f"cdel-no-{a}").click().run()
+    assert not delete_prompt(at) and saved(a) and a in conv_rows(at)            # Cancel keeps it
+    at.sidebar.button(key=f"cdel-{a}").click().run()
+    at.sidebar.button(key=f"cdel-yes-{a}").click().run()
+    assert not at.exception and saved(a) is None and a not in conv_rows(at)     # confirmed: this one only
+    assert saved(b) and b in conv_rows(at) and not delete_prompt(at)
+
+
+def test_deleting_the_open_conversation_starts_a_new_one_but_deleting_another_does_not(monkeypatch):
+    monkeypatch.setenv("RAG_API", API)
+    a, b = put_conversation("Zz open one"), put_conversation("Zz other one")
+    at = fresh_app()
+    at.sidebar.button(key=f"conv-{a}").click().run()
+    assert at.session_state.conv_id == a and len(at.session_state.messages) == 2
+    at.sidebar.button(key=f"cdel-{b}").click().run()
+    at.sidebar.button(key=f"cdel-yes-{b}").click().run()
+    assert saved(b) is None and at.session_state.conv_id == a and len(at.session_state.messages) == 2   # the chat stays
+    at.sidebar.button(key=f"cdel-{a}").click().run()
+    at.sidebar.button(key=f"cdel-yes-{a}").click().run()
+    assert not at.exception and saved(a) is None
+    assert at.session_state.messages == [] and at.session_state.conv_id != a and not at.chat_message
+
+
+def test_new_conversation_keeps_the_old_one_saved(monkeypatch):
+    monkeypatch.setenv("RAG_API", API)
+    a = put_conversation("Zz stays saved")
+    at = fresh_app()
+    at.sidebar.button(key=f"conv-{a}").click().run()
+    next(b for b in at.sidebar.button if b.label == "New conversation").click().run()
+    assert not at.exception and at.session_state.messages == [] and at.session_state.conv_id != a
+    assert saved(a) and a in conv_rows(at) and not is_open(at, a)
+
+
+def test_a_title_is_shown_as_plain_text(monkeypatch):
+    monkeypatch.setenv("RAG_API", API)
+    a = put_conversation("Is $5 *really* 5_x?")
+    at = fresh_app()
+    assert at.sidebar.button(key=f"conv-{a}").label == r"Is \$5 \*really\* 5\_x?"   # no maths, bold or italics
+
+
+def test_opening_drops_documents_that_no_longer_exist_and_a_missing_conversation_says_so(monkeypatch):
+    monkeypatch.setenv("RAG_API", API)
+    a = put_conversation("Zz old pins", doc_ids=("AMD_2022_10K", "No_such_document"))
+    gone = put_conversation("Zz deleted elsewhere")
+    at = fresh_app()
+    at.sidebar.button(key=f"conv-{a}").click().run()
+    assert not at.exception and at.session_state.pinned == ["AMD_2022_10K"]
+    assert httpx.delete(f"{API}/conversations/{gone}", timeout=10).status_code == 204   # deleted from another tab
+    at.sidebar.button(key=f"conv-{gone}").click().run()
+    assert not at.exception and any("could not be opened" in w.value for w in at.sidebar.warning)
+    assert at.session_state.conv_id == a and len(at.session_state.messages) == 2        # the chat on screen is untouched
+    at.run()
+    assert gone not in conv_rows(at)                                                   # and the list has caught up
+
+
+def test_a_failed_save_is_reported_and_the_chat_stays(monkeypatch):
+    monkeypatch.setenv("RAG_API", API)
+    at = fresh_app()
+    cid = at.session_state.conv_id
+
+    def refuse(url, **kw):
+        raise httpx.ConnectError("server gone")
+    monkeypatch.setattr(httpx, "put", refuse)
+    at.sidebar.radio[0].set_value("A")
+    at.sidebar.multiselect[0].set_value(["AMD_2022_10K"])
+    at.chat_input[0].set_value("What was AMD's total net revenue in 2022?").run()
+    assert not at.exception and len(at.session_state.messages) == 2                    # the answer is on screen
+    assert any("could not be saved" in t.value for t in at.toast) and saved(cid) is None

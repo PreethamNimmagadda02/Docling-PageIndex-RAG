@@ -40,3 +40,17 @@ CREATE TABLE IF NOT EXISTS chunks (
 CREATE INDEX IF NOT EXISTS chunks_embedding_hnsw ON chunks USING hnsw (embedding vector_cosine_ops);
 CREATE INDEX IF NOT EXISTS chunks_tsv_gin ON chunks USING gin (tsv);
 CREATE INDEX IF NOT EXISTS chunks_doc ON chunks (doc_id);
+
+-- Saved chat conversations: the messages (with their citations) are one JSON document, since a conversation is only
+-- ever read and written whole. doc_ids are the documents that were pinned; there is no foreign key, so removing a
+-- document never touches a conversation (the pin is dropped when it is opened).
+CREATE TABLE IF NOT EXISTS conversations (
+  conv_id    text PRIMARY KEY,          -- 32 hex characters, made by the UI
+  title      text NOT NULL,             -- the first question, shortened
+  system     text NOT NULL,             -- A, B or C
+  doc_ids    text[] NOT NULL DEFAULT '{}',
+  messages   jsonb NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS conversations_updated ON conversations (updated_at DESC);

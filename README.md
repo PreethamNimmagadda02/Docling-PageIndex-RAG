@@ -130,6 +130,23 @@ API: `GET /documents` (every document with a `removable` flag), `POST /upload` (
 `doc_id`), `GET /upload/{doc_id}` (stage, message, pages), `DELETE /documents/{doc_id}` (204; 403 for a filing, 409 while
 it is still being indexed, 404 if unknown); then `POST /chat` with `"doc_filter": ["<doc_id>"]`. Code: `ingest/upload.py`.
 
+### Saved conversations
+
+Every conversation is saved on the server after each answer, with its citations, the system (A, B or C) and the pinned
+documents it was asked with. The sidebar lists them under **Saved conversations**, newest first (the 30 most recent).
+
+- **Open:** press the title (the open conversation shows a check mark). The chat comes back as it was, the system and pinned documents are restored (a pinned
+  document that has since been removed is dropped), and the next question continues the same saved conversation.
+- **Delete:** press 🗑 beside it and confirm (**Yes, delete**; Cancel keeps it). Deleting the conversation on screen
+  starts a new one. **New conversation** starts a fresh chat and keeps the old one saved.
+- **Who sees them:** the list is shared by everyone using the app, like the documents; there are no accounts.
+- **Stored in:** the `conversations` table in Postgres (the messages are one JSON document per row). A database made
+  before this existed gets the table the first time it is needed. A conversation holds up to 200 messages.
+
+API: `GET /conversations` (id, title, message count, last change), `GET /conversations/{id}` (everything),
+`PUT /conversations/{id}` (create or replace; the id is 32 hex characters made by the UI) and
+`DELETE /conversations/{id}` (204, 404 if unknown). Code: `rag/conversations.py`.
+
 ## Evaluation
 
 ```bash
@@ -321,11 +338,11 @@ summary of results are in `eval/other_pdfs/`.
 
 ```
 ingest/   parse.py (Docling) · adapter.py (tree, block-tagged pages, bboxes, item→node) · chunk_embed.py · load.py · summarize.py · run.py · upload.py (user PDFs)
-rag/      storage.py (MinIO/S3 or folder) · reply_cache.py (Redis or folder) · llm.py (cost log, spend cap) · retrieval/ (doc_select, hybrid, rerank, shortlist) · tree/ (outline, tools, agent)
+rag/      storage.py (MinIO/S3 or folder) · conversations.py (saved chats) · reply_cache.py (Redis or folder) · llm.py (cost log, spend cap) · retrieval/ (doc_select, hybrid, rerank, shortlist) · tree/ (outline, tools, agent)
           routing/ (base, haiku_router: router + gate) · generate/ (assemble, answer,
           citations) · pipeline.py
-api/      FastAPI: POST /chat (SSE), GET /page/{doc}/{n}?refs=… (highlighted PNG), GET /documents, POST/GET/DELETE /upload
-ui/       Streamlit chat with citation panel and PDF upload
+api/      FastAPI: POST /chat (SSE), GET /page/{doc}/{n}?refs=… (highlighted PNG), GET /documents, POST/GET/DELETE /upload, GET/PUT/DELETE /conversations
+ui/       Streamlit chat with citation panel, PDF upload and saved conversations
 eval/     build_questions · run_eval · judge · stats · error_analysis · questions.jsonl ·
           fresh_questions.jsonl · v3_questions.jsonl · split.json · labels_review.csv · my_questions.yaml · results/
 tests/    conftest (isolated LLM fixture), adapter, outline, LLM wrapper, pipeline A/B/C with a

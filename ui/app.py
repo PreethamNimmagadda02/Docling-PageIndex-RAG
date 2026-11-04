@@ -9,14 +9,20 @@ import json
 import os
 import re
 import time
+import uuid
 
 import httpx
 import streamlit as st
 
 API = os.environ.get("RAG_API", "http://127.0.0.1:8077")
 CITE = re.compile(r"<cite[^>]*/?>(</cite>)?")
+SHOWN_CONVERSATIONS = 30   # saved conversations listed in the sidebar, newest first
 
 st.set_page_config(page_title="PDF QA", layout="wide")
+st.session_state.setdefault("messages", [])
+st.session_state.setdefault("conv_id", uuid.uuid4().hex)   # saved under this id after the conversation's first answer
+st.session_state.setdefault("system", "C")
+st.html("<style>[class*='st-key-conv-'] button, [class*='st-key-conv-'] button > div { justify-content: flex-start; text-align: left; }</style>")   # titles start at the left, like a list
 
 
 def documents() -> list[dict]:
@@ -49,6 +55,75 @@ def track(doc_id: str, box) -> dict:
             return st_
         box.info(f"**{st_['stage'].capitalize()}** · {st_['message']} ({st_.get('elapsed', 0):.0f}s)")
         time.sleep(2)
+
+
+def saved_conversations() -> list[dict]:
+    """Saved conversations, newest first, asked on every run so the list follows the server."""
+    try:
+        r = httpx.get(f"{API}/conversations", params={"limit": SHOWN_CONVERSATIONS}, timeout=10)
+    except httpx.HTTPError:
+        return []
+    return r.json() if r.status_code == 200 else []
+
+
+def start_new() -> None:
+    st.session_state.update({"messages": [], "conv_id": uuid.uuid4().hex})
+
+
+def open_saved(conv_id: str) -> None:
+    """Button callback: put a saved conversation on screen, with the system and the pinned documents it was asked with."""
+    try:
+        r = httpx.get(f"{API}/conversations/{conv_id}", timeout=10)
+    except httpx.HTTPError:
+        r = None
+    if r is None or r.status_code != 200:
+        st.session_state.conv_note = "That conversation could not be opened (it may have been deleted)."
+        return
+    c = r.json()
+    st.session_state.update({"messages": c["messages"], "conv_id": conv_id, "system": c["system"], "pinned": c["doc_ids"]})
+
+
+def save_conversation(system: str, pinned: list[str]) -> None:
+    """Save the whole conversation after an answer. A failure is shown but never loses the chat on screen."""
+    payload = {"messages": st.session_state.messages, "system": system, "doc_ids": pinned}
+    try:
+        r = httpx.put(f"{API}/conversations/{st.session_state.conv_id}", json=payload, timeout=30)
+    except httpx.HTTPError as e:
+        st.toast(f"The conversation could not be saved: {e}", icon="⚠️")
+        return
+    if r.status_code != 200:
+        st.toast(f"The conversation could not be saved (HTTP {r.status_code}).", icon="⚠️")
+
+
+def plain(text: str) -> str:
+    """A title as literal text in a button or message: markdown and $…$ maths in a question are not interpreted."""
+    return re.sub(r"([\\`*_$\[\]~])", r"\\\1", text)
+
+
+def conversation_row(c: dict) -> None:
+    """One saved conversation: press the title to open it, 🗑 to delete it (after a confirmation)."""
+    cid = c["conv_id"]
+    left, right = st.columns([5, 2], vertical_alignment="center", gap="small")
+    left.button(plain(c["title"]), key=f"conv-{cid}", on_click=open_saved, args=(cid,), use_container_width=True,
+                icon=":material/check_circle:" if cid == st.session_state.conv_id else ":material/chat_bubble:",
+                help=f"{c['messages'] // 2} question(s)")   # a check marks the conversation on screen (the icon font has no filled variants)
+    if right.button(":material/delete:", key=f"cdel-{cid}", help="Delete this conversation", use_container_width=True):
+        st.session_state.confirm_conv_rm = cid
+    if st.session_state.get("confirm_conv_rm") != cid:
+        return
+    st.warning("Delete this conversation permanently? It cannot be restored.")
+    yes, no = st.columns(2)
+    if no.button("Cancel", key=f"cdel-no-{cid}"):
+        st.session_state.pop("confirm_conv_rm")
+        st.rerun()
+    if yes.button("Yes, delete", key=f"cdel-yes-{cid}", type="primary"):
+        r = httpx.delete(f"{API}/conversations/{cid}", timeout=30)
+        if r.status_code in (204, 404):
+            st.session_state.pop("confirm_conv_rm")
+            if cid == st.session_state.conv_id:   # the conversation on screen was deleted: start a new one
+                start_new()
+            st.rerun()
+        st.error("The conversation could not be deleted.")
 
 
 def sse_events(payload: dict):
@@ -96,12 +171,12 @@ def footer():
     now = health()
     if now["documents"] != st.session_state.doc_count:
         st.rerun()
-    st.caption(f"{now['documents']} documents · spent ${now['spent_usd']:.2f} of ${now['spend_cap_usd']:.0f} cap")
+    st.caption(f"{now['documents']} documents · spent \\${now['spent_usd']:.2f} of \\${now['spend_cap_usd']:.0f} cap")   # \$: not maths
 
 
 with st.sidebar:
     st.header("Settings")
-    system = st.radio("System", h["systems"], index=h["systems"].index("C"),
+    system = st.radio("System", h["systems"], key="system",
                       format_func=lambda s: {"A": "A · vector only", "B": "B · tree only", "C": "C · routed (Haiku)"}[s])
     st.subheader("PDFs")
     box = st.empty()
@@ -156,16 +231,24 @@ with st.sidebar:
                     st.rerun()   # the next run no longer lists it, so it also drops out of the selection
                 st.error(r.json().get("detail", "The document could not be removed."))
     footer()
-    if st.button("New conversation"):
-        st.session_state.messages = []
+    st.button("New conversation", on_click=start_new)
+    st.subheader("Saved conversations", help="Each conversation is saved on the server after its first answer. Anyone using this app can open or delete it.")
+    if note := st.session_state.pop("conv_note", None):
+        st.warning(note)
+    saved = saved_conversations()
+    for c in saved:
+        conversation_row(c)
+    if not saved:
+        st.caption("None yet. A conversation is saved after its first answer.")
+    elif len(saved) == SHOWN_CONVERSATIONS:
+        st.caption(f"Showing the {SHOWN_CONVERSATIONS} most recent.")
 
 st.title("Ask the PDFs")
-st.session_state.setdefault("messages", [])
 for i, m in enumerate(st.session_state.messages):
     with st.chat_message(m["role"]):
         st.markdown(m.get("rendered") or m["content"])
         if m.get("result"):
-            show_citations(m["result"], key=f"h{i}")
+            show_citations(m["result"], key=f"{st.session_state.conv_id}-h{i}")
 
 if q := st.chat_input("Ask about the pinned PDFs, or about the filings if none is pinned"):
     history = [{"role": m["role"], "content": m["content"]} for m in st.session_state.messages]
@@ -193,4 +276,5 @@ if q := st.chat_input("Ask about the pinned PDFs, or about the filings if none i
         if result:
             st.session_state.messages.append({"role": "assistant", "content": result["answer"],
                                               "rendered": result["rendered"], "result": result})
+            save_conversation(st.session_state.system, pinned)
             st.rerun()  # draw the answer once, from history: its citation widgets then keep one identity across reruns

@@ -360,3 +360,33 @@ prompt or evaluation code changed.
   records), `.vscode/settings.json` (your editor settings), the parse log (the only copy of a parse's stderr).
 - Not explained: on the re-run after the clean-up 15 of 232 system-A answers were regenerated with different wording
   although the same pages were retrieved; correctness did not change (174 of 181 before and after).
+
+## Saved conversations (4 November 2026)
+
+- A chat used to live only in the browser session: a reload lost it. Conversations are now saved on the server and
+  can be opened again and deleted. This changes the app, not the evaluated system: no prompt, retrieval or routing
+  code was touched, so v1 to v3 and the cached replies still apply.
+- **Where:** one Postgres row per conversation (`conversations`: id, title, system, pinned doc ids, messages as JSON).
+  A conversation is only ever read and written whole, so a separate messages table would add joins and ordering
+  for nothing. Postgres is already the store for documents; Redis is a cache with no listing, and MinIO objects
+  would need a second index to list them. Cost if wrong: a very long conversation is a large row (capped at 200
+  messages).
+- **When it is saved:** the UI sends the whole conversation after every answered question (PUT replaces), so there
+  is no save button and nothing to forget. A question with no answer (an error) is not saved. A failed save shows a
+  notice and keeps the chat on screen.
+- **Ids and titles:** the UI makes a 32-hex id when a conversation starts, so the first save needs no round trip and
+  the widget keys of an opened conversation do not clash with another one's. The title is the first question on one
+  line, shortened to 60 characters; there is no rename (nothing asked for it).
+- **Who sees them:** everyone, like the documents. There are no accounts, so a per-user list would need a login
+  first. The help text on the sidebar heading says so.
+- **Opening restores** the system and the pinned documents, because a follow-up means little without them. A pinned
+  document removed in the meantime is dropped; a conversation deleted in another tab gives a notice.
+- **Deleting** asks first, like removing a document. Deleting the open conversation starts a new one instead of
+  leaving a chat on screen that is no longer saved. There is no "delete all"; add one if the list gets long.
+- **Titles are shown as plain text** (markdown and `$…$` maths escaped), because a finance question often contains `$`.
+- The table is created the first time it is needed (`CREATE TABLE IF NOT EXISTS`), so the running database does not
+  have to be rebuilt.
+- Looks (after trying it in a browser): the open conversation is marked with a check icon, not a coloured button, and
+  titles are left-aligned by one CSS rule keyed on the button's `st-key-conv-` class. The icon font has no filled
+  variants, so a filled bubble for the open row looked the same as the others. The sidebar's spend line had its two
+  `$` read as maths ("spent 20.64 of 35 cap" in code style); they are escaped now.
