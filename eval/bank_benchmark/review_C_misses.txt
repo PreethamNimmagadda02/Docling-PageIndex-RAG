@@ -1,0 +1,192 @@
+### 3M_2023Q2_10Q::4  [reasoning]  path=deep  gold_page_retrieved=True  A=ok B=ok
+Q: In 3M's Form 10-Q for the six months ended June 30, 2023, by how much did total shareholders' equity fall from December 31, 2022 to June 30, 2023, and what share of that fall came from net loss?
+GOLD (p[15]): Total equity fell from $14,770M to $7,857M, a drop of $6,913M. The net loss was $5,855M, so about 84.7% (5,855/6,913) of the drop.
+EVIDENCE: Balance at December 31, 2022 | $ 14,770 | Balance at June 30, 2023 | $ 7,857
+C ANSWER: Total 3M Company shareholders' equity fell by **$6,924 million**, from $14,722 million to $7,798 million, and the net loss attributable to 3M of $5,865 million accounts for about **84.7%** of that decline.
+
+**Balance sheet figures (June 30, 2023 vs. December 31, 2022)**
+Total 3M Company shareholders' equity was $14,722 million at December 31, 2022 and $7,798 million at June 30, 2023 .
+
+**Calculation of the decline**
+- Decline = $14,722M − $7,798M = $6,924M
+
+**Net loss share of the decline**
+- Net loss attributable to 3M for the six months ended June 30, 2023 was $(5,865) million .
+- Share = $5,865M ÷ $6,924M = 84.7%
+
+**Other components of the change**
+The six-month equity statement shows the
+JUDGE: The candidate's main answer uses 3M-only shareholders' equity ($14,722M to $7,798M, a $6,924M drop) rather than the gold total equity figures, though it also offers the gold figures as an alternative, so it hedges between two answers.
+
+### JOHNSON_JOHNSON_2023Q2_EARNINGS::2  [semantic]  path=fast  gold_page_retrieved=True  A=WRONG B=ok
+Q: In Johnson & Johnson's Q2 2023 earnings release (fiscal six months), what stake did the company hold in Kenvue after its listing, and how much did it add to other income/expense for the period?
+GOLD (p[11]): J&J held a 10.4% non-controlling interest in Kenvue, Inc. from the IPO on May 8, 2023 through quarter end, which accounted for $37 million in Other (income) expense, net.
+EVIDENCE: includes $37 million related to the Company's 10.4% non-controlling interest in Kenvue, Inc. from the time of the initial public offering on May 8, 2023
+C ANSWER: The evidence does not give a Kenvue stake percentage, and it does not attribute any part of the six-month other expense increase to Kenvue. Other (income) expense, net rose from $171 million to $7,168 million, an increase of $6,997 million, but the filing does not link that change to Kenvue.
+
+The premise of a completed listing is also not supported. The release says J&J "intends to 'split off' Kenvue shares through an exchange offer as the form of its next step in the separation, subject to market conditions" .
+
+For the period, the six-month 2023 figure for "Other (income) expense, net*" is 7,168, compared with 171 for the six months of 2022 .
+
+Calculation (positive values are expenses):
+- I
+JUDGE: The candidate says the evidence does not state the Kenvue stake or its contribution, and it denies the listing, whereas the gold answer gives a 10.4% stake and a $37 million contribution.
+
+### MGMRESORTS_2022_10K::4  [reasoning]  path=deep  gold_page_retrieved=True  A=ok B=ok
+Q: Under the Macau concession premium clause in MGM Resorts' 2022 Form 10-K, what annual premium would a concessionaire owe for the fixed portion plus 10 tables reserved for special rooms and 20 unreserved tables (ignoring machines)?
+GOLD (p[141]): Fixed MOP 30,000,000 + 10×MOP 300,000 (3,000,000) + 20×MOP 150,000 (3,000,000) = MOP 36,000,000 per year.
+EVIDENCE: the fixed amount of the annual premium payable by the Concessionaire is MOP 30,000,000 (thirty million patacas) per year. | MOP 150,000 (one hundred fifty thousand patacas) per year for each table not reserved for certain games and gamblers;
+C ANSWER: The annual premium for the stated configuration is **MOP 36,000,000** (about US$4.4 million) before the variable-part floor, but that floor would raise the amount owed to at least MOP 105,000,000 if machines are ignored.
+
+**Calculation (per-table tiers only):**
+- Fixed annual premium: MOP 30,000,000. 
+- 10 tables reserved for special rooms or areas at MOP 300,000 each: 10 × 300,000 = MOP 3,000,000. 
+- 20 unreserved tables at MOP 150,000 each: 20 × 150,000 = MOP 3,000,000. 
+- Total: 30,000,000 + 3,000,000 + 3,000,000 = **MOP 36,000,000**.
+
+The filing's USD equivalents, at December 31, 2022 rates, are about $3.7 million for the fixed part, $37,334 per reserved table and $18,667 per unreserved 
+JUDGE: The candidate computes MOP 36,000,000 but then says the variable-part floor raises the amount owed to at least MOP 105,000,000, which differs from the gold answer and hedges between two figures.
+
+### MGMRESORTS_2020_10K::2  [semantic]  path=fast  gold_page_retrieved=False  A=WRONG B=ok
+Q: In the MGM China facility agreement amendment referenced in MGM Resorts' fiscal 2020 10-K, for which period is the maximum leverage ratio test not applicable, and what level applies afterward?
+GOLD (p[128]): The leverage ratio test is not applicable from 30 June 2020 through 31 December 2021. From 31 March 2022 onward the maximum is 4.50:1.00.
+EVIDENCE: Each Accounting Date occurring on and after 31 March 2022 | 4.50:1.00
+C ANSWER: The maximum leverage ratio test is waived through the fourth quarter of 2022, but the evidence does not state what maximum leverage ratio level applies after that.
+
+- The February 2021 amendment to the MGM China credit facility provided a waiver of the maximum leverage ratio and minimum interest coverage ratio through the fourth quarter of 2022. 
+- The same February 2021 amendment covered the MGM China second credit facility, with the waiver running through the fourth quarter of 2022. 
+- The waiver was extended in stages: first through the second quarter of 2021 (April 2020), then through the fourth quarter of 2021 (October 2020), and then through the fourth quarter of 2022 (February 2021). 
+JUDGE: The candidate says the waiver runs through Q4 2022 and that the post-waiver level is not stated, while the gold answer says the test is not applicable through 31 Dec 2021 with a 4.50:1.00 maximum from 31 March 2022.
+
+### RFC_9293_Transmission_Control_Protocol_protocol_specification::5  [reasoning]  path=deep  gold_page_retrieved=True  A=WRONG B=WRONG
+Q: In RFC 9293, a TCP peer receives an acceptable reset. Compare what happens if it is in SYN-SENT versus ESTABLISHED.
+GOLD (p[26]): SYN-SENT is a non-synchronized state, so the peer returns to LISTEN. ESTABLISHED is a synchronized state, so the peer aborts the connection and informs its user.
+EVIDENCE: If the receiving TCP peer is in a non-synchronized state (i.e., SYN-SENT, SYN-RECEIVED), it returns to LISTEN on receiving an acceptable reset.
+C ANSWER: In SYN-SENT, an acceptable reset makes the peer signal "connection reset," drop the segment, and go to CLOSED. In ESTABLISHED, it flushes queues, notifies the user, and also goes to CLOSED.
+
+**SYN-SENT:** The reset is acceptable only if its ACK acknowledges the SYN.  On an acceptable RST, the peer signals "error: connection reset," drops the segment, enters CLOSED, deletes the TCB, and returns.  The reset must also be checked against the ACK: the peer first checks whether the ACK is acceptable, and the RST check then follows. 
+
+**ESTABLISHED:** The reset is validated by its sequence number, not an ACK.  Under RFC 5961 handling, the reset must exactly match RCV.NXT to trigger the reset.  The 
+JUDGE: The candidate says SYN-SENT goes to CLOSED on an acceptable reset and dismisses the document's 'returns to LISTEN' statement, which contradicts the gold answer that SYN-SENT returns to LISTEN.
+
+### CSC321_Lecture_1_slides_lecture_slides::1  [semantic]  path=fast  gold_page_retrieved=True  A=WRONG B=ok
+Q: In the CSC321 introduction to machine learning, why is a changing environment, such as filtering unwanted email, given as a reason to prefer a learning algorithm over hand-coded rules?
+GOLD (p[4]): Because the system needs to adapt as conditions change, as in spam detection, and a learning algorithm can update from new data rather than being reprogrammed by hand.
+EVIDENCE: system needs to adapt to a changing environment (e.g. spam detection)
+C ANSWER: A changing environment is given as a reason because the system needs to adapt to it, with spam detection as the example.  This is listed on the slide under "Some reasons you might want to use a learning algorithm," alongside "hard to code up a solution by hand (e.g. vision, speech)" and "want the system to perform better than the human programmers."   
+
+The slides do not explain why fixed hand-coded rules would fail to adapt, so that step is not stated in the evidence.
+JUDGE: The candidate gives the main point (the system needs to adapt, e.g. spam detection) but says the slides do not explain why hand-coded rules would fail to adapt, so it does not reach the gold answer's conclusion that a learning algorithm can update from new data rather than being reprogrammed by hand.
+
+### Observation_of_Gravitational_Waves_from_a_Binary_Black_Hole_Merger_physics_paper::3  [semantic]  path=fast  gold_page_retrieved=True  A=WRONG B=ok
+Q: What was the evidence, before the 2015 detection, that gravitational waves exist, according to the GW150914 paper's introduction?
+GOLD (p[1]): Observations of energy loss in the binary pulsar PSR B1913+16, discovered by Hulse and Taylor and studied by Taylor and Weisberg, demonstrated the existence of gravitational waves indirectly.
+EVIDENCE: subsequent observations of its energy loss by Taylor and Weisberg [21] demonstrated the existence of gravitational waves.
+C ANSWER: The introduction gives no observational proof that gravitational waves existed before 2015. Its only pre-2015 support is Einstein's 1916 theoretical prediction, and the experimental searches it describes set upper limits without making a detection.
+
+Einstein predicted their existence in 1916 from wave solutions of the linearized weak-field equations, describing them as transverse spatial strain waves travelling at the speed of light . The introduction also notes that the physical reality of these waves was debated until the Chapel Hill conference in 1957 .
+
+The experimental programme before 2015 was a search, not a confirmation. It began with Weber's resonant mass detectors in the 1960s, fol
+JUDGE: The candidate says the introduction gives no observational evidence and that binary pulsar observations are not mentioned, which contradicts the gold answer that Taylor and Weisberg's observations of energy loss in PSR B1913+16 indirectly demonstrated gravitational waves.
+
+### CVSHEALTH_2018_10K::2  [semantic]  path=fast  gold_page_retrieved=True  A=WRONG B=WRONG
+Q: In the CVS Health Corporation performance-based restricted stock unit program (exhibit to the 2018 10-K), what is the stated goal of the plan and which body administers it?
+GOLD (p[191]): The plan rewards eligible participants for achieving the Company's EBIT target and encourages continued employment. It is administered by the Management Planning and Development Committee of the Board, or its designee.
+EVIDENCE: reward eligible participants for their role in achieving the Company's Earnings before Interest and Taxes ("EBIT") target and to encourage continued employment
+C ANSWER: The stated goal of the PBRS Plan is to reward eligible participants for their role in achieving the Company's EBIT target and to encourage continued employment, and the plan text administers it through "the Committee," which the evidence does not name in full.  The program appears in the exhibit index as Exhibit 10.38, "The Registrant's Performance-Based Restricted Stock Unit Program, as amended." 
+
+**Goal:** The objective is to reward eligible participants for their role in achieving the Company's EBIT target and to encourage continued employment with the Company and its subsidiaries. Awards are generally delivered as restricted stock units and are based on actual results against pre-establ
+JUDGE: The goal matches the gold answer, but the candidate says the evidence does not name the administering body in full and does not confirm it is the Management Planning and Development Committee, so it fails the administrator part.
+
+### JOHNSON_JOHNSON_2023_8K_dated-2023-08-30::4  [reasoning]  path=fast->deep  gold_page_retrieved=False  A=WRONG B=WRONG
+Q: In Johnson & Johnson's 2023 Form 8-K, by how much did continuing-operations net earnings change from Q1 2023 to Q2 2023, per the condensed statement of earnings?
+GOLD (p[12]): Q1 was a loss of $(491) million and Q2 was earnings of $5,376 million, so the change is 5,376 − (−491) = $5,867 million improvement.
+EVIDENCE: Net earnings/(loss) from Continuing Operations | $ (491) | (2.3) % | $ 5,376 | 25.0 %
+C ANSWER: Net earnings rose by **$5,212 million** from Q1 2023 to Q2 2023, going from an implied loss of −$68 million to $5,144 million.
+
+The filing's condensed statement of earnings reports Q2 2023 net earnings of $5,144 million, with earnings before taxes of $6,762 million . The six-months 2023 net earnings are $5,076 million .
+
+Q1 2023 is not reported directly in the evidence, so I derived it from the six-month and Q2 figures:
+- Q1 2023 = six-month net earnings − Q2 net earnings = $5,076M − $5,144M = −$68M
+- Change = Q2 − Q1 = $5,144M − (−$68M) = $5,212M
+
+Caveats: the statement labels this line "Net earnings," not "continuing operations," so I used it as the continuing-operations measure. The Q1 fi
+JUDGE: The candidate gives a $5,212 million change using Q1 of −$68M and Q2 of $5,144M, while the gold answer is $5,867 million using Q1 of −$491M and Q2 of $5,376M, so the key figures differ.
+
+### MICROSOFT_2023_10K::1  [semantic]  path=fast  gold_page_retrieved=False  A=WRONG B=ok
+Q: In Microsoft's fiscal 2023 Form 10-K, what is the purpose of Software Assurance within its volume licensing offerings?
+GOLD (p[19]): Software Assurance gives customers rights to new software and upgrades for perpetual licenses released during the contract period. It also provides support, tools, training and other benefits to help them deploy and use software efficiently.
+EVIDENCE: SA conveys rights to new software and upgrades for perpetual licenses released over the contract period.
+C ANSWER: The evidence doesn't state SA's purpose in a formal definition. The filing shows that SA is a volume licensing offering that drives commercial Windows demand and is billed as part of unearned revenue, with the revenue recognized over the coverage period.
+
+- Windows Commercial revenue "is affected mainly by the demand from commercial customers for volume licensing and Software Assurance ("SA"), as well as advanced security offerings." 
+- Unearned revenue "comprises mainly unearned revenue related to volume licensing programs, which may include Software Assurance ("SA") and cloud services." 
+- That unearned revenue "is generally invoiced annually at the beginning of each contract period for mu
+JUDGE: The candidate says the evidence does not describe SA's benefits and never states the gold point that SA conveys rights to new software and upgrades for perpetual licenses.
+
+### NIKE_2021_10K::1  [semantic]  path=deep  gold_page_retrieved=False  A=ok B=ok
+Q: In Nike's fiscal 2021 Form 10-K (year ended May 31, 2021), why did the company's effective tax rate rise compared with fiscal 2020?
+GOLD (p[37]): The rate rose from 12.1% to 14.0% because more earnings were taxed in the U.S. as business recovered from COVID-19, and discrete items such as stock-based compensation were less favorable.
+EVIDENCE: due to a change in the proportion of earnings taxed in the U.S. related to the recovery from the impact of the COVID-19 pandemic and less favorable impacts from discrete items such as stock-based compensation.
+C ANSWER: Nike's effective tax rate rose to 14.0% in fiscal 2021 from 12.1% in fiscal 2020, mainly because a smaller share of earnings was taxed in the U.S. as the business recovered from COVID-19, and because discrete items such as stock-based compensation had less favorable impacts.
+
+Nike attributes the increase to two factors. The effective tax rate for fiscal 2021 was higher "due to a change in the proportion of earnings taxed in the U.S., related to the recovery from the impact of the COVID-19 pandemic and less favorable impacts from discrete items such as stock-based compensation." 
+
+The rate reconciliation shows the drivers. Foreign earnings contributed 0.2% in fiscal 2021 versus 5.9% in fiscal
+JUDGE: The candidate says a smaller share of earnings was taxed in the U.S., which contradicts the gold answer that more earnings were taxed in the U.S.
+
+### NIKE_2021_10K::5  [reasoning]  path=deep  gold_page_retrieved=True  A=WRONG B=ok
+Q: Using Nike's fiscal 2021 Form 10-K, what percentage of fiscal 2021 total revenues of $44,538 million came from the United States, and what was total accounts receivable growth from May 2020 to May 2021?
+GOLD (p[92]): US share: 17,363/44,538 ≈ 39.0%. Receivables rose from $2,749M to $4,463M, an increase of $1,714M, about 62.4%.
+EVIDENCE: Revenues derived in the United States were $17,363 million, $14,625 million and $16,091 million | TOTAL ACCOUNTS RECEIVABLE, NET | | | $ 4,463 $ | 2,749 |
+C ANSWER: **Direct answer:** The filing gives no U.S.-only revenue figure. Using the non-U.S. share, the U.S. share is approximately 39% of fiscal 2021 revenues, and accounts receivable, net grew about 62.3% from May 31, 2020 to May 31, 2021.
+
+**U.S. share of revenues**
+
+The filing states that non-U.S. NIKE Brand and Converse sales were "approximately 61% of total revenues" in fiscal 2021 . Total fiscal 2021 revenues were $44,538 million .
+
+- U.S. share ≈ 100% − 61% = 39%
+- Implied U.S. revenue ≈ 39% × $44,538 million ≈ $17,370 million
+
+This is an approximation. The 61% is rounded, and the calculation treats the remainder as entirely U.S., so Corporate revenue of $40 million is folded in. North Americ
+JUDGE: The candidate says the filing gives no U.S.-only revenue figure, but the filing reports $17,363 million, and the candidate instead estimates about 39% from the non-U.S. share. Its 62.3% receivables growth is a rounding difference from 62.4% (actual 62.35%), but the 'document does not say' claim on U.S. revenue still counts against it.
+
+### PEPSICO_2021_10K::1  [semantic]  path=fast  gold_page_retrieved=False  A=WRONG B=ok
+Q: In PepsiCo's 2021 Form 10-K, what does the company say about why even meritless legal or regulatory matters can harm its business?
+GOLD (p[25]): Responding to such matters, even non-meritorious ones, requires significant expense and resources, and may generate adverse publicity that damages PepsiCo's reputation or brand image.
+EVIDENCE: Responding to these matters, even those that are ultimately non-meritorious, requires us to incur significant expense and devote significant resources
+C ANSWER: The evidence does not answer this question. None of the retrieved passages discuss legal or regulatory matters or why meritless claims could harm PepsiCo's business, so I cannot state what the company says.
+
+The retrieved passages cover only the cover page, the Item 1 "Available Information" section, the exhibit index, the Exhibit 21 subsidiary list, auditor consent, power of attorney, and officer certifications. The Item 1 passage describes how PepsiCo makes its SEC filings and other material information available: "We are required to file annual, quarterly and current reports... with the U.S. Securities and Exchange Commission (SEC)" . It does not address litigation or regulatory risk.
+
+To
+JUDGE: The candidate says the evidence does not answer the question, while the gold answer states that responding to such matters requires significant expense and resources and may generate adverse publicity.
+
+### PEPSICO_2023_8K_dated-2023-05-30::1  [semantic]  path=fast  gold_page_retrieved=True  A=WRONG B=ok
+Q: In PepsiCo's 364-Day Credit Agreement dated May 26, 2023 (filed with its May 2023 Form 8-K), what uses is the borrowed money intended for?
+GOLD (p[9]): General corporate purposes of PepsiCo and its subsidiaries, including working capital, capital investments and acquisitions, in aggregate principal of up to $4.2 billion.
+EVIDENCE: in an aggregate principal amount of up to $4,200,000,000 for general corporate purposes of the Company and its Subsidiaries, including but not limited to working capital, capital investments and acquisitions
+C ANSWER: The borrowed money may be used for general corporate purposes of PepsiCo and its subsidiaries. 
+
+The 8-K describes the 2023 364-Day Credit Agreement as a $4,200,000,000 unsecured revolving facility, with PepsiCo and its borrowing subsidiaries able to borrow in U.S. Dollars and/or Euros.  The only stated use is general corporate purposes. No more specific purpose, such as funding an acquisition or refinancing debt, is named in the evidence.
+
+The evidence does not include the operative use-of-proceeds section of the agreement itself, only the 8-K summary of it.
+JUDGE: The candidate says the only stated use is general corporate purposes and that no more specific purposes are named, omitting the working capital, capital investments and acquisitions listed in the gold answer, and it claims the evidence lacks the operative section.
+
+### PEPSICO_2023_8K_dated-2023-05-30::3  [semantic]  path=fast  gold_page_retrieved=False  A=WRONG B=ok
+Q: In PepsiCo's 364-Day Credit Agreement (May 2023 8-K), when must the borrower compensate a lender because of regulatory changes?
+GOLD (p[109]): When a new law, regulation, interpretation or central-bank guideline (including Basel III or Dodd-Frank-related capital or liquidity rules) raises a lender's cost of making or maintaining Term SOFR or Eurocurrency Rate Advances by a material amount, the Company pays compensating amounts on demand.
+EVIDENCE: there shall be any increase in the cost to any Lender of agreeing to make or making, funding or maintaining Term SOFR Advances or Eurocurrency Rate Advances
+C ANSWER: The evidence does not contain a general regulatory-change compensation clause, so it cannot say when PepsiCo must compensate a lender for regulatory changes. The only related provision is a tax "Change in Law" carve-out in Section 2.14(d), which covers U.S. federal withholding taxes.
+
+The Section 2.14(d) text says the payment to a lender "shall not be increased, and no indemnification payments shall be made, pursuant to Section 2.14(c) with respect to any United States federal withholding taxes any Borrower is required to deduct" . The exception applies only where the borrower must deduct those taxes because of a "Change in Law," meaning a change in U.S. law or tax treaty, or its interpretat
+JUDGE: The candidate says the evidence has no regulatory-change compensation clause and cannot answer, whereas the gold answer states the borrower pays when new laws or regulations raise a lender's cost of Term SOFR or Eurocurrency Rate Advances.
+
+### ULTABEAUTY_2023_10K::1  [semantic]  path=deep  gold_page_retrieved=False  A=WRONG B=WRONG
+Q: In Ulta Beauty's Form 10-K for fiscal 2022, how does management say rising prices and broader economic conditions could hurt profitability if it cannot raise what it charges?
+GOLD (p[35]): If selling prices do not rise along with higher costs, inflation and macroeconomic pressures could prevent Ulta from maintaining its gross margin and its SG&A expense ratio as a percentage of net sales.
+EVIDENCE: inflationary pressures, as well as other macroeconomic trends, could negatively impact our ability to maintain current levels of gross margin and selling, general and administrative expenses as a percentage of net sales
+C ANSWER: The provided evidence does not contain management's statement on how rising prices and economic conditions could hurt profitability if Ulta cannot raise prices, so I cannot report that explanation from these excerpts.
+
+The excerpts cover store counts, the stock performance graph, the financial statements, and several risk factors, but none of them discuss inflation, pricing power, or macroeconomic conditions. The closest item is a risk factor on wage and benefit costs from changing labor laws. It says that "changes in federal and state minimum wage laws and other laws relating to employee benefits could cause us to incur additional wage and benefits costs, which could hurt our profitability"
+JUDGE: The candidate says the evidence does not contain the relevant statement and gives no answer, whereas the gold answer says inflation and macroeconomic pressures could hurt Ulta's gross margin and SG&A ratio.

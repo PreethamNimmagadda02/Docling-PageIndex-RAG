@@ -334,6 +334,36 @@ Limits: the questions are written by agents from each document's text (a third p
 plus hand review, there is one run per question, and latency was measured under load. The question sets and the
 summary of results are in `eval/other_pdfs/`.
 
+### Bank benchmark: five questions on every document (4 November, evening)
+
+Every document in the bank (the 84 filings and 38 uploads, 14,710 pages) got 3 semantic and 2 reasoning questions: 599
+in all, asked of A, B and C and graded against a gold answer by Sonnet 5.5. Sonnet wrote each question from five pages
+sampled across its document; code kept it only if every evidence quote is on the page it names and dropped semantic
+questions that copy 6 or more words of the page. Filings were asked unpinned (document selection is tested), uploads
+pinned. Intervals resample whole documents.
+
+| | A vector | B tree | C routed |
+|---|---|---|---|
+| **Accuracy** (of 599) | 92.3% [90.2, 94.5] | 93.8% [91.7, 95.8] | **97.3% [96.0, 98.5]** |
+| Gold page among the pages the answer model saw | 93.8% | 83.5% | 96.7% |
+| Gold page cited | 92.2% | 83.3% | 95.2% |
+| Right when the gold page was given / when it was not | 96.6% / 27.0% | 99.6% / 64.6% | 98.4% / 65.0% |
+| Cost per question | $0.0023 | $0.0043 | $0.0044 |
+| Latency p50 | 9.2 s | 8.3 s | 15.1 s |
+
+Paired on the same questions: C − A = +5.0 points [+3.2, +7.0], C − B = +3.5 [+1.2, +5.8], B − A = +1.5 [−1.3, +4.3].
+C is first or level on every cut (semantic 96.9% / reasoning 98.0%; filings 96.9% / uploads 98.4%; ahead by 3 to 5 points in every length band above 10 pages, level with B at 100% up to 10). The document
+selector named the right filing on 98.6% of 414 unpinned questions. Routed C took the fast path on 38% of questions
+(96.0% right), the deep path on 59% (98.3%) and fast-then-deep on 3%. I read all 16 of C's misses: 6 never retrieved the
+right page, 4 had it and missed, 6 have a doubtful question, gold answer or grade (accepting them gives 98.3%; quote 97.3%).
+
+Caveats: the same model family wrote and graded the questions and the gold answers were not hand-checked; page recall is
+a floor (a passage often sits on two pages, so B answered 64 of its 99 "gold page not given" questions right); latency
+is rough (3 to 5 questions at once, and the API gateway rate-limited bursts: C's first pass lost 175 questions to
+HTTP 429 and was re-run); one run per question; every question has an answer. About $11 of API spend. Scripts,
+questions, every graded answer and the 16 misses: `eval/bank_benchmark/` (10 questions about the owner's own
+documents are left out of those files).
+
 ## Layout
 
 ```
@@ -343,7 +373,7 @@ rag/      storage.py (MinIO/S3 or folder) · conversations.py (saved chats) · r
           citations) · pipeline.py
 api/      FastAPI: POST /chat (SSE), GET /page/{doc}/{n}?refs=… (highlighted PNG), GET /documents, POST/GET/DELETE /upload, GET/PUT/DELETE /conversations
 ui/       Streamlit chat with citation panel, PDF upload and saved conversations
-eval/     build_questions · run_eval · judge · stats · error_analysis · questions.jsonl ·
+eval/     bank_benchmark/ (5 questions on every document) · build_questions · run_eval · judge · stats · error_analysis · questions.jsonl ·
           fresh_questions.jsonl · v3_questions.jsonl · split.json · labels_review.csv · my_questions.yaml · results/
 tests/    conftest (isolated LLM fixture), adapter, outline, LLM wrapper, pipeline A/B/C with a
           scripted Claude, UI, smoke set

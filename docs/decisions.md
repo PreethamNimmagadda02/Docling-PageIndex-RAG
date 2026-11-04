@@ -390,3 +390,27 @@ prompt or evaluation code changed.
   titles are left-aligned by one CSS rule keyed on the button's `st-key-conv-` class. The icon font has no filled
   variants, so a filled bubble for the open row looked the same as the others. The sidebar's spend line had its two
   `$` read as maths ("spent 20.64 of 35 cap" in code style); they are escaped now.
+
+## Bank benchmark: five questions on every document (4 November 2026, evening)
+
+- **Why:** the earlier tests covered the filings (FinanceBench questions) and 34 other documents, but never every
+  document in the bank, and the semantic and reasoning questions were few. This asks 3 semantic and 2 reasoning
+  questions on each of the 122 documents (599), nothing tuned afterwards.
+- **Question generation:** one Sonnet call per document over five pages sampled across it (content-rich, spread out,
+  no cover pages of a long document). Code, not the model, checks that every evidence quote is verbatim on the page
+  it names, and drops a semantic question sharing 6 or more consecutive words with its evidence, so a keyword
+  match cannot find the answer by copying. Up to three tries; 11 documents ended with 4 questions. Cost if wrong:
+  the questions favour passages a model found worth asking about, and the same model family grades.
+- **Asking:** filings unpinned (document selection is part of the system, and it found the right filing for 98.6%),
+  uploads pinned (an unpinned question searches only the filings). In process, one system at a time.
+- **Rate limits:** the API gateway answered bursts with HTTP 429 (retry after 0.2 to 0.4 s). C's first pass lost 175
+  of 599 questions to it and A's pass stalled for hours. The runner and grader now wait and retry and run three at a
+  time; the 175 were re-asked, never counted as wrong. Latency from this run is rough and is said so.
+- **Grading:** Sonnet 5.5 against the gold answer and evidence; an unparseable or truncated verdict is reported, not
+  counted (none occurred). Intervals resample documents, not questions.
+- **Result:** C 97.3%, B 93.8%, A 92.3%; C is ahead of both, with paired intervals that exclude zero. Most failures are a passage that
+  was never retrieved (A 38 of 46 misses, B 21 of 37, C 8 of 16 read as "the evidence does not say"). B's low page recall
+  (83.5%) overstates its misses: the same passage often sits on two pages.
+- **Left out of the repo:** the 10 questions and answers about the owner's resume and a job description.
+- **Not done:** hand-checking the gold answers (only C's 16 misses were read), unanswerable and multi-document
+  questions, a second run to measure sampling noise.

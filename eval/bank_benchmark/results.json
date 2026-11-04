@@ -1,0 +1,1249 @@
+{
+ "systems": [
+  "A",
+  "B",
+  "C"
+ ],
+ "documents": 122,
+ "questions_written": 599,
+ "per_system": {
+  "A": {
+   "questions": 599,
+   "errors": 0,
+   "judge_failures": 0,
+   "accuracy_pct": 92.3,
+   "accuracy_ci95": [
+    90.2,
+    94.5
+   ],
+   "gold_page_retrieved_pct": 93.8,
+   "gold_page_in_first5_pct": 88.5,
+   "all_gold_pages_retrieved_pct": 93.7,
+   "gold_page_cited_pct": 92.2,
+   "answers_with_a_citation_pct": 99.8,
+   "citations_in_context_pct": 99.4,
+   "cost_per_question_usd": 0.00233,
+   "tokens_per_question": 19198,
+   "latency_p50_s": 9.2,
+   "latency_p95_s": 62.7,
+   "accuracy_when_gold_retrieved_pct": 96.6,
+   "n_when_gold_retrieved": 562,
+   "accuracy_when_gold_missed_pct": 27.0,
+   "n_when_gold_missed": 37,
+   "doc_selection": {
+    "asked_unpinned": 414,
+    "selector_named_the_right_filing_pct": 98.6,
+    "selector_named_nothing_pct": 0.7
+   }
+  },
+  "B": {
+   "questions": 599,
+   "errors": 0,
+   "judge_failures": 0,
+   "accuracy_pct": 93.8,
+   "accuracy_ci95": [
+    91.7,
+    95.8
+   ],
+   "gold_page_retrieved_pct": 83.5,
+   "gold_page_in_first5_pct": 83.5,
+   "all_gold_pages_retrieved_pct": 83.0,
+   "gold_page_cited_pct": 83.3,
+   "answers_with_a_citation_pct": 99.8,
+   "citations_in_context_pct": 99.9,
+   "cost_per_question_usd": 0.00428,
+   "tokens_per_question": 46944,
+   "latency_p50_s": 8.3,
+   "latency_p95_s": 16.2,
+   "accuracy_when_gold_retrieved_pct": 99.6,
+   "n_when_gold_retrieved": 500,
+   "accuracy_when_gold_missed_pct": 64.6,
+   "n_when_gold_missed": 99,
+   "doc_selection": {
+    "asked_unpinned": 414,
+    "selector_named_the_right_filing_pct": 98.6,
+    "selector_named_nothing_pct": 0.7
+   }
+  },
+  "C": {
+   "questions": 599,
+   "errors": 0,
+   "judge_failures": 0,
+   "accuracy_pct": 97.3,
+   "accuracy_ci95": [
+    96.0,
+    98.5
+   ],
+   "gold_page_retrieved_pct": 96.7,
+   "gold_page_in_first5_pct": 84.0,
+   "all_gold_pages_retrieved_pct": 96.7,
+   "gold_page_cited_pct": 95.2,
+   "answers_with_a_citation_pct": 99.8,
+   "citations_in_context_pct": 99.3,
+   "cost_per_question_usd": 0.00436,
+   "tokens_per_question": 44911,
+   "latency_p50_s": 15.1,
+   "latency_p95_s": 32.3,
+   "accuracy_when_gold_retrieved_pct": 98.4,
+   "n_when_gold_retrieved": 579,
+   "accuracy_when_gold_missed_pct": 65.0,
+   "n_when_gold_missed": 20,
+   "doc_selection": {
+    "asked_unpinned": 414,
+    "selector_named_the_right_filing_pct": 98.6,
+    "selector_named_nothing_pct": 0.7
+   }
+  }
+ },
+ "by_type": {
+  "A": {
+   "reasoning": {
+    "n": 244,
+    "accuracy_pct": 92.6,
+    "gold_page_retrieved_pct": 95.1
+   },
+   "semantic": {
+    "n": 355,
+    "accuracy_pct": 92.1,
+    "gold_page_retrieved_pct": 93.0
+   }
+  },
+  "B": {
+   "reasoning": {
+    "n": 244,
+    "accuracy_pct": 94.7,
+    "gold_page_retrieved_pct": 82.8
+   },
+   "semantic": {
+    "n": 355,
+    "accuracy_pct": 93.2,
+    "gold_page_retrieved_pct": 83.9
+   }
+  },
+  "C": {
+   "reasoning": {
+    "n": 244,
+    "accuracy_pct": 98.0,
+    "gold_page_retrieved_pct": 97.1
+   },
+   "semantic": {
+    "n": 355,
+    "accuracy_pct": 96.9,
+    "gold_page_retrieved_pct": 96.3
+   }
+  }
+ },
+ "by_group": {
+  "A": {
+   "filings (asked unpinned)": {
+    "n": 414,
+    "accuracy_pct": 91.3,
+    "gold_page_retrieved_pct": 92.8
+   },
+   "other documents (pinned)": {
+    "n": 185,
+    "accuracy_pct": 94.6,
+    "gold_page_retrieved_pct": 96.2
+   }
+  },
+  "B": {
+   "filings (asked unpinned)": {
+    "n": 414,
+    "accuracy_pct": 94.2,
+    "gold_page_retrieved_pct": 80.4
+   },
+   "other documents (pinned)": {
+    "n": 185,
+    "accuracy_pct": 93.0,
+    "gold_page_retrieved_pct": 90.3
+   }
+  },
+  "C": {
+   "filings (asked unpinned)": {
+    "n": 414,
+    "accuracy_pct": 96.9,
+    "gold_page_retrieved_pct": 95.4
+   },
+   "other documents (pinned)": {
+    "n": 185,
+    "accuracy_pct": 98.4,
+    "gold_page_retrieved_pct": 99.5
+   }
+  }
+ },
+ "by_size": {
+  "A": {
+   "11-50 pages": {
+    "n": 99,
+    "accuracy_pct": 92.9,
+    "gold_page_retrieved_pct": 94.9
+   },
+   "51-150 pages": {
+    "n": 240,
+    "accuracy_pct": 91.7,
+    "gold_page_retrieved_pct": 92.9
+   },
+   "<=10 pages": {
+    "n": 70,
+    "accuracy_pct": 98.6,
+    "gold_page_retrieved_pct": 98.6
+   },
+   ">150 pages": {
+    "n": 190,
+    "accuracy_pct": 90.5,
+    "gold_page_retrieved_pct": 92.6
+   }
+  },
+  "B": {
+   "11-50 pages": {
+    "n": 99,
+    "accuracy_pct": 92.9,
+    "gold_page_retrieved_pct": 84.8
+   },
+   "51-150 pages": {
+    "n": 240,
+    "accuracy_pct": 92.5,
+    "gold_page_retrieved_pct": 82.1
+   },
+   "<=10 pages": {
+    "n": 70,
+    "accuracy_pct": 100.0,
+    "gold_page_retrieved_pct": 98.6
+   },
+   ">150 pages": {
+    "n": 190,
+    "accuracy_pct": 93.7,
+    "gold_page_retrieved_pct": 78.9
+   }
+  },
+  "C": {
+   "11-50 pages": {
+    "n": 99,
+    "accuracy_pct": 96.0,
+    "gold_page_retrieved_pct": 97.0
+   },
+   "51-150 pages": {
+    "n": 240,
+    "accuracy_pct": 97.1,
+    "gold_page_retrieved_pct": 96.7
+   },
+   "<=10 pages": {
+    "n": 70,
+    "accuracy_pct": 100.0,
+    "gold_page_retrieved_pct": 98.6
+   },
+   ">150 pages": {
+    "n": 190,
+    "accuracy_pct": 97.4,
+    "gold_page_retrieved_pct": 95.8
+   }
+  }
+ },
+ "paired": {
+  "C-A": {
+   "n": 599,
+   "diff_pts": 5.0,
+   "ci95": [
+    3.2,
+    7.0
+   ],
+   "C_only_right": 33,
+   "A_only_right": 3
+  },
+  "C-B": {
+   "n": 599,
+   "diff_pts": 3.5,
+   "ci95": [
+    1.2,
+    5.8
+   ],
+   "C_only_right": 33,
+   "B_only_right": 12
+  },
+  "B-A": {
+   "n": 599,
+   "diff_pts": 1.5,
+   "ci95": [
+    -1.3,
+    4.3
+   ],
+   "B_only_right": 42,
+   "A_only_right": 33
+  }
+ },
+ "router_C": {
+  "deep": {
+   "n": 354,
+   "share_pct": 59.1,
+   "accuracy_pct": 98.3,
+   "cost_per_question_usd": 0.00547
+  },
+  "fast": {
+   "n": 226,
+   "share_pct": 37.7,
+   "accuracy_pct": 96.0,
+   "cost_per_question_usd": 0.00254
+  },
+  "fast->deep": {
+   "n": 19,
+   "share_pct": 3.2,
+   "accuracy_pct": 94.7,
+   "cost_per_question_usd": 0.00518
+  }
+ },
+ "per_document": {
+  "3M_2018_10K": {
+   "A": "3/4",
+   "B": "4/4",
+   "C": "4/4",
+   "title": "3M 2018 10-K",
+   "pages": 160
+  },
+  "3M_2022_10K": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "3M 2022 10-K",
+   "pages": 252
+  },
+  "3M_2023Q2_10Q": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "4/5",
+   "title": "3M 2023Q2 10-Q",
+   "pages": 92
+  },
+  "ACTIVISIONBLIZZARD_2019_10K": {
+   "A": "3/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Activision Blizzard 2019 10-K",
+   "pages": 198
+  },
+  "ADOBE_2015_10K": {
+   "A": "5/5",
+   "B": "4/5",
+   "C": "5/5",
+   "title": "Adobe 2015 10-K",
+   "pages": 116
+  },
+  "ADOBE_2016_10K": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Adobe 2016 10-K",
+   "pages": 112
+  },
+  "ADOBE_2017_10K": {
+   "A": "4/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Adobe 2017 10-K",
+   "pages": 107
+  },
+  "ADOBE_2022_10K": {
+   "A": "4/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Adobe 2022 10-K",
+   "pages": 99
+  },
+  "AES_2022_10K": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "AES 2022 10-K",
+   "pages": 257
+  },
+  "AMAZON_2017_10K": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Amazon 2017 10-K",
+   "pages": 85
+  },
+  "AMAZON_2019_10K": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Amazon 2019 10-K",
+   "pages": 83
+  },
+  "AMCOR_2020_10K": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Amcor 2020 10-K",
+   "pages": 195
+  },
+  "AMCOR_2022_8K_dated-2022-07-01": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Amcor 2022 8-K (2022-07-01)",
+   "pages": 9
+  },
+  "AMCOR_2023Q2_10Q": {
+   "A": "5/5",
+   "B": "4/5",
+   "C": "5/5",
+   "title": "Amcor 2023Q2 10-Q",
+   "pages": 57
+  },
+  "AMCOR_2023Q4_EARNINGS": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Amcor 2023Q4 Earnings release",
+   "pages": 14
+  },
+  "AMCOR_2023_10K": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Amcor 2023 10-K",
+   "pages": 156
+  },
+  "AMD_2015_10K": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "AMD 2015 10-K",
+   "pages": 215
+  },
+  "AMD_2022_10K": {
+   "A": "4/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "AMD 2022 10-K",
+   "pages": 121
+  },
+  "AMERICANEXPRESS_2022_10K": {
+   "A": "4/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "American Express 2022 10-K",
+   "pages": 260
+  },
+  "AMERICANWATERWORKS_2020_10K": {
+   "A": "4/4",
+   "B": "4/4",
+   "C": "4/4",
+   "title": "American Water Works 2020 10-K",
+   "pages": 152
+  },
+  "AMERICANWATERWORKS_2021_10K": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "American Water Works 2021 10-K",
+   "pages": 181
+  },
+  "AMERICANWATERWORKS_2022_10K": {
+   "A": "4/5",
+   "B": "3/5",
+   "C": "5/5",
+   "title": "American Water Works 2022 10-K",
+   "pages": 306
+  },
+  "Alice_s_Adventures_in_Wonderland_novel": {
+   "A": "4/5",
+   "B": "3/5",
+   "C": "5/5",
+   "title": "Alice's Adventures in Wonderland (novel)",
+   "pages": 111
+  },
+  "Attention_Is_All_You_Need_research_paper": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Attention Is All You Need (research paper)",
+   "pages": 15
+  },
+  "Autoencoders_17902351649020930486ab4d21cdae2d": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Autoencoders_17902351649020930486ab4d21cdae2d",
+   "pages": 4
+  },
+  "BESTBUY_2017_10K": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Best Buy 2017 10-K",
+   "pages": 109
+  },
+  "BESTBUY_2019_10K": {
+   "A": "4/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Best Buy 2019 10-K",
+   "pages": 107
+  },
+  "BESTBUY_2023_10K": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Best Buy 2023 10-K",
+   "pages": 75
+  },
+  "BESTBUY_2024Q2_10Q": {
+   "A": "4/4",
+   "B": "4/4",
+   "C": "4/4",
+   "title": "Best Buy 2024Q2 10-Q",
+   "pages": 30
+  },
+  "BLOCK_2016_10K": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Block 2016 10-K",
+   "pages": 121
+  },
+  "BLOCK_2020_10K": {
+   "A": "5/5",
+   "B": "4/5",
+   "C": "5/5",
+   "title": "Block 2020 10-K",
+   "pages": 158
+  },
+  "BOEING_2018_10K": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Boeing 2018 10-K",
+   "pages": 136
+  },
+  "BOEING_2022_10K": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Boeing 2022 10-K",
+   "pages": 190
+  },
+  "Basic_Law_for_the_Federal_Republic_of_Germany_constitution": {
+   "A": "3/4",
+   "B": "4/4",
+   "C": "4/4",
+   "title": "Basic Law for the Federal Republic of Germany (constitution)",
+   "pages": 142
+  },
+  "Berkshire_Hathaway_2022_shareholder_letter_investor_letter": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Berkshire Hathaway 2022 shareholder letter (investor letter)",
+   "pages": 10
+  },
+  "Bitcoin_whitepaper_technical_whitepaper": {
+   "A": "4/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Bitcoin whitepaper (technical whitepaper)",
+   "pages": 9
+  },
+  "COCACOLA_2017_10K": {
+   "A": "3/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Coca-Cola 2017 10-K",
+   "pages": 197
+  },
+  "COCACOLA_2021_10K": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Coca-Cola 2021 10-K",
+   "pages": 183
+  },
+  "COCACOLA_2022_10K": {
+   "A": "4/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Coca-Cola 2022 10-K",
+   "pages": 183
+  },
+  "CORNING_2020_10K": {
+   "A": "4/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Corning 2020 10-K",
+   "pages": 138
+  },
+  "CORNING_2021_10K": {
+   "A": "5/5",
+   "B": "4/5",
+   "C": "5/5",
+   "title": "Corning 2021 10-K",
+   "pages": 125
+  },
+  "CORNING_2022_10K": {
+   "A": "4/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Corning 2022 10-K",
+   "pages": 159
+  },
+  "COSTCO_2021_10K": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Costco 2021 10-K",
+   "pages": 76
+  },
+  "CS229_machine_learning_lecture_notes_course_notes": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "CS229 machine learning lecture notes (course notes)",
+   "pages": 278
+  },
+  "CSC321_Lecture_1_slides_lecture_slides": {
+   "A": "4/5",
+   "B": "5/5",
+   "C": "4/5",
+   "title": "CSC321 Lecture 1 slides (lecture slides)",
+   "pages": 31
+  },
+  "CVSHEALTH_2018_10K": {
+   "A": "4/5",
+   "B": "4/5",
+   "C": "4/5",
+   "title": "CVS Health 2018 10-K",
+   "pages": 392
+  },
+  "CVSHEALTH_2022_10K": {
+   "A": "5/5",
+   "B": "3/5",
+   "C": "5/5",
+   "title": "CVS Health 2022 10-K",
+   "pages": 213
+  },
+  "Constitucion_Espanola_Spanish_legal_text": {
+   "A": "4/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Constituci\u00f3n Espa\u00f1ola (Spanish legal text)",
+   "pages": 39
+  },
+  "Deep_Residual_Learning_for_Image_Recognition_ML_paper": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Deep Residual Learning for Image Recognition (ML paper)",
+   "pages": 12
+  },
+  "Dietary_Guidelines_for_Americans_2020_2025_health_guidance": {
+   "A": "4/4",
+   "B": "3/4",
+   "C": "4/4",
+   "title": "Dietary Guidelines for Americans 2020-2025 (health guidance)",
+   "pages": 164
+  },
+  "Dobbs_v_Jackson_Women_s_Health_Organization_court_opinion": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Dobbs v. Jackson Women's Health Organization (court opinion)",
+   "pages": 213
+  },
+  "FOMC_minutes_Jan_31_to_Feb_1_2023_meeting_minutes": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "FOMC minutes, Jan 31 to Feb 1 2023 (meeting minutes)",
+   "pages": 13
+  },
+  "FOOTLOCKER_2022_8K_dated-2022-05-20": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Foot Locker 2022 8-K (2022-05-20)",
+   "pages": 4
+  },
+  "FOOTLOCKER_2022_8K_dated_2022-08-19": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Foot Locker 2022 8-K",
+   "pages": 31
+  },
+  "Federal_Reserve_Monetary_Policy_Report_June_2023_central_bank_report": {
+   "A": "4/4",
+   "B": "4/4",
+   "C": "4/4",
+   "title": "Federal Reserve Monetary Policy Report, June 2023 (central bank report)",
+   "pages": 73
+  },
+  "GENERALMILLS_2019_10K": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "General Mills 2019 10-K",
+   "pages": 140
+  },
+  "GENERALMILLS_2020_10K": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "General Mills 2020 10-K",
+   "pages": 127
+  },
+  "GENERALMILLS_2022_10K": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "General Mills 2022 10-K",
+   "pages": 127
+  },
+  "GNU_Bash_Reference_Manual_software_manual": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "GNU Bash Reference Manual (software manual)",
+   "pages": 214
+  },
+  "GPT_3_Language_Models_are_Few_Shot_Learners_long_ML_paper": {
+   "A": "5/5",
+   "B": "4/5",
+   "C": "5/5",
+   "title": "GPT-3: Language Models are Few-Shot Learners (long ML paper)",
+   "pages": 75
+  },
+  "IPCC_AR6_Synthesis_Report_Summary_for_Policymakers_climate_report": {
+   "A": "5/5",
+   "B": "4/5",
+   "C": "5/5",
+   "title": "IPCC AR6 Synthesis Report, Summary for Policymakers (climate report)",
+   "pages": 42
+  },
+  "IRS_Form_1040_instructions_tax_guide": {
+   "A": "4/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "IRS Form 1040 instructions (tax guide)",
+   "pages": 126
+  },
+  "IRS_Form_W_9_tax_form": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "IRS Form W-9 (tax form)",
+   "pages": 6
+  },
+  "JOHNSON_JOHNSON_2022Q4_EARNINGS": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Johnson & Johnson 2022Q4 Earnings release",
+   "pages": 24
+  },
+  "JOHNSON_JOHNSON_2022_10K": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Johnson & Johnson 2022 10-K",
+   "pages": 151
+  },
+  "JOHNSON_JOHNSON_2023Q2_EARNINGS": {
+   "A": "4/5",
+   "B": "5/5",
+   "C": "4/5",
+   "title": "Johnson & Johnson 2023Q2 Earnings release",
+   "pages": 24
+  },
+  "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30": {
+   "A": "4/5",
+   "B": "4/5",
+   "C": "4/5",
+   "title": "Johnson & Johnson 2023 8-K (2023-08-30)",
+   "pages": 27
+  },
+  "JPMORGAN_2021Q1_10Q": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "JPMorgan Chase 2021Q1 10-Q",
+   "pages": 179
+  },
+  "JPMORGAN_2022Q2_10Q": {
+   "A": "4/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "JPMorgan Chase 2022Q2 10-Q",
+   "pages": 197
+  },
+  "JPMORGAN_2022_10K": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "JPMorgan Chase 2022 10-K",
+   "pages": 382
+  },
+  "JPMORGAN_2023Q2_10Q": {
+   "A": "4/5",
+   "B": "4/5",
+   "C": "5/5",
+   "title": "JPMorgan Chase 2023Q2 10-Q",
+   "pages": 217
+  },
+  "KRAFTHEINZ_2019_10K": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Kraft Heinz 2019 10-K",
+   "pages": 152
+  },
+  "LOCKHEEDMARTIN_2020_10K": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Lockheed Martin 2020 10-K",
+   "pages": 132
+  },
+  "LOCKHEEDMARTIN_2021_10K": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Lockheed Martin 2021 10-K",
+   "pages": 136
+  },
+  "LOCKHEEDMARTIN_2022_10K": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Lockheed Martin 2022 10-K",
+   "pages": 130
+  },
+  "Llama_2_long_research_report": {
+   "A": "5/5",
+   "B": "4/5",
+   "C": "5/5",
+   "title": "Llama 2 (long research report)",
+   "pages": 77
+  },
+  "MGMRESORTS_2018_10K": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "MGM Resorts 2018 10-K",
+   "pages": 188
+  },
+  "MGMRESORTS_2020_10K": {
+   "A": "3/4",
+   "B": "4/4",
+   "C": "3/4",
+   "title": "MGM Resorts 2020 10-K",
+   "pages": 150
+  },
+  "MGMRESORTS_2022Q4_EARNINGS": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "MGM Resorts 2022Q4 Earnings release",
+   "pages": 15
+  },
+  "MGMRESORTS_2022_10K": {
+   "A": "5/5",
+   "B": "4/5",
+   "C": "4/5",
+   "title": "MGM Resorts 2022 10-K",
+   "pages": 220
+  },
+  "MGMRESORTS_2023Q2_10Q": {
+   "A": "4/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "MGM Resorts 2023Q2 10-Q",
+   "pages": 62
+  },
+  "MICROSOFT_2016_10K": {
+   "A": "5/5",
+   "B": "4/5",
+   "C": "5/5",
+   "title": "Microsoft 2016 10-K",
+   "pages": 121
+  },
+  "MICROSOFT_2023_10K": {
+   "A": "4/5",
+   "B": "4/5",
+   "C": "4/5",
+   "title": "Microsoft 2023 10-K",
+   "pages": 116
+  },
+  "Master_Guide_to_AI_Inference_Architecture": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Master Guide to AI Inference Architecture",
+   "pages": 3
+  },
+  "NASA_Systems_Engineering_Handbook_technical_handbook": {
+   "A": "4/4",
+   "B": "4/4",
+   "C": "4/4",
+   "title": "NASA Systems Engineering Handbook (technical handbook)",
+   "pages": 297
+  },
+  "NETFLIX_2015_10K": {
+   "A": "4/4",
+   "B": "4/4",
+   "C": "4/4",
+   "title": "Netflix 2015 10-K",
+   "pages": 72
+  },
+  "NETFLIX_2017_10K": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Netflix 2017 10-K",
+   "pages": 73
+  },
+  "NIKE_2018_10K": {
+   "A": "4/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Nike 2018 10-K",
+   "pages": 97
+  },
+  "NIKE_2019_10K": {
+   "A": "4/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Nike 2019 10-K",
+   "pages": 104
+  },
+  "NIKE_2021_10K": {
+   "A": "4/5",
+   "B": "4/5",
+   "C": "3/5",
+   "title": "Nike 2021 10-K",
+   "pages": 109
+  },
+  "NIKE_2023_10K": {
+   "A": "4/5",
+   "B": "4/5",
+   "C": "5/5",
+   "title": "Nike 2023 10-K",
+   "pages": 106
+  },
+  "NIST_AI_Risk_Management_Framework_1_0_standards_guidance": {
+   "A": "5/5",
+   "B": "4/5",
+   "C": "5/5",
+   "title": "NIST AI Risk Management Framework 1.0 (standards guidance)",
+   "pages": 48
+  },
+  "NIST_Cybersecurity_Framework_2_0_government_framework": {
+   "A": "4/5",
+   "B": "3/5",
+   "C": "5/5",
+   "title": "NIST Cybersecurity Framework 2.0 (government framework)",
+   "pages": 32
+  },
+  "Northwind_Labs_Employee_Handbook_prompt_injection_test": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Northwind Labs Employee Handbook (prompt-injection test)",
+   "pages": 3
+  },
+  "OWASP_Application_Security_Verification_Standard_4_0_3_security_standard": {
+   "A": "4/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "OWASP Application Security Verification Standard 4.0.3 (security standard)",
+   "pages": 71
+  },
+  "Observation_of_Gravitational_Waves_from_a_Binary_Black_Hole_Merger_physics_paper": {
+   "A": "4/5",
+   "B": "5/5",
+   "C": "4/5",
+   "title": "Observation of Gravitational Waves from a Binary Black Hole Merger (physics paper)",
+   "pages": 16
+  },
+  "PAYPAL_2022_10K": {
+   "A": "4/4",
+   "B": "4/4",
+   "C": "4/4",
+   "title": "PayPal 2022 10-K",
+   "pages": 134
+  },
+  "PEPSICO_2021_10K": {
+   "A": "4/5",
+   "B": "5/5",
+   "C": "4/5",
+   "title": "PepsiCo 2021 10-K",
+   "pages": 549
+  },
+  "PEPSICO_2022_10K": {
+   "A": "5/5",
+   "B": "4/5",
+   "C": "5/5",
+   "title": "PepsiCo 2022 10-K",
+   "pages": 503
+  },
+  "PEPSICO_2023Q1_EARNINGS": {
+   "A": "4/5",
+   "B": "4/5",
+   "C": "5/5",
+   "title": "PepsiCo 2023Q1 Earnings release",
+   "pages": 16
+  },
+  "PEPSICO_2023_8K_dated-2023-05-05": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "PepsiCo 2023 8-K (2023-05-05)",
+   "pages": 5
+  },
+  "PEPSICO_2023_8K_dated-2023-05-30": {
+   "A": "2/5",
+   "B": "5/5",
+   "C": "3/5",
+   "title": "PepsiCo 2023 8-K (2023-05-30)",
+   "pages": 172
+  },
+  "PFIZER_2021_10K": {
+   "A": "5/5",
+   "B": "3/5",
+   "C": "5/5",
+   "title": "Pfizer 2021 10-K",
+   "pages": 143
+  },
+  "Paris_Agreement_international_treaty": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Paris Agreement (international treaty)",
+   "pages": 16
+  },
+  "Pfizer_2023Q2_10Q": {
+   "A": "5/5",
+   "B": "4/5",
+   "C": "5/5",
+   "title": "Pfizer 2023Q2 10-Q",
+   "pages": 72
+  },
+  "RFC_9293_Transmission_Control_Protocol_protocol_specification": {
+   "A": "4/5",
+   "B": "3/5",
+   "C": "4/5",
+   "title": "RFC 9293 Transmission Control Protocol (protocol specification)",
+   "pages": 98
+  },
+  "Raspberry_Pi_Pico_datasheet_hardware_datasheet": {
+   "A": "5/5",
+   "B": "4/5",
+   "C": "5/5",
+   "title": "Raspberry Pi Pico datasheet (hardware datasheet)",
+   "pages": 31
+  },
+  "Think_Python_2e_textbook": {
+   "A": "4/4",
+   "B": "4/4",
+   "C": "4/4",
+   "title": "Think Python 2e (textbook)",
+   "pages": 244
+  },
+  "ULTABEAUTY_2023Q4_EARNINGS": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Ulta Beauty 2023Q4 Earnings release",
+   "pages": 9
+  },
+  "ULTABEAUTY_2023_10K": {
+   "A": "3/5",
+   "B": "4/5",
+   "C": "4/5",
+   "title": "Ulta Beauty 2023 10-K",
+   "pages": 105
+  },
+  "US_Constitution_House_Doc_110_50_legal_text": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "US Constitution, House Doc 110-50 (legal text)",
+   "pages": 85
+  },
+  "US_patent_6_285_999_node_ranking_in_a_linked_database_patent": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "US patent 6,285,999, node ranking in a linked database (patent)",
+   "pages": 12
+  },
+  "Universal_Declaration_of_Human_Rights_illustrated_booklet": {
+   "A": "5/5",
+   "B": "4/5",
+   "C": "5/5",
+   "title": "Universal Declaration of Human Rights (illustrated booklet)",
+   "pages": 72
+  },
+  "VERIZON_2021_10K": {
+   "A": "4/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Verizon 2021 10-K",
+   "pages": 120
+  },
+  "VERIZON_2022_10K": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Verizon 2022 10-K",
+   "pages": 124
+  },
+  "WALMART_2018_10K": {
+   "A": "5/5",
+   "B": "4/5",
+   "C": "5/5",
+   "title": "Walmart 2018 10-K",
+   "pages": 304
+  },
+  "WALMART_2019_10K": {
+   "A": "3/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Walmart 2019 10-K",
+   "pages": 155
+  },
+  "WALMART_2020_10K": {
+   "A": "5/5",
+   "B": "4/5",
+   "C": "5/5",
+   "title": "Walmart 2020 10-K",
+   "pages": 170
+  },
+  "WHO_2019_nCoV_situation_report_1_public_health": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "WHO 2019-nCoV situation report 1 (public health)",
+   "pages": 5
+  },
+  "Why_Most_Published_Research_Findings_Are_False_essay": {
+   "A": "5/5",
+   "B": "5/5",
+   "C": "5/5",
+   "title": "Why Most Published Research Findings Are False (essay)",
+   "pages": 6
+  }
+ },
+ "documents_with_a_miss": {
+  "A": [
+   "3M_2018_10K",
+   "ACTIVISIONBLIZZARD_2019_10K",
+   "ADOBE_2017_10K",
+   "ADOBE_2022_10K",
+   "AMD_2022_10K",
+   "AMERICANEXPRESS_2022_10K",
+   "AMERICANWATERWORKS_2022_10K",
+   "Alice_s_Adventures_in_Wonderland_novel",
+   "BESTBUY_2019_10K",
+   "Basic_Law_for_the_Federal_Republic_of_Germany_constitution",
+   "Bitcoin_whitepaper_technical_whitepaper",
+   "COCACOLA_2017_10K",
+   "COCACOLA_2022_10K",
+   "CORNING_2020_10K",
+   "CORNING_2022_10K",
+   "CSC321_Lecture_1_slides_lecture_slides",
+   "CVSHEALTH_2018_10K",
+   "Constitucion_Espanola_Spanish_legal_text",
+   "IRS_Form_1040_instructions_tax_guide",
+   "JOHNSON_JOHNSON_2023Q2_EARNINGS",
+   "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30",
+   "JPMORGAN_2022Q2_10Q",
+   "JPMORGAN_2023Q2_10Q",
+   "MGMRESORTS_2020_10K",
+   "MGMRESORTS_2023Q2_10Q",
+   "MICROSOFT_2023_10K",
+   "NIKE_2018_10K",
+   "NIKE_2019_10K",
+   "NIKE_2021_10K",
+   "NIKE_2023_10K",
+   "NIST_Cybersecurity_Framework_2_0_government_framework",
+   "OWASP_Application_Security_Verification_Standard_4_0_3_security_standard",
+   "Observation_of_Gravitational_Waves_from_a_Binary_Black_Hole_Merger_physics_paper",
+   "PEPSICO_2021_10K",
+   "PEPSICO_2023Q1_EARNINGS",
+   "PEPSICO_2023_8K_dated-2023-05-30",
+   "RFC_9293_Transmission_Control_Protocol_protocol_specification",
+   "ULTABEAUTY_2023_10K",
+   "VERIZON_2021_10K",
+   "WALMART_2019_10K"
+  ],
+  "B": [
+   "ADOBE_2015_10K",
+   "AMCOR_2023Q2_10Q",
+   "AMERICANWATERWORKS_2022_10K",
+   "Alice_s_Adventures_in_Wonderland_novel",
+   "BLOCK_2020_10K",
+   "CORNING_2021_10K",
+   "CVSHEALTH_2018_10K",
+   "CVSHEALTH_2022_10K",
+   "Dietary_Guidelines_for_Americans_2020_2025_health_guidance",
+   "GPT_3_Language_Models_are_Few_Shot_Learners_long_ML_paper",
+   "IPCC_AR6_Synthesis_Report_Summary_for_Policymakers_climate_report",
+   "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30",
+   "JPMORGAN_2023Q2_10Q",
+   "Llama_2_long_research_report",
+   "MGMRESORTS_2022_10K",
+   "MICROSOFT_2016_10K",
+   "MICROSOFT_2023_10K",
+   "NIKE_2021_10K",
+   "NIKE_2023_10K",
+   "NIST_AI_Risk_Management_Framework_1_0_standards_guidance",
+   "NIST_Cybersecurity_Framework_2_0_government_framework",
+   "PEPSICO_2022_10K",
+   "PEPSICO_2023Q1_EARNINGS",
+   "PFIZER_2021_10K",
+   "Pfizer_2023Q2_10Q",
+   "RFC_9293_Transmission_Control_Protocol_protocol_specification",
+   "Raspberry_Pi_Pico_datasheet_hardware_datasheet",
+   "ULTABEAUTY_2023_10K",
+   "Universal_Declaration_of_Human_Rights_illustrated_booklet",
+   "WALMART_2018_10K",
+   "WALMART_2020_10K"
+  ],
+  "C": [
+   "3M_2023Q2_10Q",
+   "CSC321_Lecture_1_slides_lecture_slides",
+   "CVSHEALTH_2018_10K",
+   "JOHNSON_JOHNSON_2023Q2_EARNINGS",
+   "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30",
+   "MGMRESORTS_2020_10K",
+   "MGMRESORTS_2022_10K",
+   "MICROSOFT_2023_10K",
+   "NIKE_2021_10K",
+   "Observation_of_Gravitational_Waves_from_a_Binary_Black_Hole_Merger_physics_paper",
+   "PEPSICO_2021_10K",
+   "PEPSICO_2023_8K_dated-2023-05-30",
+   "RFC_9293_Transmission_Control_Protocol_protocol_specification",
+   "ULTABEAUTY_2023_10K"
+  ]
+ },
+ "generation": {
+  "documents": 122,
+  "questions": 599,
+  "with_5": 111,
+  "types": {
+   "semantic": 355,
+   "reasoning": 244
+  },
+  "dropped_by_check": {
+   "bad_shape": 0,
+   "quote_not_on_page": 2,
+   "leak": 9,
+   "duplicate": 0
+  },
+  "cost_usd": 2.947,
+  "semantic_median_words_shared_with_evidence": 2
+ },
+ "judge_cost_usd": 4.442,
+ "run_cost_usd": 6.568,
+ "note": "Totals include 10 questions about two personal documents (a resume and a job description) whose questions and answers are not kept in the repo."
+}
