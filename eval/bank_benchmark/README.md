@@ -54,7 +54,8 @@ on 0.7% (3), and named another filing on 3 (a quarterly release instead of the 8
 fast then deep 19 (3.2%), 94.7%, $0.0052. The gate let through all 9 fast-path misses (scores 0.80 to 0.96).
 
 **How the misses look** (by a loose text match for "the evidence does not say"). A: 46 misses, 38 of them such refusals; B: 37, 21 of those; C: 16, 8 of those.
-Most failures are a passage that was not retrieved, not a wrong calculation.
+Finding the right page decides most of it: with it all three answer 97 to 100% right, without it A 27% and B and C 65%.
+Most misses of A and B never had the right page (27 of 46, 35 of 37); most of C's did have it (only 7 of 16 did not).
 
 ## Reading the 16 misses of C by hand
 

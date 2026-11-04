@@ -293,7 +293,7 @@ against it; every miss was read by hand.
 **Round 1 (3 November):** 8 PDFs (paper, report, handbook, framework, datasheet, textbook, legal text, public-health
 report), 57 questions: 46, 47 and 46 of 49 answerable questions for A, B and C, all 8 unanswerable questions declined.
 
-**Round 2 (4 November):** 25 more documents of 12 kinds plus one handbook with planted instructions, about 1,900
+**Round 2 (4 November):** 25 more documents of different kinds plus one handbook with planted instructions, about 1,900
 pages: court opinion, treaty, two constitutions (one in Spanish), four papers, an essay, a whitepaper, a software
 manual, a protocol spec, a security standard, a standards framework, a patent, an investor letter, a central-bank
 report, meeting minutes, health guidance, a tax guide with large tables, a tax form, a novel, maths-heavy course
@@ -330,7 +330,7 @@ FinanceBench questions, 90 paired runs, judged by Sonnet 5.5: 75 right against 7
 `filings`, one only under `general`; on the five held-out v3 questions both scored 15 of 15, so the gap sits on the
 tune and report questions the filing wording was tuned on. An uploaded 10-K works, with somewhat weaker ratio answers.
 
-Limits: the questions are written by agents from each document's text (a third paraphrased), the answer key is regex
+Limits: the questions are written by agents from each document's text (26 deliberately paraphrased), the answer key is regex
 plus hand review, there is one run per question, and latency was measured under load. The question sets and the
 summary of results are in `eval/other_pdfs/`.
 
@@ -377,6 +377,8 @@ eval/     bank_benchmark/ (5 questions on every document) · build_questions · 
           fresh_questions.jsonl · v3_questions.jsonl · split.json · labels_review.csv · my_questions.yaml · results/
 tests/    conftest (isolated LLM fixture), adapter, outline, LLM wrapper, pipeline A/B/C with a
           scripted Claude, UI, smoke set
+docs/     decisions.md · architecture-and-results.pdf (27 pages, in full) · architecture-and-results-demo.pdf (10 pages, for a demo) ·
+          architecture-in-depth-and-scaling.pdf (15 pages: how each stage works, measured costs, how to scale it)
 ```
 
 ## Notes and deviations from the plan

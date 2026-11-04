@@ -315,8 +315,8 @@ prompt or evaluation code changed.
   document, all of them removable, the count updating by itself, and the PDF stored under its title. The spend cap was
   raised from $20 to $35 for this (`SPEND_CAP_USD` in the git-ignored `.env`); the round cost about $1.8 and the
   checks after it about $2.
-- Method: 25 PDFs of 12 kinds plus a handbook with planted instructions, indexed through the real upload path; 232
-  questions written by five separate agents from each document's own text (a third paraphrased, 51 unanswerable) with
+- Method: 25 PDFs of different kinds plus a handbook with planted instructions, indexed through the real upload path; 232
+  questions written by five separate agents from each document's own text (26 deliberately paraphrased, 51 unanswerable) with
   regex answer keys verified against the text; 696 runs; every miss read by hand. Data and questions are in
   `eval/other_pdfs/`.
 - Result: A 174, B 172 (177 after retrying five transient failures) and C 177 of 181 answerable; 51 of 51 unanswerable
@@ -408,8 +408,8 @@ prompt or evaluation code changed.
   time; the 175 were re-asked, never counted as wrong. Latency from this run is rough and is said so.
 - **Grading:** Sonnet 5.5 against the gold answer and evidence; an unparseable or truncated verdict is reported, not
   counted (none occurred). Intervals resample documents, not questions.
-- **Result:** C 97.3%, B 93.8%, A 92.3%; C is ahead of both, with paired intervals that exclude zero. Most failures are a passage that
-  was never retrieved (A 38 of 46 misses, B 21 of 37, C 8 of 16 read as "the evidence does not say"). B's low page recall
+- **Result:** C 97.3%, B 93.8%, A 92.3%; C is ahead of both, with paired intervals that exclude zero. Most misses of A and B
+  never had the right page (27 of 46, 35 of 37); most of C's did (only 7 of 16 did not). B's low page recall
   (83.5%) overstates its misses: the same passage often sits on two pages.
 - **Left out of the repo:** the 10 questions and answers about the owner's resume and a job description.
 - **Not done:** hand-checking the gold answers (only C's 16 misses were read), unanswerable and multi-document
