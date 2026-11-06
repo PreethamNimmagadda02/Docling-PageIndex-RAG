@@ -145,7 +145,7 @@ function renderTitle() {
   const first = state.messages.find((m) => m.role === "user")?.content;
   const title = saved || first || "New chat";
   $("#chat-title").textContent = title;
-  document.title = title === "New chat" ? "Folio · answers with their pages" : `${title} · Folio`;
+  document.title = title === "New chat" ? "Folio · answers with their sources" : `${title} · Folio`;
 }
 
 // ================================================================== rendering: composer
