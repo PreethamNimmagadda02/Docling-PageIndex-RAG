@@ -3,7 +3,7 @@
   "tasks": [
     {
       "label": "Start RAG stack",
-      "detail": "Docker containers (Postgres, MinIO, Redis) + API :8077 + UI :8501. Runs when this folder is opened.",
+      "detail": "Docker containers (Postgres, MinIO, Redis) + API and web app on :8077. Runs when this folder is opened.",
       "type": "shell",
       "command": "./scripts/demo.sh",
       "problemMatcher": [],

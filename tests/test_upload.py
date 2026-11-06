@@ -455,7 +455,7 @@ def test_documents_lists_uploads_newest_first_then_the_filings(live_client, scra
     by_id = {d["doc_id"]: d for d in docs}
     ids = list(by_id)
     assert ids.index(newer) < ids.index(older)
-    assert by_id[newer] == {"doc_id": newer, "title": "Newer upload", "num_pages": 4, "description": "About Newer upload", "removable": True}
+    assert by_id[newer] == {"doc_id": newer, "title": "Newer upload", "num_pages": 4, "description": "About Newer upload", "category": None, "removable": True}
     assert by_id[older]["removable"] is True
     assert [d["removable"] for d in docs] == sorted((d["removable"] for d in docs), reverse=True)   # every upload comes before every filing
     assert all(d["removable"] == (d["doc_id"] not in CORPUS_IDS) for d in docs)

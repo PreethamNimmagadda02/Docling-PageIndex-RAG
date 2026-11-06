@@ -1,5 +1,5 @@
 """Hybrid search: top-50 by vector distance + top-50 by keyword rank, fused with RRF (spec SQL), over the given
-documents (default: the evaluation filings; a document of yours is searched when you name it)."""
+documents (default: the evaluation filings; the pipeline passes the library, or the pinned documents, when asked)."""
 from __future__ import annotations
 
 import re

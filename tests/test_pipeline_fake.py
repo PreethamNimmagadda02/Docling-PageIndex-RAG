@@ -166,6 +166,40 @@ def test_a_question_searches_the_filings_unless_documents_are_pinned(monkeypatch
     assert searched == [list(CORPUS_IDS), ["Annual_report"], ["Annual_report", "AMD_2022_10K"]]
 
 
+@pytest.mark.parametrize("found,profile", [(["AMD_2022_10K"], "FILINGS"), (["AMD_2022_10K", "Annual_report"], "GENERAL"),
+                                           ([], "GENERAL")])
+def test_in_the_library_scope_nothing_pinned_searches_every_document(monkeypatch, found, profile):
+    """The app's scope: with nothing pinned, the library selector is asked and every document, uploads included, is
+    searched; the documents found decide the wording (the filings' only when all of them are filings). The default
+    scope is still the evaluated one."""
+    from ingest.corpus import CORPUS_IDS
+    from rag import pipeline, profiles
+    from rag.retrieval.doc_select import Selection
+
+    searched, asked, used = [], [], []
+    monkeypatch.setattr(pipeline, "_search", lambda q, docs: searched.append(docs) or [])
+    monkeypatch.setattr(pipeline, "library_docs", lambda: ["AMD_2022_10K", "Annual_report"])
+    monkeypatch.setattr(pipeline, "shortlist", lambda hits, n=None: [(d, []) for d in found])
+
+    async def select(q, catalog=None, library=False):
+        asked.append(library)
+        return Selection()
+    real_generate = pipeline.generate
+
+    async def generate(q, context, prof, on_text=None):
+        used.append(prof)
+        return await real_generate(q, context, prof, on_text=on_text)
+    monkeypatch.setattr(pipeline, "select_docs", select)
+    monkeypatch.setattr(pipeline, "generate", generate)
+    monkeypatch.setattr(config, "DOC_SELECT", True)
+    monkeypatch.setattr(config, "CORPUS", "all")
+    llm.set_backend(fake_claude())
+    asyncio.run(pipeline.answer("What is the notice period?", system="A", library=True))
+    asyncio.run(pipeline.answer("What was AMD's revenue?", system="A"))
+    assert searched == [["AMD_2022_10K", "Annual_report"], list(CORPUS_IDS)] and asked == [True, False]
+    assert used == [getattr(profiles, profile), profiles.FILINGS]
+
+
 def test_system_c_uses_the_router_and_gate(monkeypatch):
     from rag import pipeline
     from rag.routing.base import GateDecision, RouteDecision

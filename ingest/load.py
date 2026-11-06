@@ -41,10 +41,10 @@ def load_document(doc_id: str, result: dict, chunks: list[dict], embeddings: np.
     with connect() as conn, conn.cursor() as cur:
         for table in ("chunks", "blocks", "pages"):
             cur.execute(sql.SQL("DELETE FROM {} WHERE doc_id = %s").format(sql.Identifier(table)), (doc_id,))
-        cur.execute("DELETE FROM documents WHERE doc_id = %s", (doc_id,))
+        kept = cur.execute("DELETE FROM documents WHERE doc_id = %s RETURNING category", (doc_id,)).fetchone()  # re-indexing keeps it
         cur.execute(
-            "INSERT INTO documents (doc_id, title, s3_key, num_pages, tree) VALUES (%s,%s,%s,%s,%s)",
-            (doc_id, title, f"pdfs/{doc_id}.pdf", num_pages, Jsonb(result["structure"])))
+            "INSERT INTO documents (doc_id, title, s3_key, num_pages, tree, category) VALUES (%s,%s,%s,%s,%s,%s)",
+            (doc_id, title, f"pdfs/{doc_id}.pdf", num_pages, Jsonb(result["structure"]), kept[0] if kept else None))
         cur.executemany(
             "INSERT INTO pages (doc_id, page_no, markdown, image_key) VALUES (%s,%s,%s,%s)",
             [(doc_id, p["page_index"], p["markdown"],

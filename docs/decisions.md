@@ -384,8 +384,8 @@ prompt or evaluation code changed.
 - **Deleting** asks first, like removing a document. Deleting the open conversation starts a new one instead of
   leaving a chat on screen that is no longer saved. There is no "delete all"; add one if the list gets long.
 - **Titles are shown as plain text** (markdown and `$…$` maths escaped), because a finance question often contains `$`.
-- The table is created the first time it is needed (`CREATE TABLE IF NOT EXISTS`), so the running database does not
-  have to be rebuilt.
+- The table is created by the schema the API applies when it starts (`CREATE TABLE IF NOT EXISTS`), so the running
+  database does not have to be rebuilt.
 - Looks (after trying it in a browser): the open conversation is marked with a check icon, not a coloured button, and
   titles are left-aligned by one CSS rule keyed on the button's `st-key-conv-` class. The icon font has no filled
   variants, so a filled bubble for the open row looked the same as the others. The sidebar's spend line had its two
@@ -414,3 +414,105 @@ prompt or evaluation code changed.
 - **Left out of the repo:** the 10 questions and answers about the owner's resume and a job description.
 - **Not done:** hand-checking the gold answers (only C's 16 misses were read), unanswerable and multi-document
   questions, a second run to measure sampling noise.
+
+## A web app in place of the Streamlit UI (6 November 2026)
+
+- **Why:** the brief was an interactive, premium interface. Streamlit reruns the whole script on every click and cannot
+  stream citations as live elements, preview a passage on hover, take a dropped file anywhere on the page, or animate
+  a panel. A small web app over the existing API can; the API needed no change beyond serving the files.
+- **How it is built:** `ui/web`, served by FastAPI at `/` after every API route (same origin, so streaming and page
+  images need no CORS). Plain HTML, CSS and JavaScript modules, no build step, no dependencies, no outside requests
+  (fonts vendored, OFL). Pure logic (markdown, citation numbering, SSE parsing, the loupe's geometry) is in `lib.js` and
+  unit-tested with `node --test`; `tests/test_web.py` runs those, checks the files are served with `no-cache`, that API
+  routes still win, that nothing is loaded from outside, and scans every HTML template in `app.js` for document or
+  model text that is not escaped. Answers are escaped before any markup is added (they can contain text from a PDF).
+- **Design:** an ink-green and brass "reading room": porcelain canvas for reading, ink sidebar, Bodoni Moda only for
+  display lines (questions, titles), Schibsted Grotesk for text, DM Mono for data. The question is set as a headline
+  and the answer as the article. One signature element: **the loupe**, a light-table panel that shows the real page with
+  the cited block outlined and the rest dimmed, zoomed in on the block (at most 2.2×, since the page images are about
+  108 dpi), and that glides to another cited block when you hover its citation. Motion uses custom ease-out curves
+  under 300 ms for UI and a slower ease-in-out for the loupe; the command palette opens without animation (it is used
+  often); reduced motion is respected.
+- **Same data as before:** the app saves chats in the format the Streamlit UI used, so chats are interchangeable.
+  Unpinned questions still search the 84 filings; pins, uploads, removal and the 10-second document-count refresh work
+  as before.
+- **Checked in a real browser** (headless Chrome, 1440, 1728 and 390 px wide): the empty state, a streamed answer with
+  three citations, the hover preview, the loupe on a table and on a single line, the whole-page view, the palette, the
+  library, the drop overlay, an upload through the progress card to ready-and-pinned, a pinned question and its
+  follow-up, and the phone layout. Fixed on the way: the mobile scrim taking a grid cell, the conversation being
+  covered by the loupe below 1600 px (it now makes room beside it), toasts covering the send button, a scrollbar on
+  the phone's question box. Three real answers cost about $0.004; the test chats and the test PDF were deleted.
+- **Kept:** the Streamlit UI (`ui/app.py`) and its tests, unchanged; `scripts/demo.sh` no longer starts it.
+- **Not done:** sign-in (everything is still shared), dark mode, and a test that drives the app in a browser on every
+  run (the browser checks above were done by hand with a script).
+- **Follow-up (same day): a document viewer, and less on screen.** Any document can be read page by page (page images,
+  loaded as they scroll into view, so a 300-page filing opens at once) from the library, a pinned chip or the loupe
+  (which opens it at the cited page); `GET /documents/{id}/pdf` serves the original for the browser's own viewer. The
+  viewer uses the page images rather than embedding the PDF because an embedded PDF shows only its first page on
+  iPhone and iPad. Removed to calm the screen: the explanatory line under the headline, the counts badge and the
+  keyboard tips on the empty state, the label above each question (the system now sits in the line under the answer),
+  the mode description under the question box (now a tooltip), the footnote under it, the brand tagline, the visible
+  chat title in the top bar (it repeated the first question), the block id and the raw block text in the loupe, and
+  the arrows on the suggestion cards. The spend bar turns red only above 95% of the cap.
+- **Follow-up: read and ask side by side, and a sturdier display face.** The document viewer was a full-screen overlay,
+  so you could not ask while reading. It is now a reader docked beside the conversation (a third grid column,
+  resizable, width remembered per browser): opening a document from the library pins it, citations scroll the reader
+  to the cited page and highlight the block there (the loupe is used only when no document is open), and on laptop
+  widths (up to 1365 px) the chats list folds into a drawer so the conversation keeps at least 400 px. On a phone the
+  reader is the top half of the screen and the chat the bottom half. Bodoni Moda's hairline strokes were hard to read
+  at heading sizes; the display face is now Newsreader (Production Type, OFL), a variable serif with an optical-size
+  axis and sturdier strokes, chosen after comparing it with Literata, Source Serif 4, Fraunces, EB Garamond, Gloock,
+  Young Serif and DM Serif Display on the real headings. Headline sizes now follow the conversation's width (container
+  units), so they fit when the reader is open.
+- Domain-neutral wording. The app no longer names SEC filings anywhere: the documents that ship with it are "Built-in"
+  and the user's are "Uploaded" (library tabs, reader, search), the scope line says "All 84 built-in documents", and
+  the first screen's four examples (Nike, AMD, 3M, Pfizer questions) became questions that suit any document, each
+  asked of a real document in the library. The pipeline is unchanged; when nothing is pinned it still searches only
+  the built-in set, with a filings-specific document selector.
+- Chat names. Chats can be renamed (pencil, double-click, or ⌘K), and the first save with an
+  answer asks Haiku for a two-to-six-word name (about $0.0003 a chat; the first question stays the name if the call
+  fails). A `named` column keeps a chosen or generated name from being overwritten by later saves; renaming leaves
+  the chat's place in the list alone.
+- The name stays Folio, with its first headline, "Every answer, with its source." Dogear ("Ask your documents. We'll
+  mark the page.") and Proof ("Ask anything. Get proof.") were tried and set aside.
+- With nothing pinned, the app now searches the whole library, not only the 84 filings. `answer()` takes `library`:
+  False (the default, which the eval scripts use, so v1 to v3 and the bank benchmark stay reproducible) or True
+  (what the API passes). The library scope asks Haiku to pick from every document with a general selection
+  prompt that keeps the filing rules (company, form, period) as one case; unsure, it searches everything. The answer
+  profile follows the documents picked, or the ones the search found. Checked on the bank benchmark's 589 committed
+  questions, all asked with nothing pinned: the general picker chose the right document for 409/414 filing questions
+  (98.8%, against 408/414 for the filing picker over the filings alone) and 174/175 upload questions (99.4%). The
+  check cost $1.19, more than expected, because the filing picker's replies were not in the cache.
+- A quieter, more bookish finish, chosen change by change from a before-and-after review. Kept: answers set in
+  Newsreader at 18 px (the sans stays for controls, tables and data); headings inside answers in italic serif,
+  sentence case; the mark is an italic F in a double brass ring, also the favicon; the library shows each document's
+  first page as its thumbnail and shows row actions on hover (a pinned document keeps its badge); a faint paper grain
+  under the conversation; a slightly larger, balanced question headline and a brass text selection. Tried and
+  reverted: citations as raised footnote numerals (the bubbles stay), the first screen's suggestions as a contents
+  list with dot leaders (the cards stay), and hairline source cards (the original cards stay).
+- New chat now starts with nothing pinned (it used to carry the previous chat's pins over). The F is centred in its
+  ring: measured at 4x, the italic F's ink sat 2.25 px high, so the mark has 4.5 px of top padding.
+- Library categories. One optional category per document, in a `category` column (applied at API start-up, so an
+  older database gains it; re-indexing a document keeps it), set with PATCH /documents/{id}. One category rather
+  than tags: it reads as a filter row and needs no tag management. The library shows each category as a chip with its
+  count, plus "No category"; a typed name that matches an existing category in any case joins it. Filings can be
+  categorised too; nothing in retrieval reads the column.
+- The library's 124 documents were given categories (6 November 2026): the 40 uploads by subject (AI and machine
+  learning 8, computing and engineering 7, law and government 8, economics, finance and tax 5, science and health 5,
+  security and standards 3, careers 2, literature 1, test documents 1) and the 84 filings by industry, prefixed
+  "Filings ·" so they sort together (retail and consumer 18, industrials and aerospace 13, food and beverage 12,
+  technology 11, financial services 8, healthcare 8, media and telecom 5, hotels and casinos 5, utilities 4). By
+  industry rather than form type, because 64 of the 84 are 10-Ks and the form is already in every title. With 19
+  chips the category row scrolls sideways: arrows and faded edges show where more are hidden, and a mouse wheel
+  scrolls it.
+- A simplification pass over the uncommitted work (a "ponytail" review): about 130 lines fewer, with no change a user
+  would notice except fixes. The front end uses the platform where it hand-rolled things (native lazy images in the
+  reader, real radio buttons for the system switch, CSS @starting-style for entry animations, matchAll in lib.js),
+  shares one request() helper, one showChat() and one keepInput(), and drops dead code (unused icons, tokens and rules,
+  an unused option and parameters). The palette and library stay as they were rather than becoming <dialog>s: a
+  modal dialog would leave toasts visible but unclickable above it. On the Python side: one shared test client
+  fixture, no lazy schema setup in rag/conversations.py (the API applies the schema at start-up), `answer(...,
+  library=True)` in place of a scope string, a pydantic pattern for empty chat names, and DELETE ... RETURNING in
+  ingest/load.py. Fixed on the way: the suggestion cards' hover lift never showed, and with many sources the loupe's
+  Whole page and Read buttons were pushed out of view.
+

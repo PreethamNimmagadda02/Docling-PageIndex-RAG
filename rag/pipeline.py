@@ -1,4 +1,4 @@
-"""One interface for every system: answer(question, history, doc_filter, system) -> AnswerResult.
+"""One interface for every system: answer(question, history, doc_filter, system, library) -> AnswerResult.
 
 A  vector only   fast path for every question
 B  tree only     deep path for every question
@@ -18,8 +18,8 @@ from rag.db import connect
 from rag.generate.answer import generate, rewrite
 from rag.generate.assemble import assemble, hits_to_evidence
 from rag.generate.citations import check_citations
-from rag.profiles import Profile, profile_for
-from rag.retrieval.doc_select import corpus_docs, select_docs
+from rag.profiles import GENERAL, Profile, profile_for
+from rag.retrieval.doc_select import corpus_docs, library_docs, select_docs
 from rag.retrieval.hybrid import hybrid_search
 from rag.retrieval.shortlist import shortlist
 from rag.retrieval.statements import statement_evidence
@@ -93,7 +93,9 @@ async def deep_path(q: str, hits: list, history, doc_filter, trace: dict, profil
 
 
 async def answer(question: str, history: list[dict] | None = None, doc_filter: list[str] | None = None,
-                 system: str = "C", on_event=None) -> AnswerResult:
+                 system: str = "C", on_event=None, library: bool = False) -> AnswerResult:
+    """library applies when nothing is pinned: False searches the evaluation filings exactly as v1 to v3 were
+    evaluated (the eval scripts use it); True searches every document, uploads included (the app uses it)."""
     if system not in SYSTEMS:
         raise ValueError(f"system must be one of {SYSTEMS}")
     emit = on_event or (lambda kind, payload: None)
@@ -105,25 +107,32 @@ async def answer(question: str, history: list[dict] | None = None, doc_filter: l
     trace["standalone_question"] = q
     pinned = doc_filter or None
     if not pinned and config.DOC_SELECT:
-        sel = await select_docs(q)
+        sel = await (select_docs(q, library=True) if library else select_docs(q))
         trace["doc_select"] = {"doc_ids": sel.doc_ids, "confidence": sel.confidence}
         pinned = sel.doc_ids or None
-    profile = profile_for(pinned)  # the shared filings keep their evaluated wording; any upload gets the general one
     router = HaikuRouter()
     route_task = None
     if system == "C" and pinned:  # the document is known: route concurrently with the search
         meta = doc_meta(pinned)
         route_task = asyncio.create_task(router.route(q, [meta[d] for d in pinned if d in meta]))
-    hits = await asyncio.to_thread(_search, q, pinned or corpus_docs())
+    hits = await asyncio.to_thread(_search, q, pinned or (library_docs() if library else corpus_docs()))
     trace["hits"] = [(h.doc_id, h.pages, h.node_id, round(h.score, 4)) for h in hits]
+    # The filings keep their evaluated wording; any other document gets the general one. When nothing was pinned or
+    # picked in the library, the documents the search found decide.
+    if pinned or not library:
+        profile = profile_for(pinned)
+    else:
+        found = [d for d, _ in shortlist(hits)]
+        profile = profile_for(found) if found else GENERAL
 
     if system == "A":
         path = "fast"
     elif system == "B":
         path = "deep"
     else:
-        meta = doc_meta()
-        doc_hits = [meta[d] for d, _ in shortlist(hits, n=5) if d in meta]
+        near = [d for d, _ in shortlist(hits, n=5)]
+        meta = doc_meta(near)   # reloads once if one of them was uploaded since
+        doc_hits = [meta[d] for d in near if d in meta]
         if route_task is None:
             route_task = asyncio.create_task(router.route(q, doc_hits))
         decision = await route_task

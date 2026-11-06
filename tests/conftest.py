@@ -14,6 +14,16 @@ def local_store(tmp_path, monkeypatch):
     storage.reset()
 
 
+@pytest.fixture(scope="module")
+def client():
+    """The API on the real database (its startup applies the schema). tests/test_upload.py has its own, sandboxed one."""
+    from fastapi.testclient import TestClient
+
+    import api.main as main
+    with TestClient(main.app) as c:
+        yield c
+
+
 TABLES = ("chunks", "blocks", "pages", "documents")
 
 

@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS documents (
   created_at  timestamptz NOT NULL DEFAULT now()
 );
 ALTER TABLE documents ADD COLUMN IF NOT EXISTS created_at timestamptz NOT NULL DEFAULT now();
+ALTER TABLE documents ADD COLUMN IF NOT EXISTS category text;   -- the user's own grouping in the library; null: none
 
 CREATE TABLE IF NOT EXISTS pages (
   doc_id    text REFERENCES documents,
@@ -46,7 +47,8 @@ CREATE INDEX IF NOT EXISTS chunks_doc ON chunks (doc_id);
 -- document never touches a conversation (the pin is dropped when it is opened).
 CREATE TABLE IF NOT EXISTS conversations (
   conv_id    text PRIMARY KEY,          -- 32 hex characters, made by the UI
-  title      text NOT NULL,             -- the first question, shortened
+  title      text NOT NULL,             -- the first question, shortened, until the chat is named
+  named      boolean NOT NULL DEFAULT false,  -- the title was written by Haiku or the user; saving keeps it
   system     text NOT NULL,             -- A, B or C
   doc_ids    text[] NOT NULL DEFAULT '{}',
   messages   jsonb NOT NULL,
@@ -54,3 +56,4 @@ CREATE TABLE IF NOT EXISTS conversations (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS conversations_updated ON conversations (updated_at DESC);
+ALTER TABLE conversations ADD COLUMN IF NOT EXISTS named boolean NOT NULL DEFAULT false;  -- tables made before naming

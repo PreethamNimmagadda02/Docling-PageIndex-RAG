@@ -34,11 +34,12 @@ uv run python -m ingest.run --all --skip-load --summarize   # Haiku node summari
 ```
 
 **One command starts everything.** `./scripts/demo.sh` starts Docker Desktop if it is not running, brings up Postgres 17 +
-pgvector (:5433), MinIO (S3 :9100, console :9101) and Redis (:6380), then the API (:8077) and the Streamlit UI
-(:8501), and prints the URLs. It is safe to run again: anything already up is reused. Ctrl-C stops the API and UI it
-started; the containers keep running (`docker compose stop` stops them). Ports can be changed with `API_PORT` and
-`UI_PORT`. In VS Code the same script runs by itself whenever the folder is opened (`.vscode/tasks.json`, task
-"Start RAG stack"); VS Code asks once to allow automatic tasks. Run it by hand with *Terminal → Run Task*.
+pgvector (:5433), MinIO (S3 :9100, console :9101) and Redis (:6380), then the API, which also serves the web app:
+**open http://localhost:8077**. It is safe to run again: anything already up is reused (an older API without the app is
+reported, so you can stop it first). Ctrl-C stops the API it started; the containers keep running (`docker compose stop`
+stops them). The port can be changed with `API_PORT`. In VS Code the same script runs by itself whenever the folder is
+opened (`.vscode/tasks.json`, task "Start RAG stack"); VS Code asks once to allow automatic tasks. Run it by hand with
+*Terminal → Run Task*.
 
 **Where things are stored.** Postgres holds everything the search needs (page text, block boxes, chunks and
 embeddings, the section tree, descriptions). Object storage (MinIO) holds the files: source PDFs, Docling's parsed JSON
@@ -53,6 +54,50 @@ is billed; `eval.run_eval` refuses to start without the cache.
 
 No API key yet? `RAG_FAKE_LLM=1` swaps Claude for a scripted stand-in so the API, UI and eval plumbing run offline.
 
+## The app
+
+The web app (named Folio) is served by the API at http://localhost:8077. It lives in `ui/web`: plain HTML, CSS and
+JavaScript, no build step, and nothing loaded from outside (the fonts, Newsreader, Schibsted Grotesk and DM Mono, are
+in `ui/web/fonts`, all under the SIL Open Font License).
+
+- **Ask.** The answer streams in with numbered citations, and a status line says what the pipeline is doing (choosing
+  the document, ranking passages or reading the pages, writing). The send button turns into a stop button while an answer
+  is coming. A follow-up is rewritten into a standalone question, shown under the answer as "Searched as ...".
+- **Check a source.** Hover a citation to preview its passage; click it, or a source card, to open the loupe: the page
+  image with the cited block outlined and the rest dimmed, zoomed in on the block. While the loupe is open, hovering
+  another citation of the same answer moves it there; ← and → step through them, **Whole page** zooms out, and **Read**
+  opens the whole document at that page.
+- **Start.** The first screen suggests a question about each of four documents in the library (the newest uploads and
+  one built-in document), using questions that suit any kind of document, so nothing on it is tied to one domain.
+- **Read and ask at the same time.** Any document, uploaded or built-in, opens in a reader docked beside the conversation:
+  from the eye (or the title) in the library, which also pins it so your questions are about it; from a pinned
+  document's name above the question box; or from **Read** in the loupe. The question box stays in place, and while
+  the reader is open a citation scrolls it to the cited page and highlights the passage there. The reader shows where
+  you are ("Page 3 of 38"), a toggle for asking about this document, and a link that opens the original PDF in the
+  browser's own viewer (`GET /documents/{id}/pdf`). Drag its left edge to resize it (double-click resets); on laptop
+  screens the chats list folds into a drawer to make room, and on a phone the reader takes the top half of the screen.
+- **Choose how to search.** Routed (system C, the default), Vector (A) or Tree (B); hover one for what it does and its
+  accuracy on the 599-question test.
+- **Your documents.** Drop a PDF anywhere on the page, or use the upload button: a card shows each stage (waiting,
+  reading, indexing, summarizing) and the PDF is pinned to the chat when it is ready. Pinned documents are chips above
+  the question box; with none pinned, a question searches every document in the library. The library (press L) lists
+  every document with search and tabs (All, Uploaded, Built-in); uploaded ones can be removed there, after a
+  confirmation. Titles made from file names are shown without underscores or an appended id. Each row shows the
+  document's first page as its thumbnail.
+- **Categories.** In the library, the tag button on a row (or a document's tag) opens a small editor: type a category,
+  or pick one already in use (a name that matches one in any case joins it), or remove it. Once any document has a
+  category, chips under the tabs show one category at a time, or the documents with none. Any document can have one,
+  a filing included; a category only organises the library and does not change how documents are searched.
+- **Chats.** Saved after every answer and named in a few words by Haiku ("Nike fiscal 2023 total revenues"); rename
+  one with the pencil, by double-clicking it, or with ⌘K → Rename this chat. Reopen one from the sidebar (its system
+  and pins come back) or delete it (asks first). **New chat** starts with no documents pinned.
+- **Keyboard.** ⌘K (Ctrl K) searches documents, chats and actions; `/` jumps to the question box; L opens the library;
+  Esc closes whatever is open.
+- On a phone the sidebar becomes a drawer and the loupe a bottom sheet; reduced-motion settings are respected.
+
+The previous Streamlit UI is still in `ui/app.py`, unchanged, and still tested:
+`RAG_API=http://127.0.0.1:8077 uv run streamlit run ui/app.py`.
+
 ## One pipeline, two profiles
 
 Parsing, the section tree, hybrid search, the router, the tree agent and the citation check do not depend on the
@@ -60,27 +105,33 @@ kind of document. The few things that do live in one file, `rag/profiles.py`:
 
 | Profile | Used for | What it adds |
 |---|---|---|
-| `filings` | the evaluation corpus (the 84 SEC filings in `ingest/corpus.py`) and any question with nothing pinned | financial-metric rules in the answer prompt (quick ratio, banks, liquidation value), the filing's primary statements on the deep path, a filing-style description |
+| `filings` | the evaluation corpus (the 84 SEC filings in `ingest/corpus.py`), whenever every document in scope is one | financial-metric rules in the answer prompt (quick ratio, banks, liquidation value), the filing's primary statements on the deep path, a filing-style description |
 | `general` | every other document | a neutral answer prompt and description; no statements |
 
 The `filings` text is frozen word for word (`tests/test_profiles.py` pins its hash), so v1 to v3 and every cached reply
 still apply. The profile follows the documents in scope: any document that is not one of the 84 filings makes the
-question `general`. A new kind of document is one more Profile and a line in `profile_for`. Left filing-specific on
-purpose: the document-selection prompt, because a question with nothing pinned searches only the filings.
+question `general`; with nothing pinned or picked, the documents the search finds decide. A new kind of document is
+one more Profile and a line in `profile_for`. Document selection has two prompts: the evaluated one, written for
+filings, and a general one for the whole library (below).
 
 ## Documents: your PDFs and the filings
 
 Every document is treated the same way: one list, one storage layout, one delete. The only difference is that the
-84 evaluation filings (`ingest/corpus.py`) cannot be removed, because the frozen v1 to v3 results depend on them, and
-that a question with nothing pinned searches only them. To ask about a PDF of yours you pin it, which the UI does
-for you after an upload.
+84 evaluation filings (`ingest/corpus.py`) cannot be removed, because the frozen v1 to v3 results depend on them.
 
-In the UI sidebar, **PDFs → Upload a PDF and ask about it → Upload and index**. The file is parsed and indexed in the
-background (a progress line shows the stage; see "Indexing time" below for how long), then pinned automatically.
-The **Pin documents** dropdown is the one list: your uploads first (newest first), then the filings, each under its
-title. A document stays until you remove it. To remove one, select it, press **🗑 Remove** under the list and confirm
-the warning (**Yes, remove**); Cancel keeps it. The button is disabled for a filing. The "N documents" count under the
-list follows the server on its own (every 10 seconds, and straight away after an upload or a removal).
+In the app, a question with nothing pinned searches every document, uploads included (`library=True` in
+`rag.pipeline.answer`): Haiku picks the document(s) it is about from all titles and descriptions, with a general
+prompt, and if it is unsure the search runs over the whole library. Pinning a document (the app pins an upload when
+it is ready) asks about exactly that document. The evaluation scripts keep the default, `library=False`, the setup v1
+to v3 and the bank benchmark were measured with: nothing pinned searches the 84 filings, picked with the filing prompt. On the
+bank benchmark's questions asked with nothing pinned, the general picker found the right document for 409 of 414
+filing questions (98.8%; the filing picker: 408, 98.6%) and 174 of 175 questions about uploads (99.4%).
+
+In the app, drop a PDF anywhere (or use the upload button). It is parsed and indexed in the background (a card shows
+the stage; see "Indexing time" below for how long), then pinned automatically. The library (L) is the one list: your
+uploads first (newest first), then the filings, each under its title. A document stays until you remove it: press the
+bin beside it in the library and confirm; filings have no bin. The document count in the sidebar follows the server
+on its own (checked every 10 seconds, and straight away after an upload or a removal).
 
 An uploaded PDF is saved in MinIO under its title: `Bitcoin whitepaper (technical whitepaper).pdf` becomes the document
 id `Bitcoin_whitepaper_technical_whitepaper` (ASCII, a number is appended when the id is taken), so
@@ -126,25 +177,35 @@ summary step can stall for minutes. File size does not predict any of it (an 18 
 - **Answers:** a document of yours is answered with the `general` profile: no finance rules, no statements, and "the
   document" where the filing prompt said "the filing". See "Results beyond filings" for how it does.
 
-API: `GET /documents` (every document with a `removable` flag), `POST /upload` (multipart `file`, returns 202 and a
-`doc_id`), `GET /upload/{doc_id}` (stage, message, pages), `DELETE /documents/{doc_id}` (204; 403 for a filing, 409 while
-it is still being indexed, 404 if unknown); then `POST /chat` with `"doc_filter": ["<doc_id>"]`. Code: `ingest/upload.py`.
+API: `GET /documents` (every document with a `removable` flag and its `category`), `PATCH /documents/{doc_id}` with
+`{"category": "..."}` (set it; `null` or `""` clears it; up to 40 characters; 404 if unknown), `POST /upload` (multipart `file`, returns 202 and a
+`doc_id`), `GET /upload/{doc_id}` (stage, message, pages), `GET /documents/{doc_id}/pdf` (the original PDF, inline),
+`DELETE /documents/{doc_id}` (204; 403 for a filing, 409 while it is still being indexed, 404 if unknown); then
+`POST /chat` with `"doc_filter": ["<doc_id>"]`. Code: `ingest/upload.py`.
 
 ### Saved conversations
 
 Every conversation is saved on the server after each answer, with its citations, the system (A, B or C) and the pinned
-documents it was asked with. The sidebar lists them under **Saved conversations**, newest first (the 30 most recent).
+documents it was asked with. The sidebar lists them under **Your chats**, newest first (the 60 most recent).
 
-- **Open:** press the title (the open conversation shows a check mark). The chat comes back as it was, the system and pinned documents are restored (a pinned
-  document that has since been removed is dropped), and the next question continues the same saved conversation.
-- **Delete:** press 🗑 beside it and confirm (**Yes, delete**; Cancel keeps it). Deleting the conversation on screen
-  starts a new one. **New conversation** starts a fresh chat and keeps the old one saved.
+- **Name:** the first time a chat is saved with an answer, Haiku names it in two to six words from the first question,
+  the start of the answer and the pinned documents' titles (one call, about $0.0003). Until then, or if that call
+  fails, the first question is the name, and the next save tries again. A name is never replaced once it is set.
+- **Rename:** hover the chat and press the pencil, or double-click it, or press ⌘K and choose **Rename this chat**.
+  Enter or clicking away saves (an empty name is ignored), Esc cancels. Renaming does not move the chat in the list.
+
+- **Open:** press the title (the open chat is marked in brass). The chat comes back as it was, the system and pinned
+  documents are restored (a pinned document that has since been removed is dropped), and the next question continues
+  the same saved chat.
+- **Delete:** hover the chat, press the bin and confirm (**Delete**; Cancel keeps it). Deleting the chat on screen
+  starts a new one. **New chat** starts a fresh chat and keeps the old one saved.
 - **Who sees them:** the list is shared by everyone using the app, like the documents; there are no accounts.
 - **Stored in:** the `conversations` table in Postgres (the messages are one JSON document per row). A database made
-  before this existed gets the table the first time it is needed. A conversation holds up to 200 messages.
+  before this existed gets the table when the API starts (it applies the schema). A conversation holds up to 200 messages.
 
 API: `GET /conversations` (id, title, message count, last change), `GET /conversations/{id}` (everything),
-`PUT /conversations/{id}` (create or replace; the id is 32 hex characters made by the UI) and
+`PUT /conversations/{id}` (create or replace; the id is 32 hex characters made by the UI; returns the name),
+`PATCH /conversations/{id}` with `{"title": "..."}` (rename, up to 80 characters; 422 if empty, 404 if unknown) and
 `DELETE /conversations/{id}` (204, 404 if unknown). Code: `rag/conversations.py`.
 
 ## Evaluation
@@ -371,8 +432,8 @@ ingest/   parse.py (Docling) · adapter.py (tree, block-tagged pages, bboxes, it
 rag/      storage.py (MinIO/S3 or folder) · conversations.py (saved chats) · reply_cache.py (Redis or folder) · llm.py (cost log, spend cap) · retrieval/ (doc_select, hybrid, rerank, shortlist) · tree/ (outline, tools, agent)
           routing/ (base, haiku_router: router + gate) · generate/ (assemble, answer,
           citations) · pipeline.py
-api/      FastAPI: POST /chat (SSE), GET /page/{doc}/{n}?refs=… (highlighted PNG), GET /documents, POST/GET/DELETE /upload, GET/PUT/DELETE /conversations
-ui/       Streamlit chat with citation panel, PDF upload and saved conversations
+api/      FastAPI: POST /chat (SSE), GET /page/{doc}/{n}?refs=… (highlighted PNG), GET/PATCH /documents, POST/GET/DELETE /upload, GET/PUT/PATCH/DELETE /conversations
+ui/       web/ (the app: index.html · app.css · app.js · lib.js + lib.test.mjs · fonts/) · app.py (the previous Streamlit UI)
 eval/     bank_benchmark/ (5 questions on every document) · build_questions · run_eval · judge · stats · error_analysis · questions.jsonl ·
           fresh_questions.jsonl · v3_questions.jsonl · split.json · labels_review.csv · my_questions.yaml · results/
 tests/    conftest (isolated LLM fixture), adapter, outline, LLM wrapper, pipeline A/B/C with a

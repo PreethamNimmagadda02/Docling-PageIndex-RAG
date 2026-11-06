@@ -2,13 +2,18 @@
 
     uv run uvicorn api.main:app --port 8077
 
-Documents: GET /documents lists every document (your uploads first, then the evaluation filings); POST /upload (a PDF)
-starts a background indexing job and GET /upload/{id} reports its progress; DELETE /documents/{id} removes a document
-(any except the evaluation filings). A question names documents in /chat's doc_filter; with none named it searches
-the evaluation filings.
+Documents: GET /documents lists every document (your uploads first, then the evaluation filings) with its category,
+PATCH /documents/{id} sets or clears that category; POST /upload (a PDF)
+starts a background indexing job and GET /upload/{id} reports its progress; GET /documents/{id}/pdf returns the original
+PDF; DELETE /documents/{id} removes a document (any except the evaluation filings). A question names documents in
+/chat's doc_filter; with none named it searches every document (the library scope; the evaluation scripts call the
+pipeline with the filings scope instead).
 
-Conversations: PUT /conversations/{id} saves one (the UI sends the whole conversation after each answer), GET
-/conversations lists them, GET /conversations/{id} opens one and DELETE /conversations/{id} removes it.
+The web app (ui/web) is served at /, after every API route.
+
+Conversations: PUT /conversations/{id} saves one (the UI sends the whole conversation after each answer; the first
+save with an answer also names it, with Haiku), PATCH /conversations/{id} renames it, GET /conversations lists them,
+GET /conversations/{id} opens one and DELETE /conversations/{id} removes it.
 """
 from __future__ import annotations
 
@@ -19,23 +24,35 @@ import re
 import sys
 import tempfile
 import time
+from contextlib import asynccontextmanager
 from dataclasses import asdict
 from pathlib import Path
 from typing import Literal
+from urllib.parse import quote
 
 from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.responses import JSONResponse, Response, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 import config
 from ingest import upload as uploads
 from rag import conversations, llm
 from ingest.corpus import CORPUS_IDS
-from rag.db import connect
+from rag.db import apply_schema, connect
 from rag.generate.citations import render
 from rag.storage import NotFound, page_key, pdf_key, store
 
-app = FastAPI(title="RAG over long PDFs: Docling + PageIndex")
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Bring the schema up to date before the first request (it is idempotent), so a new column such as a
+    document's category exists in a database made before it."""
+    await asyncio.to_thread(apply_schema)
+    yield
+
+
+app = FastAPI(title="RAG over long PDFs: Docling + PageIndex", lifespan=lifespan)
+CATEGORY_MAX = 40
 DOC_RE = re.compile(r"^[A-Za-z0-9_.\-]+$")
 UPLOAD_JOBS: dict[str, asyncio.Task] = {}  # running or queued indexing jobs of this server process
 _slot: asyncio.Semaphore | None = None
@@ -53,6 +70,14 @@ class Message(BaseModel):
     content: str = Field(max_length=100_000)
     rendered: str | None = Field(default=None, max_length=100_000)
     result: dict | None = None   # an answer's citations, cost and path, as /chat sent them
+
+
+class CategoryBody(BaseModel):
+    category: str | None = Field(max_length=CATEGORY_MAX)   # required; null or "" clears it
+
+
+class RenameBody(BaseModel):
+    title: str = Field(max_length=conversations.TITLE_MAX, pattern=r"[^\s\x1c-\x1f]")   # not empty or only spaces (str.split's whitespace)
 
 
 class ConversationBody(BaseModel):
@@ -78,9 +103,23 @@ def health():
 def documents():
     """Every document: the ones you uploaded first (newest first), then the evaluation filings, which cannot be removed."""
     with connect() as conn:
-        rows = conn.execute("SELECT doc_id, title, num_pages, description FROM documents "
+        rows = conn.execute("SELECT doc_id, title, num_pages, description, category FROM documents "
                             "ORDER BY doc_id = ANY(%s), created_at DESC, title", (list(CORPUS_IDS),)).fetchall()
-    return [{"doc_id": d, "title": t, "num_pages": n, "description": desc, "removable": d not in CORPUS_IDS} for d, t, n, desc in rows]
+    return [{"doc_id": d, "title": t, "num_pages": n, "description": desc, "category": cat, "removable": d not in CORPUS_IDS}
+            for d, t, n, desc, cat in rows]
+
+
+@app.patch("/documents/{doc_id}")
+def set_category(doc_id: str, body: CategoryBody):
+    """Put a document in a category of the user's own, or take it out (null or empty). Any document, a filing
+    included: a category only groups documents in the library and changes nothing about how they are searched."""
+    category = " ".join((body.category or "").split()) or None
+    with connect() as conn:
+        found = DOC_RE.match(doc_id) and conn.execute("UPDATE documents SET category = %s WHERE doc_id = %s RETURNING doc_id",
+                                                      (category, doc_id)).fetchone()
+    if not found:
+        raise HTTPException(404, "unknown document")
+    return {"doc_id": doc_id, "category": category}
 
 
 @app.middleware("http")
@@ -197,13 +236,25 @@ def get_conversation(conv_id: str):
 
 
 @app.put("/conversations/{conv_id}")
-def save_conversation(conv_id: str, body: ConversationBody):
-    """Create a conversation or replace its contents (the UI sends the whole conversation after every answer)."""
+async def save_conversation(conv_id: str, body: ConversationBody):
+    """Create a conversation or replace its contents (the UI sends the whole conversation after every answer). Until it
+    is named, each save asks Haiku for a name; the first question is its name until one comes back."""
     if not conversations.ID_RE.match(conv_id):
         raise HTTPException(400, "bad conversation id")
     if not all(DOC_RE.match(d) for d in body.doc_ids):
         raise HTTPException(400, "bad doc_ids")
-    return conversations.save(conv_id, [m.model_dump() for m in body.messages], body.system, body.doc_ids)
+    messages = [m.model_dump() for m in body.messages]
+    name = None if await asyncio.to_thread(conversations.is_named, conv_id) else await conversations.suggest_name(messages, body.doc_ids)
+    return await asyncio.to_thread(conversations.save, conv_id, messages, body.system, body.doc_ids, name)
+
+
+@app.patch("/conversations/{conv_id}")
+def rename_conversation(conv_id: str, body: RenameBody):
+    """Rename a conversation; saving it again keeps the name."""
+    found = conversations.ID_RE.match(conv_id) and conversations.rename(conv_id, " ".join(body.title.split()))
+    if not found:
+        raise HTTPException(404, "unknown conversation")
+    return found
 
 
 @app.delete("/conversations/{conv_id}", status_code=204)
@@ -226,7 +277,7 @@ async def chat(req: ChatRequest):
     async def run():
         try:
             await answer(req.question, history=req.history, doc_filter=req.doc_filter or None, system=req.system,
-                         on_event=lambda kind, payload: queue.put_nowait((kind, payload)))
+                         library=True, on_event=lambda kind, payload: queue.put_nowait((kind, payload)))
         except Exception as e:  # surfaced to the client as an SSE error event
             queue.put_nowait(("error", f"{type(e).__name__}: {e}"))
         finally:
@@ -256,6 +307,23 @@ async def chat(req: ChatRequest):
     return StreamingResponse(stream(), media_type="text/event-stream")
 
 
+@app.get("/documents/{doc_id}/pdf")
+def document_pdf(doc_id: str):
+    """The original PDF, shown inline (the browser's own viewer); any document, filing or upload."""
+    if not DOC_RE.match(doc_id):
+        raise HTTPException(404, "unknown document")
+    with connect() as conn:
+        row = conn.execute("SELECT title FROM documents WHERE doc_id = %s", (doc_id,)).fetchone()
+    if row is None:
+        raise HTTPException(404, "unknown document")
+    try:
+        data = store().get_bytes(pdf_key(doc_id))
+    except NotFound:
+        raise HTTPException(404, "the PDF is not in storage") from None
+    disposition = f"inline; filename*=UTF-8''{quote(row[0])}.pdf"
+    return Response(data, media_type="application/pdf", headers={"Content-Disposition": disposition, "Cache-Control": "private, max-age=3600"})
+
+
 @app.get("/page/{doc_id}/{page_no}")
 def page_image(doc_id: str, page_no: int, refs: list[str] = Query(default=[])):
     """Page PNG; with ?refs=... the cited blocks are outlined (bbox overlay via Pillow)."""
@@ -283,3 +351,16 @@ def page_image(doc_id: str, page_no: int, refs: list[str] = Query(default=[])):
     buf = io.BytesIO()
     img.save(buf, format="PNG")
     return Response(buf.getvalue(), media_type="image/png")
+
+
+# ------------------------------------------------------------------ the web app (ui/web), served last so every API route above wins
+class WebFiles(StaticFiles):
+    async def get_response(self, path, scope):
+        if scope["method"] not in ("GET", "HEAD"):  # an unknown API path stays a 404, as before the app was mounted
+            raise HTTPException(404, "Not Found")
+        response = await super().get_response(path, scope)
+        response.headers.setdefault("Cache-Control", "no-cache")  # revalidate (ETag) so an update shows on the next reload
+        return response
+
+
+app.mount("/", WebFiles(directory=config.ROOT / "ui" / "web", html=True), name="web")

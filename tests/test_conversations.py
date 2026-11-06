@@ -1,15 +1,43 @@
 """Saved conversations: the module and the API routes, on the real database. A test only ever reads or removes the
 conversations it made itself (random ids, removed afterwards), because the live stack holds real ones."""
+import asyncio
+import types
 import uuid
 
 import pytest
-from fastapi.testclient import TestClient
 
 from rag import conversations as conv
+from rag import llm
+from rag.db import apply_schema
+from tests.fakes import _reply
+
+NAME = "AMD revenue in 2022"
+
+
+@pytest.fixture(autouse=True)
+def namer():
+    """Haiku is faked: it names every chat NAME (or raises, when .reply is an exception); .n counts its calls and
+    .prompts keeps what it was asked."""
+    calls = types.SimpleNamespace(n=0, reply=NAME, prompts=[])
+
+    def fake(req):
+        calls.n += 1
+        calls.prompts.append(req["messages"][0]["content"])
+        if isinstance(calls.reply, Exception):
+            raise calls.reply
+        return _reply(calls.reply)
+    llm.set_backend(fake)
+    return calls
+
+
+@pytest.fixture(scope="module")
+def schema():
+    """The tests below call the module without starting the API, whose startup is what applies the schema."""
+    apply_schema()
 
 
 @pytest.fixture
-def made():
+def made(schema):
     """new() -> a fresh conversation id; everything made here is deleted afterwards, whatever else is stored."""
     ids: list[str] = []
 
@@ -19,13 +47,6 @@ def made():
     yield new
     for i in ids:
         conv.delete(i)
-
-
-@pytest.fixture
-def client():
-    import api.main as main
-    with TestClient(main.app) as c:
-        yield c
 
 
 def turn(question="What was AMD's revenue?", answer="It was $23.6 billion [1].") -> list[dict]:
@@ -84,9 +105,9 @@ def body(messages=None, **kw):
 def test_api_save_list_open_delete(client, made):
     cid = made()
     r = client.put(f"/conversations/{cid}", json=body(doc_ids=["AMD_2022_10K"]))
-    assert r.status_code == 200 and r.json() == {"conv_id": cid, "title": "What was AMD's revenue?"}
+    assert r.status_code == 200 and r.json() == {"conv_id": cid, "title": NAME}
     row = next(c for c in client.get("/conversations").json() if c["conv_id"] == cid)
-    assert row["messages"] == 2 and row["title"] == "What was AMD's revenue?" and "T" in row["updated_at"]
+    assert row["messages"] == 2 and row["title"] == NAME and "T" in row["updated_at"]
     opened = client.get(f"/conversations/{cid}").json()
     assert opened["messages"][1]["result"]["citations"][0]["block"] == "#/texts/9"
     assert opened["system"] == "A" and opened["doc_ids"] == ["AMD_2022_10K"]
@@ -132,3 +153,75 @@ def test_api_keeps_only_the_known_message_fields(client, made):
     messy[0]["junk"] = "x" * 10
     client.put(f"/conversations/{cid}", json=body(messy))
     assert "junk" not in client.get(f"/conversations/{cid}").json()["messages"][0]
+
+
+# ---- names ---------------------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("reply,name", [
+    ("Nike fiscal 2023 revenue", "Nike fiscal 2023 revenue"),
+    ('"TCP connection states."', "TCP connection states"),
+    ("Name: GeM handbook overview", "GeM handbook overview"),
+    ("\n**Intern role requirements**\nBecause the question asks...", "Intern role requirements"),
+    ("x" * (conv.TITLE_CHARS + 1), None),
+    ("  ", None),
+])
+def test_a_reply_is_cleaned_into_a_name(reply, name):
+    assert conv.clean_name(reply) == name
+
+
+def test_the_first_save_with_an_answer_names_the_chat_and_later_saves_keep_the_name(client, made, namer):
+    cid = made()
+    assert client.put(f"/conversations/{cid}", json=body(doc_ids=["AMD_2022_10K"])).json()["title"] == NAME
+    asked = namer.prompts[0]
+    assert "Documents: AMD" in asked and "What was AMD's revenue?" in asked and "$23.6 billion" in asked and "[1]" not in asked
+    namer.reply = "Something else"
+    r = client.put(f"/conversations/{cid}", json=body(turn() + turn("And in 2021?", "It was $16.4 billion [1].")))
+    assert r.json()["title"] == NAME and namer.n == 1        # named once, never asked again
+
+
+def test_a_question_without_an_answer_is_not_named(namer):
+    assert asyncio.run(conv.suggest_name([{"role": "user", "content": "What was AMD's revenue?"}], [])) is None
+    assert namer.n == 0
+
+
+@pytest.mark.parametrize("failure", [llm.LLMUnavailable("no key"), "x" * 100], ids=["call fails", "unusable reply"])
+def test_without_a_usable_name_the_question_is_the_name(client, made, namer, failure):
+    cid = made()
+    namer.reply = failure
+    assert client.put(f"/conversations/{cid}", json=body()).json()["title"] == "What was AMD's revenue?"
+    assert not conv.is_named(cid)
+    if isinstance(failure, Exception):   # a junk reply is cached, so only a failed call is asked again by a later save
+        namer.reply = NAME
+        assert client.put(f"/conversations/{cid}", json=body(turn() + turn("And in 2021?", "Less."))).json()["title"] == NAME
+
+
+def test_a_name_passed_to_save_is_kept_by_later_saves(made):
+    cid = made()
+    assert conv.save(cid, turn(), "C", [], name="AMD notes")["title"] == "AMD notes"
+    assert conv.save(cid, turn() + turn("more?", "Yes."), "C", [])["title"] == "AMD notes" and conv.is_named(cid)
+
+
+def test_renaming_sets_the_name_keeps_the_place_in_the_list_and_survives_saving(client, made, namer):
+    older, newer = made(), made()
+    client.put(f"/conversations/{older}", json=body())
+    client.put(f"/conversations/{newer}", json=body())
+    r = client.patch(f"/conversations/{older}", json={"title": "  My   AMD\nnotes "})
+    assert r.status_code == 200 and r.json() == {"conv_id": older, "title": "My AMD notes"}
+    rows = [c for c in client.get("/conversations").json() if c["conv_id"] in (older, newer)]
+    assert [c["conv_id"] for c in rows] == [newer, older] and rows[1]["title"] == "My AMD notes"
+    namer.reply = "Something else"
+    assert client.put(f"/conversations/{older}", json=body(turn() + turn("more?", "Yes."))).json()["title"] == "My AMD notes"
+
+
+@pytest.mark.parametrize("title", ["", "   ", "x" * (conv.TITLE_MAX + 1)])
+def test_renaming_rejects_an_empty_or_long_name(client, made, title):
+    cid = made()
+    client.put(f"/conversations/{cid}", json=body())
+    assert client.patch(f"/conversations/{cid}", json={"title": title}).status_code == 422
+    assert (conv.get(cid) or {}).get("title") == NAME
+
+
+@pytest.mark.parametrize("cid", [uuid.uuid4().hex, "short", "../etc", "G" * 32])
+def test_renaming_an_unknown_or_malformed_id_is_a_404(client, cid):
+    assert client.patch(f"/conversations/{cid}", json={"title": "x"}).status_code == 404
+

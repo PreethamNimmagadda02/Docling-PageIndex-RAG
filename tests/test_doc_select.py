@@ -75,6 +75,19 @@ def test_the_selector_reads_the_catalog_of_the_corpus_only(monkeypatch):
     assert scopes == [tuple(CORPUS_IDS)]
 
 
+def test_the_library_selector_reads_every_document_with_the_general_prompt(monkeypatch):
+    from rag.retrieval import doc_select
+    scopes, seen = [], []
+    monkeypatch.setattr(doc_select, "library_docs", lambda: ["AMD_2022_10K", "Annual_report"])
+    monkeypatch.setattr(doc_select, "load_catalog", lambda scope: scopes.append(scope) or CATALOG)
+    llm.set_backend(lambda req: seen.append(req) or _reply(json.dumps({"doc_ids": ["AMD_2022_10K"], "confidence": 0.9})))
+    assert asyncio.run(doc_select.select_docs("AMD revenue?", library=True)).doc_ids == ["AMD_2022_10K"]
+    assert scopes == [("AMD_2022_10K", "Annual_report")]
+    prompt = seen[0]["messages"][0]["content"]
+    assert prompt.startswith("Which document(s) does this question need?") and "Documents (doc id" in prompt
+    assert "10-K annual report" in prompt   # filings are still matched by company, form and period
+
+
 def test_the_catalog_scope_must_be_a_tuple():
     from rag.retrieval.doc_select import load_catalog
     with pytest.raises(TypeError):
