@@ -1582,7 +1582,7 @@
       "source_file": "ingest/run.py",
       "source_location": "L1",
       "id": "ingest_run_py",
-      "community": 9,
+      "community": 4,
       "norm_label": "run.py"
     },
     {
@@ -1591,7 +1591,7 @@
       "source_file": "ingest/run.py",
       "source_location": "L23",
       "id": "ingest_run_ingest",
-      "community": 9,
+      "community": 4,
       "norm_label": "ingest()"
     },
     {
@@ -1600,7 +1600,7 @@
       "source_file": "ingest/run.py",
       "source_location": "L1",
       "id": "ingest_run_rationale_1",
-      "community": 9,
+      "community": 4,
       "norm_label": "ingest parsed filings into postgres; optionally write haiku node summaries."
     },
     {
@@ -1636,7 +1636,7 @@
       "source_file": "ingest/upload.py",
       "source_location": "L38",
       "id": "ingest_upload_new_doc_id",
-      "community": 18,
+      "community": 92,
       "norm_label": "new_doc_id()"
     },
     {
@@ -1681,7 +1681,7 @@
       "source_file": "ingest/upload.py",
       "source_location": "L97",
       "id": "ingest_upload_delete_index",
-      "community": 9,
+      "community": 18,
       "norm_label": "delete_index()"
     },
     {
@@ -1690,7 +1690,7 @@
       "source_file": "ingest/upload.py",
       "source_location": "L108",
       "id": "ingest_upload_delete_document",
-      "community": 92,
+      "community": 18,
       "norm_label": "delete_document()"
     },
     {
@@ -1699,7 +1699,7 @@
       "source_file": "ingest/upload.py",
       "source_location": "L118",
       "id": "ingest_upload_has_text_layer",
-      "community": 97,
+      "community": 100,
       "norm_label": "has_text_layer()"
     },
     {
@@ -1735,7 +1735,7 @@
       "source_file": "ingest/upload.py",
       "source_location": "L39",
       "id": "ingest_upload_rationale_39",
-      "community": 18,
+      "community": 92,
       "norm_label": "a storage-safe id from the title ('bitcoin whitepaper (technical)' -> 'bitcoin_w"
     },
     {
@@ -1771,7 +1771,7 @@
       "source_file": "ingest/upload.py",
       "source_location": "L98",
       "id": "ingest_upload_rationale_98",
-      "community": 9,
+      "community": 18,
       "norm_label": "remove the document's rows and derived objects (parsed json, page images); keeps"
     },
     {
@@ -1780,7 +1780,7 @@
       "source_file": "ingest/upload.py",
       "source_location": "L109",
       "id": "ingest_upload_rationale_109",
-      "community": 92,
+      "community": 18,
       "norm_label": "remove a document completely: database rows, pdf, parsed json, page images, stat"
     },
     {
@@ -1789,7 +1789,7 @@
       "source_file": "ingest/upload.py",
       "source_location": "L119",
       "id": "ingest_upload_rationale_119",
-      "community": 97,
+      "community": 100,
       "norm_label": "false for a scanned pdf: ocr is off, so a page without a text layer would index"
     },
     {
@@ -1960,7 +1960,7 @@
       "source_file": "ingest/summarize.py",
       "source_location": "L72",
       "id": "ingest_summarize_has_body",
-      "community": 7,
+      "community": 93,
       "norm_label": "has_body()"
     },
     {
@@ -2113,7 +2113,7 @@
       "source_file": "ingest/load.py",
       "source_location": "L37",
       "id": "ingest_load_load_document",
-      "community": 9,
+      "community": 86,
       "norm_label": "load_document()"
     },
     {
@@ -3850,7 +3850,7 @@
       "source_file": "tests/test_upload.py",
       "source_location": "L40",
       "id": "tests_test_upload_sandbox",
-      "community": 13,
+      "community": 185,
       "norm_label": "sandbox()"
     },
     {
@@ -3904,7 +3904,7 @@
       "source_file": "tests/test_upload.py",
       "source_location": "L107",
       "id": "tests_test_upload_test_validate_pdf",
-      "community": 13,
+      "community": 92,
       "norm_label": "test_validate_pdf()"
     },
     {
@@ -3913,7 +3913,7 @@
       "source_file": "tests/test_upload.py",
       "source_location": "L125",
       "id": "tests_test_upload_test_validate_pdf_password_protected",
-      "community": 13,
+      "community": 92,
       "norm_label": "test_validate_pdf_password_protected()"
     },
     {
@@ -3931,7 +3931,7 @@
       "source_file": "tests/test_upload.py",
       "source_location": "L150",
       "id": "tests_test_upload_put_pdf",
-      "community": 13,
+      "community": 97,
       "norm_label": "put_pdf()"
     },
     {
@@ -3940,7 +3940,7 @@
       "source_file": "tests/test_upload.py",
       "source_location": "L154",
       "id": "tests_test_upload_queued",
-      "community": 13,
+      "community": 97,
       "norm_label": "queued()"
     },
     {
@@ -3949,7 +3949,7 @@
       "source_file": "tests/test_upload.py",
       "source_location": "L161",
       "id": "tests_test_upload_status",
-      "community": 13,
+      "community": 97,
       "norm_label": "status()"
     },
     {
@@ -3958,7 +3958,7 @@
       "source_file": "tests/test_upload.py",
       "source_location": "L167",
       "id": "tests_test_upload_run_job_with",
-      "community": 13,
+      "community": 97,
       "norm_label": "run_job_with()"
     },
     {
@@ -3967,7 +3967,7 @@
       "source_file": "tests/test_upload.py",
       "source_location": "L190",
       "id": "tests_test_upload_test_job_success",
-      "community": 13,
+      "community": 97,
       "norm_label": "test_job_success()"
     },
     {
@@ -3976,7 +3976,7 @@
       "source_file": "tests/test_upload.py",
       "source_location": "L207",
       "id": "tests_test_upload_test_job_summary_problem_is_a_warning_not_a_failure",
-      "community": 13,
+      "community": 97,
       "norm_label": "test_job_summary_problem_is_a_warning_not_a_failure()"
     },
     {
@@ -3985,7 +3985,7 @@
       "source_file": "tests/test_upload.py",
       "source_location": "L219",
       "id": "tests_test_upload_test_job_failure_reports_the_reason_and_leaves_nothing_indexed",
-      "community": 13,
+      "community": 97,
       "norm_label": "test_job_failure_reports_the_reason_and_leaves_nothing_indexed()"
     },
     {
@@ -4012,7 +4012,7 @@
       "source_file": "tests/test_upload.py",
       "source_location": "L247",
       "id": "tests_test_upload_test_delete_document_removes_every_trace_of_one_document",
-      "community": 100,
+      "community": 13,
       "norm_label": "test_delete_document_removes_every_trace_of_one_document()"
     },
     {
@@ -4021,7 +4021,7 @@
       "source_file": "tests/test_upload.py",
       "source_location": "L267",
       "id": "tests_test_upload_log_of",
-      "community": 100,
+      "community": 13,
       "norm_label": "log_of()"
     },
     {
@@ -4030,7 +4030,7 @@
       "source_file": "tests/test_upload.py",
       "source_location": "L271",
       "id": "tests_test_upload_stage_objects",
-      "community": 100,
+      "community": 13,
       "norm_label": "stage_objects()"
     },
     {
@@ -4039,7 +4039,7 @@
       "source_file": "tests/test_upload.py",
       "source_location": "L283",
       "id": "tests_test_upload_objects_of",
-      "community": 100,
+      "community": 13,
       "norm_label": "objects_of()"
     },
     {
@@ -4237,7 +4237,7 @@
       "source_file": "tests/test_upload.py",
       "source_location": "L479",
       "id": "tests_test_upload_test_delete_removes_the_rows_and_every_stored_object",
-      "community": 100,
+      "community": 13,
       "norm_label": "test_delete_removes_the_rows_and_every_stored_object()"
     },
     {
@@ -4255,7 +4255,7 @@
       "source_file": "tests/test_upload.py",
       "source_location": "L502",
       "id": "tests_test_upload_test_delete_is_refused_with_409_while_indexing_and_nothing_is_removed",
-      "community": 100,
+      "community": 13,
       "norm_label": "test_delete_is_refused_with_409_while_indexing_and_nothing_is_removed()"
     },
     {
@@ -4282,7 +4282,7 @@
       "source_file": "tests/test_upload.py",
       "source_location": "L41",
       "id": "tests_test_upload_rationale_41",
-      "community": 13,
+      "community": 185,
       "norm_label": "temp_store, and the removal of a document's index rows is recorded instead of ru"
     },
     {
@@ -4291,7 +4291,7 @@
       "source_file": "tests/test_upload.py",
       "source_location": "L155",
       "id": "tests_test_upload_rationale_155",
-      "community": 13,
+      "community": 97,
       "norm_label": "a new upload whose status is `queued`, as the api leaves it before the job start"
     },
     {
@@ -4309,7 +4309,7 @@
       "source_file": "tests/test_upload.py",
       "source_location": "L272",
       "id": "tests_test_upload_rationale_272",
-      "community": 100,
+      "community": 13,
       "norm_label": "everything a document leaves in storage: pdf, parsed json, a page image, its sta"
     },
     {
@@ -4381,7 +4381,7 @@
       "source_file": "tests/fakes.py",
       "source_location": "L1",
       "id": "tests_fakes_py",
-      "community": 23,
+      "community": 0,
       "norm_label": "fakes.py"
     },
     {
@@ -4390,7 +4390,7 @@
       "source_file": "tests/fakes.py",
       "source_location": "L8",
       "id": "tests_fakes_text",
-      "community": 23,
+      "community": 0,
       "norm_label": "_text()"
     },
     {
@@ -4408,7 +4408,7 @@
       "source_file": "tests/fakes.py",
       "source_location": "L18",
       "id": "tests_fakes_read_page_54",
-      "community": 23,
+      "community": 0,
       "norm_label": "_read_page_54()"
     },
     {
@@ -4444,7 +4444,7 @@
       "source_file": "tests/fakes.py",
       "source_location": "L1",
       "id": "tests_fakes_rationale_1",
-      "community": 23,
+      "community": 0,
       "norm_label": "a scripted stand-in for claude so the whole pipeline runs without network or spe"
     },
     {
@@ -4453,7 +4453,7 @@
       "source_file": "tests/fakes.py",
       "source_location": "L19",
       "id": "tests_fakes_rationale_19",
-      "community": 23,
+      "community": 0,
       "norm_label": "the tree-search agent's first turn: it asks for page 54."
     },
     {
@@ -4507,7 +4507,7 @@
       "source_file": "tests/test_summarize.py",
       "source_location": "L37",
       "id": "tests_test_summarize_test_heading_only_sections_get_no_llm_call",
-      "community": 7,
+      "community": 93,
       "norm_label": "test_heading_only_sections_get_no_llm_call()"
     },
     {
@@ -4948,7 +4948,7 @@
       "source_file": "tests/test_eval.py",
       "source_location": "L56",
       "id": "tests_test_eval_test_stats_drops_rows_not_in_the_split",
-      "community": 22,
+      "community": 76,
       "norm_label": "test_stats_drops_rows_not_in_the_split()"
     },
     {
@@ -4993,7 +4993,7 @@
       "source_file": "tests/test_eval.py",
       "source_location": "L104",
       "id": "tests_test_eval_test_judge_gets_room_to_think",
-      "community": 22,
+      "community": 23,
       "norm_label": "test_judge_gets_room_to_think()"
     },
     {
@@ -5578,7 +5578,7 @@
       "source_file": "rag/pipeline.py",
       "source_location": "L36",
       "id": "rag_pipeline_doc_meta",
-      "community": 86,
+      "community": 26,
       "norm_label": "_doc_meta()"
     },
     {
@@ -5587,7 +5587,7 @@
       "source_file": "rag/pipeline.py",
       "source_location": "L51",
       "id": "rag_pipeline_search",
-      "community": 4,
+      "community": 26,
       "norm_label": "_search()"
     },
     {
@@ -5596,7 +5596,7 @@
       "source_file": "rag/pipeline.py",
       "source_location": "L56",
       "id": "rag_pipeline_rerank",
-      "community": 26,
+      "community": 179,
       "norm_label": "_rerank()"
     },
     {
@@ -5650,7 +5650,7 @@
       "source_file": "rag/pipeline.py",
       "source_location": "L43",
       "id": "rag_pipeline_rationale_43",
-      "community": 86,
+      "community": 26,
       "norm_label": "document metadata, cached; reloaded once when a named document is missing (a pdf"
     },
     {
@@ -5722,7 +5722,7 @@
       "source_file": "rag/storage.py",
       "source_location": "L39",
       "id": "rag_storage_page_key",
-      "community": 100,
+      "community": 13,
       "norm_label": "page_key()"
     },
     {
@@ -5731,7 +5731,7 @@
       "source_file": "rag/storage.py",
       "source_location": "L43",
       "id": "rag_storage_pages_prefix",
-      "community": 9,
+      "community": 86,
       "norm_label": "pages_prefix()"
     },
     {
@@ -6550,7 +6550,7 @@
       "source_file": "rag/tree/agent.py",
       "source_location": "L152",
       "id": "tree_agent_summarize_steps",
-      "community": 167,
+      "community": 26,
       "norm_label": "summarize_steps()"
     },
     {
@@ -6577,7 +6577,7 @@
       "source_file": "rag/retrieval/rerank.py",
       "source_location": "L1",
       "id": "rag_retrieval_rerank_py",
-      "community": 26,
+      "community": 179,
       "norm_label": "rerank.py"
     },
     {
@@ -6586,7 +6586,7 @@
       "source_file": "rag/retrieval/rerank.py",
       "source_location": "L11",
       "id": "retrieval_rerank_model",
-      "community": 26,
+      "community": 179,
       "norm_label": "_model()"
     },
     {
@@ -6595,7 +6595,7 @@
       "source_file": "rag/retrieval/rerank.py",
       "source_location": "L17",
       "id": "retrieval_rerank_rerank",
-      "community": 26,
+      "community": 179,
       "norm_label": "rerank()"
     },
     {
@@ -6604,7 +6604,7 @@
       "source_file": "rag/retrieval/rerank.py",
       "source_location": "L1",
       "id": "retrieval_rerank_rationale_1",
-      "community": 26,
+      "community": 179,
       "norm_label": "optional cross-encoder rerank (bge-reranker-base), hybrid_top -> rerank_top."
     },
     {
@@ -7072,7 +7072,7 @@
       "source_file": "rag/routing/haiku_router.py",
       "source_location": "L1",
       "id": "rag_routing_haiku_router_py",
-      "community": 1,
+      "community": 9,
       "norm_label": "haiku_router.py"
     },
     {
@@ -7117,7 +7117,7 @@
       "source_file": "rag/routing/haiku_router.py",
       "source_location": "L1",
       "id": "routing_haiku_router_rationale_1",
-      "community": 1,
+      "community": 9,
       "norm_label": "haiku router (spec prompt plus the names_section and multi_doc signals) and evid"
     },
     {
@@ -7621,7 +7621,7 @@
       "source_file": "eval/run_eval.py",
       "source_location": "L1",
       "id": "eval_run_eval_py",
-      "community": 4,
+      "community": 104,
       "norm_label": "run_eval.py"
     },
     {
@@ -7630,7 +7630,7 @@
       "source_file": "eval/run_eval.py",
       "source_location": "L23",
       "id": "eval_run_eval_run_name",
-      "community": 4,
+      "community": 104,
       "norm_label": "run_name()"
     },
     {
@@ -7639,7 +7639,7 @@
       "source_file": "eval/run_eval.py",
       "source_location": "L27",
       "id": "eval_run_eval_git_commit",
-      "community": 4,
+      "community": 104,
       "norm_label": "git_commit()"
     },
     {
@@ -7648,7 +7648,7 @@
       "source_file": "eval/run_eval.py",
       "source_location": "L35",
       "id": "eval_run_eval_run",
-      "community": 4,
+      "community": 104,
       "norm_label": "run()"
     },
     {
@@ -7657,7 +7657,7 @@
       "source_file": "eval/run_eval.py",
       "source_location": "L71",
       "id": "eval_run_eval_main",
-      "community": 4,
+      "community": 104,
       "norm_label": "main()"
     },
     {
@@ -7666,7 +7666,7 @@
       "source_file": "eval/run_eval.py",
       "source_location": "L1",
       "id": "eval_run_eval_rationale_1",
-      "community": 4,
+      "community": 104,
       "norm_label": "run one system over a split; one jsonl row per question (resumable).      python"
     },
     {
@@ -7837,7 +7837,7 @@
       "source_file": "eval/error_analysis.py",
       "source_location": "L1",
       "id": "eval_error_analysis_py",
-      "community": 11,
+      "community": 180,
       "norm_label": "error_analysis.py"
     },
     {
@@ -7846,7 +7846,7 @@
       "source_file": "eval/error_analysis.py",
       "source_location": "L16",
       "id": "eval_error_analysis_category",
-      "community": 11,
+      "community": 180,
       "norm_label": "category()"
     },
     {
@@ -7855,7 +7855,7 @@
       "source_file": "eval/error_analysis.py",
       "source_location": "L38",
       "id": "eval_error_analysis_main",
-      "community": 11,
+      "community": 180,
       "norm_label": "main()"
     },
     {
@@ -7864,7 +7864,7 @@
       "source_file": "eval/error_analysis.py",
       "source_location": "L1",
       "id": "eval_error_analysis_rationale_1",
-      "community": 11,
+      "community": 180,
       "norm_label": "failure categories per system on a split, plus ~5 examples each, and a by-source"
     },
     {
@@ -8548,7 +8548,7 @@
       "source_file": "eval/other_pdfs/results.json",
       "source_location": "L118",
       "id": "other_pdfs_results_kinds_para",
-      "community": 34,
+      "community": 183,
       "norm_label": "para"
     },
     {
@@ -8557,7 +8557,7 @@
       "source_file": "eval/other_pdfs/results.json",
       "source_location": "L119",
       "id": "other_pdfs_results_para_a",
-      "community": 34,
+      "community": 183,
       "norm_label": "a"
     },
     {
@@ -8566,7 +8566,7 @@
       "source_file": "eval/other_pdfs/results.json",
       "source_location": "L123",
       "id": "other_pdfs_results_para_b",
-      "community": 34,
+      "community": 183,
       "norm_label": "b"
     },
     {
@@ -8575,7 +8575,7 @@
       "source_file": "eval/other_pdfs/results.json",
       "source_location": "L127",
       "id": "other_pdfs_results_para_c",
-      "community": 34,
+      "community": 183,
       "norm_label": "c"
     },
     {
@@ -8620,7 +8620,7 @@
       "source_file": "eval/other_pdfs/results.json",
       "source_location": "L146",
       "id": "other_pdfs_results_kinds_multi",
-      "community": 101,
+      "community": 34,
       "norm_label": "multi"
     },
     {
@@ -8629,7 +8629,7 @@
       "source_file": "eval/other_pdfs/results.json",
       "source_location": "L147",
       "id": "other_pdfs_results_multi_a",
-      "community": 101,
+      "community": 34,
       "norm_label": "a"
     },
     {
@@ -8638,7 +8638,7 @@
       "source_file": "eval/other_pdfs/results.json",
       "source_location": "L151",
       "id": "other_pdfs_results_multi_b",
-      "community": 101,
+      "community": 34,
       "norm_label": "b"
     },
     {
@@ -8647,7 +8647,7 @@
       "source_file": "eval/other_pdfs/results.json",
       "source_location": "L155",
       "id": "other_pdfs_results_multi_c",
-      "community": 101,
+      "community": 34,
       "norm_label": "c"
     },
     {
@@ -11023,7 +11023,7 @@
       "source_file": "eval/bank_benchmark/results.json",
       "source_location": "L287",
       "id": "bank_benchmark_results_router_c_fast_deep",
-      "community": 103,
+      "community": 177,
       "norm_label": "fast->deep"
     },
     {
@@ -11032,7 +11032,7 @@
       "source_file": "eval/bank_benchmark/results.json",
       "source_location": "L288",
       "id": "bank_benchmark_results_fast_deep_n",
-      "community": 103,
+      "community": 177,
       "norm_label": "n"
     },
     {
@@ -11041,7 +11041,7 @@
       "source_file": "eval/bank_benchmark/results.json",
       "source_location": "L289",
       "id": "bank_benchmark_results_fast_deep_share_pct",
-      "community": 103,
+      "community": 177,
       "norm_label": "share_pct"
     },
     {
@@ -11050,7 +11050,7 @@
       "source_file": "eval/bank_benchmark/results.json",
       "source_location": "L290",
       "id": "bank_benchmark_results_fast_deep_accuracy_pct",
-      "community": 103,
+      "community": 177,
       "norm_label": "accuracy_pct"
     },
     {
@@ -11059,7 +11059,7 @@
       "source_file": "eval/bank_benchmark/results.json",
       "source_location": "L291",
       "id": "bank_benchmark_results_fast_deep_cost_per_question_usd",
-      "community": 103,
+      "community": 177,
       "norm_label": "cost_per_question_usd"
     },
     {
@@ -13772,6 +13772,609 @@
       "norm_label": "grade each answer against the gold answer with sonnet 5.5; writes <system>.judge"
     },
     {
+      "label": "tally.py",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/tally.py",
+      "source_location": "L1",
+      "id": "eval_faculty_docs_tally_py",
+      "community": 174,
+      "norm_label": "tally.py"
+    },
+    {
+      "label": "Score",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/tally.py",
+      "source_location": "L14",
+      "id": "faculty_docs_tally_score",
+      "community": 174,
+      "norm_label": "score"
+    },
+    {
+      "label": ".add()",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/tally.py",
+      "source_location": "L18",
+      "id": "faculty_docs_tally_score_add",
+      "community": 174,
+      "norm_label": ".add()"
+    },
+    {
+      "label": "Category",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/tally.py",
+      "source_location": "L24",
+      "id": "faculty_docs_tally_category",
+      "community": 174,
+      "norm_label": "category"
+    },
+    {
+      "label": "main()",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/tally.py",
+      "source_location": "L30",
+      "id": "faculty_docs_tally_main",
+      "community": 174,
+      "norm_label": "main()"
+    },
+    {
+      "label": "Folio's accuracy on the faculty-category documents (administration, evaluation,",
+      "file_type": "rationale",
+      "source_file": "eval/faculty_docs/tally.py",
+      "source_location": "L1",
+      "id": "faculty_docs_tally_rationale_1",
+      "community": 174,
+      "norm_label": "folio's accuracy on the faculty-category documents (administration, evaluation,"
+    },
+    {
+      "label": "sources.json",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/sources.json",
+      "source_location": "L1",
+      "id": "eval_faculty_docs_sources_json",
+      "community": 186,
+      "norm_label": "sources.json"
+    },
+    {
+      "label": "results.json",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L1",
+      "id": "eval_faculty_docs_results_json",
+      "community": 172,
+      "norm_label": "results.json"
+    },
+    {
+      "label": "by_category",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L2",
+      "id": "faculty_docs_results_by_category",
+      "community": 159,
+      "norm_label": "by_category"
+    },
+    {
+      "label": "Academic administration",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L3",
+      "id": "faculty_docs_results_by_category_academic_administration",
+      "community": 159,
+      "norm_label": "academic administration"
+    },
+    {
+      "label": "total",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L4",
+      "id": "faculty_docs_results_academic_administration_total",
+      "community": 175,
+      "norm_label": "total"
+    },
+    {
+      "label": "right",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L5",
+      "id": "faculty_docs_results_total_right",
+      "community": 175,
+      "norm_label": "right"
+    },
+    {
+      "label": "asked",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L6",
+      "id": "faculty_docs_results_total_asked",
+      "community": 175,
+      "norm_label": "asked"
+    },
+    {
+      "label": "by_type",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L8",
+      "id": "faculty_docs_results_academic_administration_by_type",
+      "community": 159,
+      "norm_label": "by_type"
+    },
+    {
+      "label": "reasoning",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L9",
+      "id": "faculty_docs_results_by_type_reasoning",
+      "community": 159,
+      "norm_label": "reasoning"
+    },
+    {
+      "label": "right",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L10",
+      "id": "faculty_docs_results_reasoning_right",
+      "community": 159,
+      "norm_label": "right"
+    },
+    {
+      "label": "asked",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L11",
+      "id": "faculty_docs_results_reasoning_asked",
+      "community": 159,
+      "norm_label": "asked"
+    },
+    {
+      "label": "semantic",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L13",
+      "id": "faculty_docs_results_by_type_semantic",
+      "community": 159,
+      "norm_label": "semantic"
+    },
+    {
+      "label": "right",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L14",
+      "id": "faculty_docs_results_semantic_right",
+      "community": 159,
+      "norm_label": "right"
+    },
+    {
+      "label": "asked",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L15",
+      "id": "faculty_docs_results_semantic_asked",
+      "community": 159,
+      "norm_label": "asked"
+    },
+    {
+      "label": "by_document",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L18",
+      "id": "faculty_docs_results_academic_administration_by_document",
+      "community": 155,
+      "norm_label": "by_document"
+    },
+    {
+      "label": "IIT (ISM) Statutes, updated to December 2024",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L19",
+      "id": "faculty_docs_results_by_document_iit_ism_statutes_updated_to_december_2024",
+      "community": 155,
+      "norm_label": "iit (ism) statutes, updated to december 2024"
+    },
+    {
+      "label": "right",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L20",
+      "id": "faculty_docs_results_iit_ism_statutes_updated_to_december_2024_right",
+      "community": 155,
+      "norm_label": "right"
+    },
+    {
+      "label": "asked",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L21",
+      "id": "faculty_docs_results_iit_ism_statutes_updated_to_december_2024_asked",
+      "community": 155,
+      "norm_label": "asked"
+    },
+    {
+      "label": "IIT (ISM) Ph.D. Manual 2022-23",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L23",
+      "id": "faculty_docs_results_by_document_iit_ism_ph_d_manual_2022_23",
+      "community": 155,
+      "norm_label": "iit (ism) ph.d. manual 2022-23"
+    },
+    {
+      "label": "right",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L24",
+      "id": "faculty_docs_results_iit_ism_ph_d_manual_2022_23_right",
+      "community": 155,
+      "norm_label": "right"
+    },
+    {
+      "label": "asked",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L25",
+      "id": "faculty_docs_results_iit_ism_ph_d_manual_2022_23_asked",
+      "community": 155,
+      "norm_label": "asked"
+    },
+    {
+      "label": "IIT (ISM) UG Manual, procedures and requirements",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L27",
+      "id": "faculty_docs_results_by_document_iit_ism_ug_manual_procedures_and_requirements",
+      "community": 155,
+      "norm_label": "iit (ism) ug manual, procedures and requirements"
+    },
+    {
+      "label": "right",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L28",
+      "id": "faculty_docs_results_iit_ism_ug_manual_procedures_and_requirements_right",
+      "community": 155,
+      "norm_label": "right"
+    },
+    {
+      "label": "asked",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L29",
+      "id": "faculty_docs_results_iit_ism_ug_manual_procedures_and_requirements_asked",
+      "community": 155,
+      "norm_label": "asked"
+    },
+    {
+      "label": "IIT (ISM) Faculty Handbook",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L31",
+      "id": "faculty_docs_results_by_document_iit_ism_faculty_handbook",
+      "community": 155,
+      "norm_label": "iit (ism) faculty handbook"
+    },
+    {
+      "label": "right",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L32",
+      "id": "faculty_docs_results_iit_ism_faculty_handbook_right",
+      "community": 155,
+      "norm_label": "right"
+    },
+    {
+      "label": "asked",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L33",
+      "id": "faculty_docs_results_iit_ism_faculty_handbook_asked",
+      "community": 155,
+      "norm_label": "asked"
+    },
+    {
+      "label": "Evaluation & accreditation",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L37",
+      "id": "faculty_docs_results_by_category_evaluation_accreditation",
+      "community": 159,
+      "norm_label": "evaluation & accreditation"
+    },
+    {
+      "label": "total",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L38",
+      "id": "faculty_docs_results_evaluation_accreditation_total",
+      "community": 175,
+      "norm_label": "total"
+    },
+    {
+      "label": "by_type",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L42",
+      "id": "faculty_docs_results_evaluation_accreditation_by_type",
+      "community": 159,
+      "norm_label": "by_type"
+    },
+    {
+      "label": "by_document",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L52",
+      "id": "faculty_docs_results_evaluation_accreditation_by_document",
+      "community": 168,
+      "norm_label": "by_document"
+    },
+    {
+      "label": "NAAC Simplified University Manual (draft, 2023)",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L53",
+      "id": "faculty_docs_results_by_document_naac_simplified_university_manual_draft_2023",
+      "community": 168,
+      "norm_label": "naac simplified university manual (draft, 2023)"
+    },
+    {
+      "label": "right",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L54",
+      "id": "faculty_docs_results_naac_simplified_university_manual_draft_2023_right",
+      "community": 168,
+      "norm_label": "right"
+    },
+    {
+      "label": "asked",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L55",
+      "id": "faculty_docs_results_naac_simplified_university_manual_draft_2023_asked",
+      "community": 168,
+      "norm_label": "asked"
+    },
+    {
+      "label": "NBA Self-Assessment Report format, UG Engineering Tier I (GAPC v4.0)",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L57",
+      "id": "faculty_docs_results_by_document_nba_self_assessment_report_format_ug_engineering_tier_i_gapc_v4_0",
+      "community": 168,
+      "norm_label": "nba self-assessment report format, ug engineering tier i (gapc v4.0)"
+    },
+    {
+      "label": "right",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L58",
+      "id": "faculty_docs_results_nba_self_assessment_report_format_ug_engineering_tier_i_gapc_v4_0_right",
+      "community": 168,
+      "norm_label": "right"
+    },
+    {
+      "label": "asked",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L59",
+      "id": "faculty_docs_results_nba_self_assessment_report_format_ug_engineering_tier_i_gapc_v4_0_asked",
+      "community": 168,
+      "norm_label": "asked"
+    },
+    {
+      "label": "IIT (ISM) NIRF 2025 data submitted, Engineering",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L61",
+      "id": "faculty_docs_results_by_document_iit_ism_nirf_2025_data_submitted_engineering",
+      "community": 168,
+      "norm_label": "iit (ism) nirf 2025 data submitted, engineering"
+    },
+    {
+      "label": "right",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L62",
+      "id": "faculty_docs_results_iit_ism_nirf_2025_data_submitted_engineering_right",
+      "community": 168,
+      "norm_label": "right"
+    },
+    {
+      "label": "asked",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L63",
+      "id": "faculty_docs_results_iit_ism_nirf_2025_data_submitted_engineering_asked",
+      "community": 168,
+      "norm_label": "asked"
+    },
+    {
+      "label": "Research funding",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L67",
+      "id": "faculty_docs_results_by_category_research_funding",
+      "community": 159,
+      "norm_label": "research funding"
+    },
+    {
+      "label": "total",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L68",
+      "id": "faculty_docs_results_research_funding_total",
+      "community": 175,
+      "norm_label": "total"
+    },
+    {
+      "label": "by_type",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L72",
+      "id": "faculty_docs_results_research_funding_by_type",
+      "community": 159,
+      "norm_label": "by_type"
+    },
+    {
+      "label": "by_document",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L82",
+      "id": "faculty_docs_results_research_funding_by_document",
+      "community": 164,
+      "norm_label": "by_document"
+    },
+    {
+      "label": "DST INSPIRE Faculty Fellowship call for applications 2025",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L83",
+      "id": "faculty_docs_results_by_document_dst_inspire_faculty_fellowship_call_for_applications_2025",
+      "community": 164,
+      "norm_label": "dst inspire faculty fellowship call for applications 2025"
+    },
+    {
+      "label": "right",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L84",
+      "id": "faculty_docs_results_dst_inspire_faculty_fellowship_call_for_applications_2025_right",
+      "community": 164,
+      "norm_label": "right"
+    },
+    {
+      "label": "asked",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L85",
+      "id": "faculty_docs_results_dst_inspire_faculty_fellowship_call_for_applications_2025_asked",
+      "community": 164,
+      "norm_label": "asked"
+    },
+    {
+      "label": "DBT Ramalingaswami Re-entry Fellowship guidelines 2024-25",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L87",
+      "id": "faculty_docs_results_by_document_dbt_ramalingaswami_re_entry_fellowship_guidelines_2024_25",
+      "community": 164,
+      "norm_label": "dbt ramalingaswami re-entry fellowship guidelines 2024-25"
+    },
+    {
+      "label": "right",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L88",
+      "id": "faculty_docs_results_dbt_ramalingaswami_re_entry_fellowship_guidelines_2024_25_right",
+      "community": 164,
+      "norm_label": "right"
+    },
+    {
+      "label": "asked",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L89",
+      "id": "faculty_docs_results_dbt_ramalingaswami_re_entry_fellowship_guidelines_2024_25_asked",
+      "community": 164,
+      "norm_label": "asked"
+    },
+    {
+      "label": "DST INSPIRE Faculty Fellowship post-offer guidelines (2025)",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L91",
+      "id": "faculty_docs_results_by_document_dst_inspire_faculty_fellowship_post_offer_guidelines_2025",
+      "community": 164,
+      "norm_label": "dst inspire faculty fellowship post-offer guidelines (2025)"
+    },
+    {
+      "label": "right",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L92",
+      "id": "faculty_docs_results_dst_inspire_faculty_fellowship_post_offer_guidelines_2025_right",
+      "community": 164,
+      "norm_label": "right"
+    },
+    {
+      "label": "asked",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L93",
+      "id": "faculty_docs_results_dst_inspire_faculty_fellowship_post_offer_guidelines_2025_asked",
+      "community": 164,
+      "norm_label": "asked"
+    },
+    {
+      "label": "total",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L98",
+      "id": "faculty_docs_results_total",
+      "community": 175,
+      "norm_label": "total"
+    },
+    {
+      "label": "paths",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L102",
+      "id": "faculty_docs_results_paths",
+      "community": 172,
+      "norm_label": "paths"
+    },
+    {
+      "label": "fast",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L103",
+      "id": "faculty_docs_results_paths_fast",
+      "community": 172,
+      "norm_label": "fast"
+    },
+    {
+      "label": "deep",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L104",
+      "id": "faculty_docs_results_paths_deep",
+      "community": 172,
+      "norm_label": "deep"
+    },
+    {
+      "label": "fast->deep",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L105",
+      "id": "faculty_docs_results_paths_fast_deep",
+      "community": 172,
+      "norm_label": "fast->deep"
+    },
+    {
+      "label": "answer_cost_usd",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L107",
+      "id": "faculty_docs_results_answer_cost_usd",
+      "community": 172,
+      "norm_label": "answer_cost_usd"
+    },
+    {
+      "label": "judge_failures",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L108",
+      "id": "faculty_docs_results_judge_failures",
+      "community": 172,
+      "norm_label": "judge_failures"
+    },
+    {
+      "label": "misses",
+      "file_type": "code",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L109",
+      "id": "faculty_docs_results_misses",
+      "community": 172,
+      "norm_label": "misses"
+    },
+    {
       "label": "d043913f206e0fc35cb4b82644726e4131c11c1dded09194361e26820368a550.json",
       "file_type": "code",
       "source_file": "data/cache/llm/d0/d043913f206e0fc35cb4b82644726e4131c11c1dded09194361e26820368a550.json",
@@ -14906,6 +15509,42 @@
       "norm_label": "paired bootstrap (95% ci, 10,000 resamples)"
     },
     {
+      "label": "README.md",
+      "file_type": "document",
+      "source_file": "eval/faculty_docs/README.md",
+      "source_location": "L1",
+      "id": "eval_faculty_docs_readme_md",
+      "community": 182,
+      "norm_label": "readme.md"
+    },
+    {
+      "label": "Faculty documents: administration, evaluation and funding (7 November 2026)",
+      "file_type": "document",
+      "source_file": "eval/faculty_docs/README.md",
+      "source_location": "L1",
+      "id": "faculty_docs_readme_faculty_documents_administration_evaluation_and_funding_7_november_2026",
+      "community": 182,
+      "norm_label": "faculty documents: administration, evaluation and funding (7 november 2026)"
+    },
+    {
+      "label": "The three misses, read by hand",
+      "file_type": "document",
+      "source_file": "eval/faculty_docs/README.md",
+      "source_location": "L19",
+      "id": "faculty_docs_readme_the_three_misses_read_by_hand",
+      "community": 182,
+      "norm_label": "the three misses, read by hand"
+    },
+    {
+      "label": "Caveats",
+      "file_type": "document",
+      "source_file": "eval/faculty_docs/README.md",
+      "source_location": "L29",
+      "id": "faculty_docs_readme_caveats",
+      "community": 182,
+      "norm_label": "caveats"
+    },
+    {
       "label": "SYSTEM_ORDER",
       "file_type": "code",
       "source_file": "ui/web/app.js",
@@ -15063,7 +15702,7 @@
       "file_type": "rationale",
       "source_file": "rag/pipeline.py",
       "source_location": "L44",
-      "community": 86,
+      "community": 26,
       "norm_label": "document metadata, cached; reloaded once when a named document is missing (a pdf",
       "id": "rag_pipeline_rationale_44"
     },
@@ -16062,7 +16701,7 @@
       "file_type": "rationale",
       "source_file": "ingest/upload.py",
       "source_location": "L106",
-      "community": 9,
+      "community": 18,
       "norm_label": "remove the document's rows and derived objects (parsed json, page images); keeps",
       "id": "ingest_upload_rationale_106"
     },
@@ -16080,7 +16719,7 @@
       "file_type": "rationale",
       "source_file": "ingest/upload.py",
       "source_location": "L128",
-      "community": 97,
+      "community": 100,
       "norm_label": "false for a scanned pdf: ocr is off, so a page without a text layer would index",
       "id": "ingest_upload_rationale_128"
     },
@@ -16359,7 +16998,7 @@
       "file_type": "code",
       "source_file": "tests/test_upload.py",
       "source_location": "L135",
-      "community": 13,
+      "community": 97,
       "norm_label": "test_job_summary_failure_is_a_warning_not_a_failure()",
       "id": "tests_test_upload_test_job_summary_failure_is_a_warning_not_a_failure"
     },
@@ -16368,7 +17007,7 @@
       "file_type": "code",
       "source_file": "tests/test_upload.py",
       "source_location": "L145",
-      "community": 13,
+      "community": 97,
       "norm_label": "test_job_reports_how_many_summaries_were_skipped()",
       "id": "tests_test_upload_test_job_reports_how_many_summaries_were_skipped"
     },
@@ -16377,7 +17016,7 @@
       "file_type": "code",
       "source_file": "tests/test_upload.py",
       "source_location": "L155",
-      "community": 13,
+      "community": 97,
       "norm_label": "test_job_scanned_pdf_fails_with_a_clear_message_and_leaves_nothing_indexed()",
       "id": "tests_test_upload_test_job_scanned_pdf_fails_with_a_clear_message_and_leaves_nothing_indexed"
     },
@@ -16386,7 +17025,7 @@
       "file_type": "code",
       "source_file": "tests/test_upload.py",
       "source_location": "L169",
-      "community": 13,
+      "community": 97,
       "norm_label": "test_job_unexpected_error_fails_and_cleans_up()",
       "id": "tests_test_upload_test_job_unexpected_error_fails_and_cleans_up"
     },
@@ -16449,7 +17088,7 @@
       "file_type": "rationale",
       "source_file": "tests/test_upload.py",
       "source_location": "L26",
-      "community": 13,
+      "community": 185,
       "norm_label": "uploads go to a temporary local store and log folder; no database, minio or mode",
       "id": "tests_test_upload_rationale_26"
     },
@@ -16458,7 +17097,7 @@
       "file_type": "rationale",
       "source_file": "tests/test_upload.py",
       "source_location": "L90",
-      "community": 13,
+      "community": 97,
       "norm_label": "put a pdf into the store; returns its key.",
       "id": "tests_test_upload_rationale_90"
     },
@@ -16818,7 +17457,7 @@
       "file_type": "rationale",
       "source_file": "rag/pipeline.py",
       "source_location": "L42",
-      "community": 86,
+      "community": 26,
       "norm_label": "document metadata, cached; reloaded once when a named document is missing (a pdf",
       "id": "rag_pipeline_rationale_42"
     },
@@ -16845,7 +17484,7 @@
       "file_type": "code",
       "source_file": "rag/storage.py",
       "source_location": "L86",
-      "community": 90,
+      "community": 92,
       "norm_label": ".exists()",
       "id": "rag_storage_store_exists"
     },
@@ -17232,7 +17871,7 @@
       "file_type": "rationale",
       "source_file": "tests/test_upload.py",
       "source_location": "L89",
-      "community": 13,
+      "community": 97,
       "norm_label": "put a pdf into the store; returns its key.",
       "id": "tests_test_upload_rationale_89"
     },
@@ -17358,7 +17997,7 @@
       "file_type": "rationale",
       "source_file": "ingest/upload.py",
       "source_location": "L103",
-      "community": 9,
+      "community": 18,
       "norm_label": "remove the document's rows and derived objects (parsed json, page images); keeps",
       "id": "ingest_upload_rationale_103"
     },
@@ -17376,7 +18015,7 @@
       "file_type": "rationale",
       "source_file": "ingest/upload.py",
       "source_location": "L123",
-      "community": 97,
+      "community": 100,
       "norm_label": "false for a scanned pdf: ocr is off, so a page without a text layer would index",
       "id": "ingest_upload_rationale_123"
     },
@@ -17466,7 +18105,7 @@
       "file_type": "rationale",
       "source_file": "ingest/upload.py",
       "source_location": "L91",
-      "community": 9,
+      "community": 18,
       "norm_label": "remove the document's rows and derived objects (parsed json, page images); keeps",
       "id": "ingest_upload_rationale_91"
     },
@@ -17484,7 +18123,7 @@
       "file_type": "rationale",
       "source_file": "ingest/upload.py",
       "source_location": "L111",
-      "community": 97,
+      "community": 100,
       "norm_label": "false for a scanned pdf: ocr is off, so a page without a text layer would index",
       "id": "ingest_upload_rationale_111"
     },
@@ -18019,7 +18658,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 101,
       "norm_label": "readme.md (project overview, results, layout)",
       "id": "readme"
     },
@@ -18033,7 +18672,7 @@
       "author": null,
       "contributor": null,
       "rationale": "Question answering over 20 long FinanceBench filings (2,720 pages) with page- and block-level citations; evaluates when PageIndex-style tree search beats hybrid vector search and at what cost.",
-      "community": 11,
+      "community": 9,
       "norm_label": "docling + pageindex rag over long financial pdfs",
       "id": "readme_docling_pageindex_rag"
     },
@@ -18046,7 +18685,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 173,
       "norm_label": "financebench filings and questions",
       "id": "readme_financebench"
     },
@@ -18059,7 +18698,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 4,
+      "community": 169,
       "norm_label": "docling parsing (once per filing)",
       "id": "readme_docling_parsing"
     },
@@ -18073,7 +18712,7 @@
       "author": null,
       "contributor": null,
       "rationale": "One adapter turns the parsed document into everything both indexes need, so chunks, tree sections, pages and bounding boxes share one ID space. Adds a front-matter node so every chunk links to a section (spec test), nests flat Item N / Note N runs, falls back to 5-page windows when a document has fewer than 3 headings, and splits oversized leaves (>10 pages and 20k tokens). chunks.refs added so fast-path answers cite blocks too.",
-      "community": 4,
+      "community": 169,
       "norm_label": "adapter with one shared id space",
       "id": "readme_adapter_shared_id_space"
     },
@@ -18087,7 +18726,7 @@
       "author": null,
       "contributor": null,
       "rationale": "One Haiku call matches company, form and period against a catalog of filing titles and descriptions; corpus-wide fallback below confidence 0.5; DOC_SELECT=0 disables it. Motivated by v1's biggest deep-path failure (searching the wrong filing); picks the gold filing first for 45/47 tune and 22/24 fresh questions.",
-      "community": 11,
+      "community": 9,
       "norm_label": "document selection (haiku catalog match)",
       "id": "readme_document_selection"
     },
@@ -18100,7 +18739,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 9,
       "norm_label": "fast path (hybrid search -> rerank -> evidence gate)",
       "id": "readme_fast_path"
     },
@@ -18114,7 +18753,7 @@
       "author": null,
       "contributor": null,
       "rationale": "Keyword arm ORs content words via websearch_to_tsquery because plainto_tsquery ANDs every word and rarely matches; RRF ties broken by chunk id for reproducible runs; vector arm returns 50 candidates (ef_search fix).",
-      "community": 4,
+      "community": 169,
       "norm_label": "hybrid search (pgvector hnsw + full-text, rrf fusion, top 60)",
       "id": "readme_hybrid_search"
     },
@@ -18128,7 +18767,7 @@
       "author": null,
       "contributor": null,
       "rationale": "Widened from fuse 20 / rerank 8 to fuse 60 / rerank 12: LLM-free sweep on the tune half raised recall@5 55% -> 64% and gold page in context 62% -> 68%. bge-reranker-v2-m3 gave +4 pts in-context at 3x rerank time and was not adopted. Reranking 3x more candidates adds about 1.7 s latency.",
-      "community": 11,
+      "community": 9,
       "norm_label": "bge-reranker (fuse 60 -> rerank to 12)",
       "id": "readme_bge_reranker"
     },
@@ -18142,7 +18781,7 @@
       "author": null,
       "contributor": null,
       "rationale": "GATE_THRESHOLD tuned 0.6 -> 0.8 on the tune half because wrong fast answers had gate scores 0.6-0.7 while right ones were >= 0.88. Routing errors cost less because the gate escalates weak fast answers to the deep path.",
-      "community": 11,
+      "community": 9,
       "norm_label": "evidence gate (escalate weak fast answers)",
       "id": "readme_evidence_gate"
     },
@@ -18155,7 +18794,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 9,
       "norm_label": "deep path (top-3 document shortlist + parallel tree-search agents)",
       "id": "readme_deep_path"
     },
@@ -18168,7 +18807,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 9,
       "norm_label": "pageindex-format section tree",
       "id": "readme_pageindex_tree"
     },
@@ -18182,7 +18821,7 @@
       "author": null,
       "contributor": null,
       "rationale": "Agent rule added during tuning: verify the read pages hold the needed figures before stopping (7/16 B failures never read the gold page, most after one call). Survives non-list evidence and a single failing agent.",
-      "community": 11,
+      "community": 104,
       "norm_label": "tree-search agent (get_document_structure, get_page_content)",
       "id": "readme_tree_search_agent"
     },
@@ -18196,7 +18835,7 @@
       "author": null,
       "contributor": null,
       "rationale": "Router definitions treat ranking ('which is highest/worst') and judgement questions as analysis. Routing runs concurrently with search when the filing is already known.",
-      "community": 11,
+      "community": 9,
       "norm_label": "router (claude haiku 5.5 classifier)",
       "id": "readme_router"
     },
@@ -18210,7 +18849,7 @@
       "author": null,
       "contributor": null,
       "rationale": "System C keeps the reranked chunks as backup evidence after the tree agent's pages; B stays tree-only so the B vs A comparison is unchanged in kind. Tune half C recall@5 76.6% -> 85.1% for +$0.0005/q.",
-      "community": 11,
+      "community": 9,
       "norm_label": "chunk backup on system c's deep path",
       "id": "readme_chunk_backup"
     },
@@ -18224,7 +18863,7 @@
       "author": null,
       "contributor": null,
       "rationale": "Answers cite <cite doc page block/>; a code check confirms every cited block was retrieved; the UI draws the cited block's bbox on the page image.",
-      "community": 4,
+      "community": 169,
       "norm_label": "block-level citations with bounding-box highlight",
       "id": "readme_citations_bbox"
     },
@@ -18237,7 +18876,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 160,
       "norm_label": "system a: vector only",
       "id": "readme_system_a"
     },
@@ -18278,7 +18917,7 @@
       "author": null,
       "contributor": null,
       "rationale": "Registered only when typesafe-sdk and TYPESAFE_API_KEY are present (uv sync --extra jev); never run because there is no TypeSafe key.",
-      "community": 11,
+      "community": 9,
       "norm_label": "system d: routed (jev router + gate)",
       "id": "readme_system_d"
     },
@@ -18291,7 +18930,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 9,
       "norm_label": "jev router + gate (pluggable backend)",
       "id": "readme_jev_router_gate"
     },
@@ -18305,7 +18944,7 @@
       "author": null,
       "contributor": null,
       "rationale": "Holds everything search needs: page text, block boxes, chunks and embeddings, section tree, descriptions.",
-      "community": 4,
+      "community": 101,
       "norm_label": "postgres 17 + pgvector store",
       "id": "readme_postgres_pgvector"
     },
@@ -18319,7 +18958,7 @@
       "author": null,
       "contributor": null,
       "rationale": "Holds source PDFs, Docling parsed JSON, page images, upload status files (pdfs/, parsed/, pages/, uploads/, inputs/financebench/). Chosen over MongoDB GridFS (heavier for images and PDFs) and Postgres bytea (database would grow from 0.3 GB to 8 GB and mix bulk storage with search); a local folder backend stays for tests; real S3 is a config change.",
-      "community": 4,
+      "community": 101,
       "norm_label": "minio / s3 object storage",
       "id": "readme_minio_object_storage"
     },
@@ -18333,7 +18972,7 @@
       "author": null,
       "contributor": null,
       "rationale": "AOF persistence, noeviction, no expiry because a lost entry costs a real API call; 28,124 replies take 27 MB in Redis vs 114 MB as files. A Redis outage degrades to uncached calls with a warning because a broken cache must not stop answers; eval.run_eval refuses to start without the cache because a silent miss would re-bill a run.",
-      "community": 4,
+      "community": 101,
       "norm_label": "redis claude reply cache",
       "id": "readme_redis_reply_cache"
     },
@@ -18347,7 +18986,7 @@
       "author": null,
       "contributor": null,
       "rationale": "PDF only: Docling's DOCX backend has no page numbers or bounding boxes and citations are page-based. OCR stays off; a PDF under 40 characters per page is refused as a scan. One job at a time in its own process (Docling is memory-heavy), at most 3 pending then HTTP 429; limits 50 MB / 300 pages.",
-      "community": 4,
+      "community": 169,
       "norm_label": "pdf upload and background indexing",
       "id": "readme_pdf_upload"
     },
@@ -18361,7 +19000,7 @@
       "author": null,
       "contributor": null,
       "rationale": "An upload gets id UPLOAD_<12 hex> and is searched only when named in doc_filter; 'no document scope' now means every corpus document in the hybrid SQL and the document catalog, so uploads cannot leak into shared search or document selection and the 84-filing eval corpus cannot change. Cost if wrong: anyone who knows the id can query it (no login).",
-      "community": 11,
+      "community": 173,
       "norm_label": "upload isolation via doc_filter",
       "id": "readme_upload_isolation"
     },
@@ -18375,7 +19014,7 @@
       "author": null,
       "contributor": null,
       "rationale": "Tune thresholds and prompts on the tune half only; freeze and commit; run the report half once; add never-tuned held-out sets (fresh, v3). Split frozen in eval/split.json so relabeling never moves a question.",
-      "community": 11,
+      "community": 104,
       "norm_label": "evaluation protocol (tune, freeze, report once)",
       "id": "readme_eval_protocol"
     },
@@ -18388,7 +19027,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 104,
       "norm_label": "llm judge (claude sonnet 5.5)",
       "id": "readme_llm_judge"
     },
@@ -18414,7 +19053,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 173,
       "norm_label": "tune split (47 questions)",
       "id": "readme_split_tune"
     },
@@ -18427,7 +19066,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 160,
       "norm_label": "report split (47 questions)",
       "id": "readme_split_report"
     },
@@ -18440,7 +19079,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 176,
       "norm_label": "fresh held-out split (12 filings, 24 questions)",
       "id": "readme_split_fresh"
     },
@@ -18453,7 +19092,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 163,
       "norm_label": "v3 held-out split (52 filings, 52 questions)",
       "id": "readme_split_v3"
     },
@@ -18466,7 +19105,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 173,
       "norm_label": "rag_corpus scopes (core 20, fresh 32, all 84 filings)",
       "id": "readme_corpus_scopes"
     },
@@ -18479,7 +19118,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 163,
       "norm_label": "v1 (frozen at 53682d7)",
       "id": "readme_version_v1"
     },
@@ -18493,7 +19132,7 @@
       "author": null,
       "contributor": null,
       "rationale": "Evaluation protocol chosen by the user: tune on the tune half only, re-run the already-used report half as a labelled v2 next to v1, and add a never-seen fresh test. v2 adds document selection, wider retrieval (fuse 60 -> rerank 12), a new answer prompt with standard metric definitions, sharper router definitions, and chunk backup on system C's deep path.",
-      "community": 11,
+      "community": 9,
       "norm_label": "v2 (frozen at e9c4f08)",
       "id": "readme_version_v2"
     },
@@ -18507,7 +19146,7 @@
       "author": null,
       "contributor": null,
       "rationale": "Tuned only on the tune half: C 78.7% -> 83.0% (37 -> 39 of 47), B 76.6% -> 78.7%, C cost $0.0044 -> $0.0048.",
-      "community": 11,
+      "community": 163,
       "norm_label": "v3 (frozen at 656aafe)",
       "id": "readme_version_v3"
     },
@@ -18521,7 +19160,7 @@
       "author": null,
       "contributor": null,
       "rationale": "Income statement, balance sheet and cash flows (2 pages each, up to 2 filings) found by section title in the tree, plus 12k extra context tokens; applies to B and C. Mainly rescues B, which has no chunk backup.",
-      "community": 11,
+      "community": 9,
       "norm_label": "primary financial statements injected into deep-path context",
       "id": "readme_primary_statements"
     },
@@ -18534,7 +19173,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 4,
+      "community": 101,
       "norm_label": "rag_fake_llm offline stand-in",
       "id": "readme_fake_llm"
     },
@@ -18547,7 +19186,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 9,
       "norm_label": "claude haiku 5.5 (router, selection, answers)",
       "id": "readme_claude_haiku"
     },
@@ -18560,7 +19199,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 104,
       "norm_label": "claude sonnet 5.5 (judge)",
       "id": "readme_claude_sonnet"
     },
@@ -18574,7 +19213,7 @@
       "author": null,
       "contributor": null,
       "rationale": "47 report, 24 fresh and 52 v3 questions give wide intervals; repeated deep-path runs can differ; judge not yet hand-checked (fill the human column of eval/handcheck.csv); Jev (D) not run; draft labels pending review.",
-      "community": 11,
+      "community": 101,
       "norm_label": "pilot caveat (wide intervals, disagreeing golds, unchecked judge)",
       "id": "readme_pilot_caveat"
     },
@@ -18587,7 +19226,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 4,
+      "community": 169,
       "norm_label": "fastapi service (/chat sse, /page, /documents, /upload)",
       "id": "readme_fastapi_service"
     },
@@ -18600,7 +19239,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 4,
+      "community": 169,
       "norm_label": "streamlit chat ui with citation panel and pdf upload",
       "id": "readme_streamlit_ui"
     },
@@ -18614,7 +19253,7 @@
       "author": null,
       "contributor": null,
       "rationale": "Reported, not fixed: uncached p50 A 6.7 -> 10.0 s and C 9.5 -> 11.3 s (longer answers, 3x rerank candidates, one extra Haiku call); router accuracy on report half 85.1% -> 74.5%; A cost +$0.0008/q.",
-      "community": 11,
+      "community": 9,
       "norm_label": "v2 regressions (latency, router accuracy, a cost)",
       "id": "readme_v2_regressions"
     },
@@ -18640,7 +19279,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 4,
+      "community": 101,
       "norm_label": "docker-compose.yml (local service stack)",
       "id": "docker_compose"
     },
@@ -18653,7 +19292,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 4,
+      "community": 101,
       "norm_label": "db service (pgvector/pgvector:pg17, host port 5433)",
       "id": "docker_compose_db_service"
     },
@@ -18666,7 +19305,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 4,
+      "community": 101,
       "norm_label": "minio service (s3 :9100, console :9101)",
       "id": "docker_compose_minio_service"
     },
@@ -18680,7 +19319,7 @@
       "author": null,
       "contributor": null,
       "rationale": "Persisted (AOF) and never evicted because a lost entry costs a real API call.",
-      "community": 4,
+      "community": 101,
       "norm_label": "redis service (aof, noeviction, host port 6380)",
       "id": "docker_compose_redis_service"
     },
@@ -18693,7 +19332,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 101,
       "norm_label": "docs/decisions.md (build decisions and review outcomes)",
       "id": "docs_decisions"
     },
@@ -18707,7 +19346,7 @@
       "author": null,
       "contributor": null,
       "rationale": "The plan dropped Bedrock, so LiteLLM's only purpose was gone, and the claude-api skill requires the official SDK. Cost if wrong: swap one wrapper (rag/llm.py).",
-      "community": 11,
+      "community": 9,
       "norm_label": "ruling: anthropic sdk instead of litellm",
       "id": "docs_decisions_anthropic_sdk_over_litellm"
     },
@@ -18721,7 +19360,7 @@
       "author": null,
       "contributor": null,
       "rationale": "Live finding: 'thinking block bound to a different conversation' 400s killed one agent in B and one in C (tune v1). The agent now sends thinking.block_binding.prefix_mismatch_behavior=drop_block (beta thinking-binding-controls-2026-08-01) and logs input_transformations; v2 dropped 6 blocks with 0 agent failures.",
-      "community": 11,
+      "community": 104,
       "norm_label": "ruling: drop_block for preserved-thinking 400s",
       "id": "docs_decisions_thinking_block_drop"
     },
@@ -18734,7 +19373,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 104,
       "norm_label": "final review (opus reviewer: 0 critical, 5 important, 16 minor)",
       "id": "docs_decisions_final_review"
     },
@@ -18762,7 +19401,7 @@
       "author": null,
       "contributor": null,
       "rationale": "Dead code and duplicates removed with equivalence proofs: cached replay of 48 questions identical, rebuilt question/split files and results byte-identical, one filing re-ingested with identical rows, $0 API spend. Kept Jev's swap_option_order and opts.do_table_structure = True deliberately.",
-      "community": 1,
+      "community": 169,
       "norm_label": "ponytail cleanup pass (2026-11-02)",
       "id": "docs_decisions_ponytail_pass"
     },
@@ -18804,7 +19443,7 @@
       "author": null,
       "contributor": null,
       "rationale": "C 37/47 with no gain at $0.032/q (about 7x the cost); removed from the code.",
-      "community": 11,
+      "community": 104,
       "norm_label": "rejected: sonnet 5.5 for analysis answers",
       "id": "docs_decisions_sonnet_analysis_rejected"
     },
@@ -18832,7 +19471,7 @@
       "author": null,
       "contributor": null,
       "rationale": "First attempt crashed when the disk filled (52 filings parsed plus Docker VM growth); DB verified intact (84 filings, 40,344 chunks), partial runs discarded; rerun hit 429s at concurrency 4 x 3 systems so errored rows were re-run at concurrency 2 with a retry loop. No pipeline code changed.",
-      "community": 11,
+      "community": 163,
       "norm_label": "v3 run incident (disk full, api 429 throttling)",
       "id": "docs_decisions_v3_disk_full_incident"
     },
@@ -18846,7 +19485,7 @@
       "author": null,
       "contributor": null,
       "rationale": "Requested: nothing the database does not hold should live in a project folder. 12,212 files (7.8 GB) uploaded, MD5-verified, then deleted locally one by one because disk was at 98%; 28,124 cached replies moved to Redis and read back before deleting. Keys are the strings the database already held (documents.s3_key, pages.image_key), so no row changed.",
-      "community": 4,
+      "community": 101,
       "norm_label": "migration out of data/ into minio and redis",
       "id": "docs_decisions_storage_migration"
     },
@@ -18860,7 +19499,7 @@
       "author": null,
       "contributor": null,
       "rationale": "The filing prompt made the model refuse to describe a non-filing and the refusal was stored; uploads now use a neutral prompt and fall back to title plus sections. The filing prompt is unchanged so corpus descriptions and evals are unaffected.",
-      "community": 4,
+      "community": 169,
       "norm_label": "neutral description prompt for uploads",
       "id": "docs_decisions_upload_neutral_description_prompt"
     },
@@ -18874,7 +19513,7 @@
       "author": null,
       "contributor": null,
       "rationale": "Drafted by an agent (label_source=draft-agent) with figures verified on the listed pages; three alternate pages added where a fact is printed twice. Questions reuse the filings' wording, so they are easier for vector search than FinanceBench. Pending user review.",
-      "community": 11,
+      "community": 101,
       "norm_label": "hand-written question set (20 questions, draft-agent labels)",
       "id": "eval_my_questions"
     },
@@ -18887,7 +19526,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 176,
       "norm_label": "results_fresh.md (fresh split tables)",
       "id": "results_results_fresh"
     },
@@ -18900,7 +19539,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 176,
       "norm_label": "fresh split, a: 50.0% -> 62.5% (v1 -> v2), $0.0011 -> $0.0020",
       "id": "results_results_fresh_a"
     },
@@ -18913,7 +19552,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 176,
       "norm_label": "fresh split, b: 79.2% -> 75.0%, recall@5 62.5% -> 75.0%, $0.0064 -> $0.0036",
       "id": "results_results_fresh_b"
     },
@@ -18926,7 +19565,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 176,
       "norm_label": "fresh split, c: 70.8% -> 83.3%, recall@5 66.7% -> 83.3%, router accuracy 91.7%",
       "id": "results_results_fresh_c"
     },
@@ -18939,7 +19578,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 176,
       "norm_label": "fresh split: c - a = +20.8 pts [+0.0, +41.7]",
       "id": "results_results_fresh_delta_c_vs_a"
     },
@@ -19086,7 +19725,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 160,
       "norm_label": "error_analysis_report.md (report split failures)",
       "id": "results_error_analysis_report"
     },
@@ -19100,7 +19739,7 @@
       "author": null,
       "contributor": null,
       "rationale": "Dominant failure of system A: 23/29 of A-v1's report-half failures and 15/20 of A-v2's.",
-      "community": 11,
+      "community": 160,
       "norm_label": "failure category: retrieval miss (gold page not in reranked chunks)",
       "id": "results_error_analysis_report_retrieval_miss"
     },
@@ -19154,7 +19793,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 160,
       "norm_label": "report miss: verizon quick ratio (evidence not retrieved, gold ~0.54)",
       "id": "results_error_analysis_report_verizon_quick_ratio"
     },
@@ -19167,7 +19806,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 173,
       "norm_label": "results_tune.md (tune split tables)",
       "id": "results_results_tune"
     },
@@ -19180,7 +19819,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 173,
       "norm_label": "tune split, a: 57.4%, $0.0020/q",
       "id": "results_results_tune_a"
     },
@@ -19193,7 +19832,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 173,
       "norm_label": "tune split, b: 76.6%, $0.0039/q",
       "id": "results_results_tune_b"
     },
@@ -19206,7 +19845,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 173,
       "norm_label": "tune split, c: 78.7%, recall@5 85.1%, router accuracy 83.0%, $0.0044/q",
       "id": "results_results_tune_c"
     },
@@ -19219,7 +19858,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 160,
       "norm_label": "results_report.md (report split tables)",
       "id": "results_results_report"
     },
@@ -19232,7 +19871,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 160,
       "norm_label": "report split, a: 38.3% -> 57.4% (v1 -> v2), $0.0012 -> $0.0019",
       "id": "results_results_report_a"
     },
@@ -19245,7 +19884,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 160,
       "norm_label": "report split, a without reranker: 34.0% -> 55.3%",
       "id": "results_results_report_a_norerank"
     },
@@ -19258,7 +19897,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 160,
       "norm_label": "report split, b: 53.2% -> 72.3%, recall@5 61.7% -> 85.1%",
       "id": "results_results_report_b"
     },
@@ -19271,7 +19910,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 160,
       "norm_label": "report split, c: 53.2% -> 85.1%, recall@5 59.6% -> 91.5%, router accuracy 85.1% -> 74.5%",
       "id": "results_results_report_c"
     },
@@ -19284,7 +19923,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 160,
       "norm_label": "report split: c - a = +27.7 pts [+14.9, +40.4]",
       "id": "results_results_report_delta_c_vs_a"
     },
@@ -19297,7 +19936,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 160,
       "norm_label": "report split: c - b = +12.8 pts [+4.3, +23.4]",
       "id": "results_results_report_delta_c_vs_b"
     },
@@ -19310,7 +19949,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 163,
       "norm_label": "results_v3.md (v3 split tables)",
       "id": "results_results_v3"
     },
@@ -19323,7 +19962,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 163,
       "norm_label": "v3 split, a: 34.6% -> 78.8% -> 78.8% (v1 -> v2 -> v3), $0.0013 -> $0.0027",
       "id": "results_results_v3_a"
     },
@@ -19336,7 +19975,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 163,
       "norm_label": "v3 split, b: 55.8% -> 80.8% -> 94.2%, recall@5 92.3%, $0.0048/q",
       "id": "results_results_v3_b"
     },
@@ -19349,7 +19988,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 163,
       "norm_label": "v3 split, c: 55.8% -> 92.3% -> 92.3%, router accuracy 100%, $0.0053/q",
       "id": "results_results_v3_c"
     },
@@ -19362,7 +20001,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 163,
       "norm_label": "v3 split: c - c-v1 = +36.5 pts [+23.1, +50.0]",
       "id": "results_results_v3_delta_c_vs_c_v1"
     },
@@ -19375,7 +20014,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 163,
       "norm_label": "v3 split: b - b-v2 = +13.5 pts [+5.8, +23.1] (7 gains, 0 losses)",
       "id": "results_results_v3_delta_b_vs_b_v2"
     },
@@ -19388,7 +20027,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 11,
+      "community": 163,
       "norm_label": "v3 split: c - c-v2 = 0.0 pts [-5.8, +5.8]",
       "id": "results_results_v3_delta_c_vs_c_v2"
     }
@@ -20803,9 +21442,9 @@
       "source_file": "ui/web/app.js",
       "source_location": "L43",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "ui_web_app_js",
-      "target": "web_app_keepinput",
-      "confidence_score": 1.0
+      "target": "web_app_keepinput"
     },
     {
       "relation": "contains",
@@ -20813,9 +21452,9 @@
       "source_file": "ui/web/app.js",
       "source_location": "L55",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "ui_web_app_js",
-      "target": "web_app_request",
-      "confidence_score": 1.0
+      "target": "web_app_request"
     },
     {
       "relation": "contains",
@@ -21163,9 +21802,9 @@
       "source_file": "ui/web/app.js",
       "source_location": "L449",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "ui_web_app_js",
-      "target": "web_app_showchat",
-      "confidence_score": 1.0
+      "target": "web_app_showchat"
     },
     {
       "relation": "contains",
@@ -21333,9 +21972,9 @@
       "source_file": "ui/web/app.js",
       "source_location": "L679",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "ui_web_app_js",
-      "target": "web_app_readcitation",
-      "confidence_score": 1.0
+      "target": "web_app_readcitation"
     },
     {
       "relation": "contains",
@@ -21633,9 +22272,9 @@
       "source_file": "ui/web/app.js",
       "source_location": "L1005",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "ui_web_app_js",
-      "target": "web_app_pageloaded",
-      "confidence_score": 1.0
+      "target": "web_app_pageloaded"
     },
     {
       "relation": "contains",
@@ -21924,9 +22563,9 @@
       "source_file": "ui/web/app.js",
       "source_location": "L44",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "web_app_keepinput",
-      "target": "web_app",
-      "confidence_score": 1.0
+      "target": "web_app"
     },
     {
       "relation": "calls",
@@ -22342,9 +22981,9 @@
       "source_file": "ui/web/app.js",
       "source_location": "L1008",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "web_app_pageloaded",
-      "target": "web_app",
-      "confidence_score": 1.0
+      "target": "web_app"
     },
     {
       "relation": "calls",
@@ -22672,9 +23311,9 @@
       "source_file": "ui/web/app.js",
       "source_location": "L126",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "web_app_renderchats",
-      "target": "web_app_keepinput",
-      "confidence_score": 1.0
+      "target": "web_app_keepinput"
     },
     {
       "relation": "calls",
@@ -22683,9 +23322,9 @@
       "source_file": "ui/web/app.js",
       "source_location": "L892",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "web_app_renderlibrary",
-      "target": "web_app_keepinput",
-      "confidence_score": 1.0
+      "target": "web_app_keepinput"
     },
     {
       "relation": "calls",
@@ -22694,9 +23333,9 @@
       "source_file": "ui/web/app.js",
       "source_location": "L68",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "web_app_api",
-      "target": "web_app_request",
-      "confidence_score": 1.0
+      "target": "web_app_request"
     },
     {
       "relation": "calls",
@@ -22705,9 +23344,9 @@
       "source_file": "ui/web/app.js",
       "source_location": "L354",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "web_app_ask",
-      "target": "web_app_request",
-      "confidence_score": 1.0
+      "target": "web_app_request"
     },
     {
       "relation": "calls",
@@ -23068,9 +23707,9 @@
       "source_file": "ui/web/app.js",
       "source_location": "L457",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "web_app_showchat",
-      "target": "web_app_renderchats",
-      "confidence_score": 1.0
+      "target": "web_app_renderchats"
     },
     {
       "relation": "calls",
@@ -23189,9 +23828,9 @@
       "source_file": "ui/web/app.js",
       "source_location": "L455",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "web_app_showchat",
-      "target": "web_app_renderscope",
-      "confidence_score": 1.0
+      "target": "web_app_renderscope"
     },
     {
       "relation": "calls",
@@ -23420,9 +24059,9 @@
       "source_file": "ui/web/app.js",
       "source_location": "L456",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "web_app_showchat",
-      "target": "web_app_renderthread",
-      "confidence_score": 1.0
+      "target": "web_app_renderthread"
     },
     {
       "relation": "calls",
@@ -23486,9 +24125,9 @@
       "source_file": "ui/web/app.js",
       "source_location": "L368",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "web_app_ask",
-      "target": "web_app_paintlive",
-      "confidence_score": 1.0
+      "target": "web_app_paintlive"
     },
     {
       "relation": "calls",
@@ -23662,9 +24301,9 @@
       "source_file": "ui/web/app.js",
       "source_location": "L454",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "web_app_showchat",
-      "target": "web_app_closeevidence",
-      "confidence_score": 1.0
+      "target": "web_app_closeevidence"
     },
     {
       "relation": "calls",
@@ -23673,9 +24312,9 @@
       "source_file": "ui/web/app.js",
       "source_location": "L458",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "web_app_showchat",
-      "target": "web_app_closenav",
-      "confidence_score": 1.0
+      "target": "web_app_closenav"
     },
     {
       "relation": "calls",
@@ -23684,9 +24323,9 @@
       "source_file": "ui/web/app.js",
       "source_location": "L463",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "web_app_newchat",
-      "target": "web_app_showchat",
-      "confidence_score": 1.0
+      "target": "web_app_showchat"
     },
     {
       "relation": "calls",
@@ -23695,9 +24334,9 @@
       "source_file": "ui/web/app.js",
       "source_location": "L473",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "web_app_openchat",
-      "target": "web_app_showchat",
-      "confidence_score": 1.0
+      "target": "web_app_showchat"
     },
     {
       "relation": "calls",
@@ -23970,9 +24609,9 @@
       "source_file": "ui/web/app.js",
       "source_location": "L682",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "web_app_readcitation",
-      "target": "web_app_markactive",
-      "confidence_score": 1.0
+      "target": "web_app_markactive"
     },
     {
       "relation": "calls",
@@ -24014,9 +24653,9 @@
       "source_file": "ui/web/app.js",
       "source_location": "L674",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "web_app_showcitation",
-      "target": "web_app_readcitation",
-      "confidence_score": 1.0
+      "target": "web_app_readcitation"
     },
     {
       "relation": "calls",
@@ -24036,9 +24675,9 @@
       "source_file": "ui/web/app.js",
       "source_location": "L681",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "web_app_readcitation",
-      "target": "web_app_openreader",
-      "confidence_score": 1.0
+      "target": "web_app_openreader"
     },
     {
       "relation": "calls",
@@ -24311,9 +24950,9 @@
       "source_file": "ui/web/app.js",
       "source_location": "L1010",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "web_app_pageloaded",
-      "target": "web_app_scrolltotarget",
-      "confidence_score": 1.0
+      "target": "web_app_scrolltotarget"
     },
     {
       "relation": "calls",
@@ -28362,9 +29001,9 @@
       "source_file": "tests/test_web.py",
       "source_location": "L63",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "tests_test_web_rationale_63",
-      "target": "tests_test_web_test_the_page_loads_nothing_from_outside",
-      "confidence_score": 1.0
+      "target": "tests_test_web_test_the_page_loads_nothing_from_outside"
     },
     {
       "relation": "rationale_for",
@@ -28423,9 +29062,9 @@
       "source_file": "tests/test_web.py",
       "source_location": "L80",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "tests_test_web_rationale_80",
-      "target": "tests_test_web_templates",
-      "confidence_score": 1.0
+      "target": "tests_test_web_templates"
     },
     {
       "relation": "rationale_for",
@@ -28473,9 +29112,9 @@
       "source_file": "tests/test_web.py",
       "source_location": "L133",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "tests_test_web_rationale_133",
-      "target": "tests_test_web_test_untrusted_text_is_never_inserted_unescaped",
-      "confidence_score": 1.0
+      "target": "tests_test_web_test_untrusted_text_is_never_inserted_unescaped"
     },
     {
       "relation": "rationale_for",
@@ -42064,6 +42703,17 @@
       "target": "other_pdfs_results_round"
     },
     {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "eval/faculty_docs/tally.py",
+      "source_location": "L51",
+      "weight": 1.0,
+      "source": "faculty_docs_tally_main",
+      "target": "other_pdfs_results_round"
+    },
+    {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "eval/other_pdfs/results.json",
@@ -49252,6 +49902,779 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/tally.py",
+      "source_location": "L14",
+      "weight": 1.0,
+      "source": "eval_faculty_docs_tally_py",
+      "target": "faculty_docs_tally_score",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/tally.py",
+      "source_location": "L24",
+      "weight": 1.0,
+      "source": "eval_faculty_docs_tally_py",
+      "target": "faculty_docs_tally_category",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/tally.py",
+      "source_location": "L30",
+      "weight": 1.0,
+      "source": "eval_faculty_docs_tally_py",
+      "target": "faculty_docs_tally_main",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/tally.py",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "faculty_docs_tally_rationale_1",
+      "target": "eval_faculty_docs_tally_py",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/tally.py",
+      "source_location": "L18",
+      "weight": 1.0,
+      "source": "faculty_docs_tally_score",
+      "target": "faculty_docs_tally_score_add",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/tally.py",
+      "source_location": "L41",
+      "weight": 1.0,
+      "source": "faculty_docs_tally_main",
+      "target": "faculty_docs_tally_score",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/tally.py",
+      "source_location": "L40",
+      "weight": 1.0,
+      "source": "faculty_docs_tally_main",
+      "target": "faculty_docs_tally_score_add",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/tally.py",
+      "source_location": "L39",
+      "weight": 1.0,
+      "source": "faculty_docs_tally_main",
+      "target": "faculty_docs_tally_category",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "eval_faculty_docs_results_json",
+      "target": "faculty_docs_results_by_category",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L98",
+      "weight": 1.0,
+      "source": "eval_faculty_docs_results_json",
+      "target": "faculty_docs_results_total",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L102",
+      "weight": 1.0,
+      "source": "eval_faculty_docs_results_json",
+      "target": "faculty_docs_results_paths",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L107",
+      "weight": 1.0,
+      "source": "eval_faculty_docs_results_json",
+      "target": "faculty_docs_results_answer_cost_usd",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L108",
+      "weight": 1.0,
+      "source": "eval_faculty_docs_results_json",
+      "target": "faculty_docs_results_judge_failures",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L109",
+      "weight": 1.0,
+      "source": "eval_faculty_docs_results_json",
+      "target": "faculty_docs_results_misses",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_category",
+      "target": "faculty_docs_results_by_category_academic_administration",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L37",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_category",
+      "target": "faculty_docs_results_by_category_evaluation_accreditation",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L67",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_category",
+      "target": "faculty_docs_results_by_category_research_funding",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_category_academic_administration",
+      "target": "faculty_docs_results_academic_administration_total",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L8",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_category_academic_administration",
+      "target": "faculty_docs_results_academic_administration_by_type",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L18",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_category_academic_administration",
+      "target": "faculty_docs_results_academic_administration_by_document",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "faculty_docs_results_academic_administration_total",
+      "target": "faculty_docs_results_total_right",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "faculty_docs_results_academic_administration_total",
+      "target": "faculty_docs_results_total_asked",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L39",
+      "weight": 1.0,
+      "source": "faculty_docs_results_evaluation_accreditation_total",
+      "target": "faculty_docs_results_total_right",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L69",
+      "weight": 1.0,
+      "source": "faculty_docs_results_research_funding_total",
+      "target": "faculty_docs_results_total_right",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L99",
+      "weight": 1.0,
+      "source": "faculty_docs_results_total",
+      "target": "faculty_docs_results_total_right",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L40",
+      "weight": 1.0,
+      "source": "faculty_docs_results_evaluation_accreditation_total",
+      "target": "faculty_docs_results_total_asked",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L70",
+      "weight": 1.0,
+      "source": "faculty_docs_results_research_funding_total",
+      "target": "faculty_docs_results_total_asked",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L100",
+      "weight": 1.0,
+      "source": "faculty_docs_results_total",
+      "target": "faculty_docs_results_total_asked",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L9",
+      "weight": 1.0,
+      "source": "faculty_docs_results_academic_administration_by_type",
+      "target": "faculty_docs_results_by_type_reasoning",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L13",
+      "weight": 1.0,
+      "source": "faculty_docs_results_academic_administration_by_type",
+      "target": "faculty_docs_results_by_type_semantic",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L78",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_type_reasoning",
+      "target": "faculty_docs_results_reasoning_right",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L79",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_type_reasoning",
+      "target": "faculty_docs_results_reasoning_asked",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L47",
+      "weight": 1.0,
+      "source": "faculty_docs_results_evaluation_accreditation_by_type",
+      "target": "faculty_docs_results_by_type_reasoning",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L77",
+      "weight": 1.0,
+      "source": "faculty_docs_results_research_funding_by_type",
+      "target": "faculty_docs_results_by_type_reasoning",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L74",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_type_semantic",
+      "target": "faculty_docs_results_semantic_right",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L75",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_type_semantic",
+      "target": "faculty_docs_results_semantic_asked",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L43",
+      "weight": 1.0,
+      "source": "faculty_docs_results_evaluation_accreditation_by_type",
+      "target": "faculty_docs_results_by_type_semantic",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L73",
+      "weight": 1.0,
+      "source": "faculty_docs_results_research_funding_by_type",
+      "target": "faculty_docs_results_by_type_semantic",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L19",
+      "weight": 1.0,
+      "source": "faculty_docs_results_academic_administration_by_document",
+      "target": "faculty_docs_results_by_document_iit_ism_statutes_updated_to_december_2024",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L23",
+      "weight": 1.0,
+      "source": "faculty_docs_results_academic_administration_by_document",
+      "target": "faculty_docs_results_by_document_iit_ism_ph_d_manual_2022_23",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L27",
+      "weight": 1.0,
+      "source": "faculty_docs_results_academic_administration_by_document",
+      "target": "faculty_docs_results_by_document_iit_ism_ug_manual_procedures_and_requirements",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L31",
+      "weight": 1.0,
+      "source": "faculty_docs_results_academic_administration_by_document",
+      "target": "faculty_docs_results_by_document_iit_ism_faculty_handbook",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L20",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_document_iit_ism_statutes_updated_to_december_2024",
+      "target": "faculty_docs_results_iit_ism_statutes_updated_to_december_2024_right",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L21",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_document_iit_ism_statutes_updated_to_december_2024",
+      "target": "faculty_docs_results_iit_ism_statutes_updated_to_december_2024_asked",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L24",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_document_iit_ism_ph_d_manual_2022_23",
+      "target": "faculty_docs_results_iit_ism_ph_d_manual_2022_23_right",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L25",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_document_iit_ism_ph_d_manual_2022_23",
+      "target": "faculty_docs_results_iit_ism_ph_d_manual_2022_23_asked",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L28",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_document_iit_ism_ug_manual_procedures_and_requirements",
+      "target": "faculty_docs_results_iit_ism_ug_manual_procedures_and_requirements_right",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L29",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_document_iit_ism_ug_manual_procedures_and_requirements",
+      "target": "faculty_docs_results_iit_ism_ug_manual_procedures_and_requirements_asked",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L32",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_document_iit_ism_faculty_handbook",
+      "target": "faculty_docs_results_iit_ism_faculty_handbook_right",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L33",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_document_iit_ism_faculty_handbook",
+      "target": "faculty_docs_results_iit_ism_faculty_handbook_asked",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L38",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_category_evaluation_accreditation",
+      "target": "faculty_docs_results_evaluation_accreditation_total",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L42",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_category_evaluation_accreditation",
+      "target": "faculty_docs_results_evaluation_accreditation_by_type",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L52",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_category_evaluation_accreditation",
+      "target": "faculty_docs_results_evaluation_accreditation_by_document",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L53",
+      "weight": 1.0,
+      "source": "faculty_docs_results_evaluation_accreditation_by_document",
+      "target": "faculty_docs_results_by_document_naac_simplified_university_manual_draft_2023",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L57",
+      "weight": 1.0,
+      "source": "faculty_docs_results_evaluation_accreditation_by_document",
+      "target": "faculty_docs_results_by_document_nba_self_assessment_report_format_ug_engineering_tier_i_gapc_v4_0",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L61",
+      "weight": 1.0,
+      "source": "faculty_docs_results_evaluation_accreditation_by_document",
+      "target": "faculty_docs_results_by_document_iit_ism_nirf_2025_data_submitted_engineering",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L54",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_document_naac_simplified_university_manual_draft_2023",
+      "target": "faculty_docs_results_naac_simplified_university_manual_draft_2023_right",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L55",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_document_naac_simplified_university_manual_draft_2023",
+      "target": "faculty_docs_results_naac_simplified_university_manual_draft_2023_asked",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L58",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_document_nba_self_assessment_report_format_ug_engineering_tier_i_gapc_v4_0",
+      "target": "faculty_docs_results_nba_self_assessment_report_format_ug_engineering_tier_i_gapc_v4_0_right",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L59",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_document_nba_self_assessment_report_format_ug_engineering_tier_i_gapc_v4_0",
+      "target": "faculty_docs_results_nba_self_assessment_report_format_ug_engineering_tier_i_gapc_v4_0_asked",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L62",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_document_iit_ism_nirf_2025_data_submitted_engineering",
+      "target": "faculty_docs_results_iit_ism_nirf_2025_data_submitted_engineering_right",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L63",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_document_iit_ism_nirf_2025_data_submitted_engineering",
+      "target": "faculty_docs_results_iit_ism_nirf_2025_data_submitted_engineering_asked",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L68",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_category_research_funding",
+      "target": "faculty_docs_results_research_funding_total",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L72",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_category_research_funding",
+      "target": "faculty_docs_results_research_funding_by_type",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L82",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_category_research_funding",
+      "target": "faculty_docs_results_research_funding_by_document",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L83",
+      "weight": 1.0,
+      "source": "faculty_docs_results_research_funding_by_document",
+      "target": "faculty_docs_results_by_document_dst_inspire_faculty_fellowship_call_for_applications_2025",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L87",
+      "weight": 1.0,
+      "source": "faculty_docs_results_research_funding_by_document",
+      "target": "faculty_docs_results_by_document_dbt_ramalingaswami_re_entry_fellowship_guidelines_2024_25",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L91",
+      "weight": 1.0,
+      "source": "faculty_docs_results_research_funding_by_document",
+      "target": "faculty_docs_results_by_document_dst_inspire_faculty_fellowship_post_offer_guidelines_2025",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L84",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_document_dst_inspire_faculty_fellowship_call_for_applications_2025",
+      "target": "faculty_docs_results_dst_inspire_faculty_fellowship_call_for_applications_2025_right",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L85",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_document_dst_inspire_faculty_fellowship_call_for_applications_2025",
+      "target": "faculty_docs_results_dst_inspire_faculty_fellowship_call_for_applications_2025_asked",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L88",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_document_dbt_ramalingaswami_re_entry_fellowship_guidelines_2024_25",
+      "target": "faculty_docs_results_dbt_ramalingaswami_re_entry_fellowship_guidelines_2024_25_right",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L89",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_document_dbt_ramalingaswami_re_entry_fellowship_guidelines_2024_25",
+      "target": "faculty_docs_results_dbt_ramalingaswami_re_entry_fellowship_guidelines_2024_25_asked",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L92",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_document_dst_inspire_faculty_fellowship_post_offer_guidelines_2025",
+      "target": "faculty_docs_results_dst_inspire_faculty_fellowship_post_offer_guidelines_2025_right",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L93",
+      "weight": 1.0,
+      "source": "faculty_docs_results_by_document_dst_inspire_faculty_fellowship_post_offer_guidelines_2025",
+      "target": "faculty_docs_results_dst_inspire_faculty_fellowship_post_offer_guidelines_2025_asked",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L103",
+      "weight": 1.0,
+      "source": "faculty_docs_results_paths",
+      "target": "faculty_docs_results_paths_fast",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L104",
+      "weight": 1.0,
+      "source": "faculty_docs_results_paths",
+      "target": "faculty_docs_results_paths_deep",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/results.json",
+      "source_location": "L105",
+      "weight": 1.0,
+      "source": "faculty_docs_results_paths",
+      "target": "faculty_docs_results_paths_fast_deep",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
       "source_file": "data/cache/llm/d0/d043913f206e0fc35cb4b82644726e4131c11c1dded09194361e26820368a550.json",
       "source_location": "L1",
       "weight": 1.0,
@@ -50358,6 +51781,36 @@
       "confidence_score": 1.0,
       "source": "results_results_v3_results_v3_split",
       "target": "results_results_v3_paired_bootstrap_95_ci_10_000_resamples"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/README.md",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "eval_faculty_docs_readme_md",
+      "target": "faculty_docs_readme_faculty_documents_administration_evaluation_and_funding_7_november_2026",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/README.md",
+      "source_location": "L19",
+      "weight": 1.0,
+      "source": "faculty_docs_readme_faculty_documents_administration_evaluation_and_funding_7_november_2026",
+      "target": "faculty_docs_readme_the_three_misses_read_by_hand",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eval/faculty_docs/README.md",
+      "source_location": "L29",
+      "weight": 1.0,
+      "source": "faculty_docs_readme_faculty_documents_administration_evaluation_and_funding_7_november_2026",
+      "target": "faculty_docs_readme_caveats",
+      "confidence_score": 1.0
     },
     {
       "relation": "rationale_for",
@@ -53656,5 +55109,5 @@
       "source_file": "eval/results/results_v3.md"
     }
   ],
-  "built_at_commit": "8e492d8d13d53d31a7a71e9874cd6762c97b8a1b"
+  "built_at_commit": "b2c64be212d3177380d082bc3d8e1dd093b8ec4b"
 }

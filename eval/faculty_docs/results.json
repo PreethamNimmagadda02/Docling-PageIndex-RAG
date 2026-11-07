@@ -1,0 +1,135 @@
+{
+ "by_category": {
+  "Academic administration": {
+   "total": {
+    "right": 18,
+    "asked": 19
+   },
+   "by_type": {
+    "reasoning": {
+     "right": 8,
+     "asked": 8
+    },
+    "semantic": {
+     "right": 10,
+     "asked": 11
+    }
+   },
+   "by_document": {
+    "IIT (ISM) Statutes, updated to December 2024": {
+     "right": 5,
+     "asked": 5
+    },
+    "IIT (ISM) Ph.D. Manual 2022-23": {
+     "right": 5,
+     "asked": 5
+    },
+    "IIT (ISM) UG Manual, procedures and requirements": {
+     "right": 4,
+     "asked": 4
+    },
+    "IIT (ISM) Faculty Handbook": {
+     "right": 4,
+     "asked": 5
+    }
+   }
+  },
+  "Evaluation & accreditation": {
+   "total": {
+    "right": 14,
+    "asked": 15
+   },
+   "by_type": {
+    "semantic": {
+     "right": 8,
+     "asked": 9
+    },
+    "reasoning": {
+     "right": 6,
+     "asked": 6
+    }
+   },
+   "by_document": {
+    "NAAC Simplified University Manual (draft, 2023)": {
+     "right": 5,
+     "asked": 5
+    },
+    "NBA Self-Assessment Report format, UG Engineering Tier I (GAPC v4.0)": {
+     "right": 5,
+     "asked": 5
+    },
+    "IIT (ISM) NIRF 2025 data submitted, Engineering": {
+     "right": 4,
+     "asked": 5
+    }
+   }
+  },
+  "Research funding": {
+   "total": {
+    "right": 14,
+    "asked": 15
+   },
+   "by_type": {
+    "semantic": {
+     "right": 9,
+     "asked": 9
+    },
+    "reasoning": {
+     "right": 5,
+     "asked": 6
+    }
+   },
+   "by_document": {
+    "DST INSPIRE Faculty Fellowship call for applications 2025": {
+     "right": 5,
+     "asked": 5
+    },
+    "DBT Ramalingaswami Re-entry Fellowship guidelines 2024-25": {
+     "right": 5,
+     "asked": 5
+    },
+    "DST INSPIRE Faculty Fellowship post-offer guidelines (2025)": {
+     "right": 4,
+     "asked": 5
+    }
+   }
+  }
+ },
+ "total": {
+  "right": 46,
+  "asked": 49
+ },
+ "paths": {
+  "fast": 36,
+  "deep": 12,
+  "fast->deep": 1
+ },
+ "answer_cost_usd": 0.1174,
+ "judge_failures": 0,
+ "misses": [
+  {
+   "category": "Evaluation & accreditation",
+   "title": "IIT (ISM) NIRF 2025 data submitted, Engineering",
+   "question": "In the IIT (ISM) faculty listing, which faculty member with the Professor designation has the longest recorded experience, and how many months is it?",
+   "gold": "Among the Professors listed on the shown faculty pages, Ram Madhab Bhattacharjee and Akhilendra K Pathak both have 484 months; the Adhoc professor Tarkeshwar Kumar has 472.",
+   "answer": "Among the Professors in the visible rows, **Ram Madhab Bhattacharjee has the longest recorded experience, at 484 months.** <cite doc=\"IIT_ISM_NIRF_2025_data_submitted_Engineering\" page=\"8\" block=\"#/tables/17\"/> lists him as Srno 122, age 63, Professor, Male, Ph.D, with 484 experience months, currently working with the institution, joined 01-07-2013.\n\nThe next-highest Professors in the visible rows are Jaminii Kanta Pattanayak at 475 months <cite doc=\"IIT_ISM_NIRF_2025_data_submitted_Engineering\" page=\"7\" block=\"#/tables/16\"/> and Subodh Kumar Maiti at 452 months <cite doc=\"IIT_ISM_NIRF_2025_data_submitted_Engineering\" page=\"11\" block=\"#/tables/20\"/>. I checked the other visible Professor rows, and none exceeds 484.\n\nCaveats:\n- The evidence is incomplete. Srno 25–50 (page 4 to page 6) and 155–179 (page 9 to page 11) are not included, and nothing after Srno 205 is shown. The answer covers only the rows provided.\n- The \"Experience (In Months)\" column is the figure I used. The joining date (2013) does not match 484 months of experience, so the recorded experience may include service before joining the institution. I have not verified this.",
+   "judge_reason": "The gold answer says Ram Madhab Bhattacharjee and Akhilendra K Pathak tie at 484 months, but the candidate names only Ram Madhab Bhattacharjee as the longest and never mentions Pathak, so the tie is missed."
+  },
+  {
+   "category": "Academic administration",
+   "title": "IIT (ISM) Faculty Handbook",
+   "question": "Why must the person who conducts the annual physical stock verification at IIT (ISM) Dhanbad not be the store holding authority, and who is called the Physical Verification Officer?",
+   "gold": "The stated rule is that verification should not be entrusted to the store holding authority (to keep it independent). The team's in-charge or senior-most official is called the Physical Verification Officer.",
+   "answer": "The handbook names the in-charge of the verification team as the Physical Verification Officer and bars the store holding authority from doing the verification, but it does not give a reason for that rule.\n\nThe rule and the title are both in the same passage: \"The officer attached to the team will be known as verifier and in-charge of the team or senior most official will be called Physical Verification Officer. It is essential that the annual physical verification is completed by the 31st July of every year. Physical verification should not be entrusted to a person who is the store holding authority.\" <cite doc=\"IIT_ISM_Faculty_Handbook\" page=\"69\" block=\"#/texts/799\"/>\n\nThe Physical Verification Officer's duties include preparing the stock verification sheets for items with discrepancies <cite doc=\"IIT_ISM_Faculty_Handbook\" page=\"69\" block=\"#/texts/801\"/> and ensuring that registers are properly maintained <cite doc=\"IIT_ISM_Faculty_Handbook\" page=\"70\" block=\"#/texts/809\"/>. The certificate of verification results is recorded under the dated signature of the Physical Verification Officer <cite doc=\"IIT_ISM_Faculty_Handbook\" page=\"70\" block=\"#/texts/810\"/>.\n\nThe evidence does not state why the store holding authority must be excluded. The document does show that the stock holding authority is the party whose stock is being checked. The verification is conducted in the presence of the officer responsible for the stores or a person deputed by him <cite doc=\"IIT_ISM_Faculty_Handbook\" page=\"69\" block=\"#/texts/798\"/>, and the stock holding authority must provide an explanation for any differences on the verification sheet <cite doc=\"IIT_ISM_Faculty_Handbook\" page=\"80\" block=\"#/tables/20\"/>. Any reading of this as the purpose of the separation would be my inference, not something the handbook says.",
+   "judge_reason": "The candidate correctly identifies the Physical Verification Officer and the rule, but says the document gives no reason for the rule, whereas the gold answer treats the independence rationale as the main point; this is a 'document does not say' response."
+  },
+  {
+   "category": "Research funding",
+   "title": "DST INSPIRE Faculty Fellowship post-offer guidelines (2025)",
+   "question": "A selected INSPIRE Faculty candidate has not yet been awarded the Ph.D. and submits the certificate after 2 months. Roughly how long does the candidate have to join the host institution after the Offer Letter, and does the 2 months count against the joining time?",
+   "gold": "The Offer Letter has 3 months' validity, issued upon certificate submission. The 2 months taken to submit the certificate count towards the joining time allowed.",
+   "answer": "**Yes: the 2 months counts against the joining time, which leaves roughly 1 of the nominal 3 months to join.**\n\nThe standard window is 3 months. Selected candidates must avail the Fellowship within 3 months of the Offer Letter's issue, or the offer may be forfeited <cite doc=\"DST_INSPIRE_Faculty_Fellowship_post_offer_guidelines_2025\" page=\"4\" block=\"#/texts/39\"/>.\n\nFor a candidate who has not yet been awarded the Ph.D., the process is different. The candidate receives an intimation to submit the Ph.D. certificate within 3 months to avoid forfeiture. After submission, the Offer Letter is issued through the web portal with 3 months' validity to undertake the fellowship at the chosen Host Institution <cite doc=\"DST_INSPIRE_Faculty_Fellowship_post_offer_guidelines_2025\" page=\"4\" block=\"#/texts/40\"/>.\n\nThe time taken to submit the certificate is counted toward the joining window. The document states that \"time taken to submit Ph.D. Degree Certificate will be counted towards the time duration given for joining the host institution,\" and advises fellows not to delay submission <cite doc=\"DST_INSPIRE_Faculty_Fellowship_post_offer_guidelines_2025\" page=\"4\" block=\"#/texts/41\"/>.\n\nApplying this to your scenario: the 2 months of submission time is charged against the joining period. That leaves about 1 month to join (3 − 2 = 1).\n\nCaveat: the evidence does not state explicitly whether the 3-month validity of the post-submission Offer Letter is reduced by the 2 months, or whether the 2 months is measured from the original 3-month intimation. The reading above follows the clause that submission time counts toward the joining duration. Confirm the exact start date on the INSPIRE portal or with DST.",
+   "judge_reason": "The candidate concludes only about 1 month remains to join (3 − 2), whereas the gold answer says the Offer Letter has 3 months' validity and the 2 months count toward the joining time, and the candidate also hedges that the evidence does not clearly state how the time is counted."
+  }
+ ]
+}
