@@ -450,18 +450,29 @@ function showChat(id, messages = [], pinned = []) {
   state.convId = id;
   state.messages = messages;
   state.pinned = pinned;
+  state.lastPinned = new Set(pinned);
   state.failed.clear();
-  closeEvidence();
+  hidePeek();         // nothing about the previous chat's sources stays on screen:
+  closeEvidence();    // the loupe,
+  closeReader();      // the document reader beside the chat (its highlight belongs to the old answers)
   renderScope();
   renderThread();
   renderChats();
   closeNav();
 }
 
+/** A fresh start: no messages, pins, open sources or half-typed question, and the search mode the user chose
+ *  (an opened chat may have switched it for itself without saving that). */
 function newChat() {
   if (state.busy) stopAnswer(true);
-  showChat(newId());   // a new chat starts with no documents pinned
-  $("#question").focus();
+  setSystem(store.get("folio.system") || "C", false);
+  showChat(newId());
+  const q = $("#question");
+  q.value = "";
+  autosize();
+  syncSend();
+  thread().scrollTop = 0;
+  q.focus();
 }
 
 async function openChat(id) {
