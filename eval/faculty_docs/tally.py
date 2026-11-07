@@ -1,4 +1,4 @@
-"""Folio's accuracy on the faculty-category documents (administration, evaluation, funding), from the graded runs.
+"""CtrlAsk's accuracy on the faculty-category documents (administration, evaluation, funding), from the graded runs.
 
     python eval/faculty_docs/tally.py      # reads sources.json, questions.jsonl, runs/C.judged.jsonl; writes results.json
 """

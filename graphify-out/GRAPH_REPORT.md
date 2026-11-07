@@ -1,7 +1,7 @@
 # Graph Report - Docling-PageIndex-RAG  (2026-11-07)
 
 ## Corpus Check
-- 100 files · ~98,209 words
+- 100 files · ~98,270 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b2c64be2`
+- Built from commit: `88beeac5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -257,8 +257,8 @@ Cohesion: 0.09
 Nodes (37): docling_to_pageindex(), nest_numbered(), page_map(), DoclingDocument -> PageIndex-format tree, block-tagged page text, block boxes, i, Within any sibling list holding at least two 'Item N.' (then 'Note N') headings,, Item ref -> page, from the page Docling records for each item (the previous item, Tree, block-tagged page text, block boxes and an item->node map from one Docling, Tree, block-tagged page text, block boxes and an item->node map from one Docling (+29 more)
 
 ### Community 9 - "Eval Judge"
-Cohesion: 0.2
-Nodes (17): Ruling: Anthropic SDK instead of LiteLLM, bge-reranker (fuse 60 -> rerank to 12), Chunk backup on system C's deep path, Claude Haiku 5.5 (router, selection, answers), Deep path (top-3 document shortlist + parallel tree-search agents), Docling + PageIndex RAG over long financial PDFs, Document selection (Haiku catalog match), Evidence gate (escalate weak fast answers) (+9 more)
+Cohesion: 0.14
+Nodes (22): Ruling: Anthropic SDK instead of LiteLLM, Ponytail cleanup pass (2026-11-02), Neutral description prompt for uploads, Adapter with one shared ID space, Block-level citations with bounding-box highlight, Claude Haiku 5.5 (router, selection, answers), RAG_CORPUS scopes (core 20, fresh 32, all 84 filings), Deep path (top-3 document shortlist + parallel tree-search agents) (+14 more)
 
 ### Community 10 - "Error Analysis and Charts"
 Cohesion: 0.13
@@ -293,8 +293,8 @@ Cohesion: 0.27
 Nodes (11): by_doc(), ci(), cited_gold(), pct(), Metrics of the bank benchmark from the judged runs.      python analyze_bank.py, (any gold page retrieved, in the first 5 retrieved, all gold pages retrieved) fo, 95% interval of stat(list of rows) resampling documents., retrieved_gold() (+3 more)
 
 ### Community 18 - "Community 18"
-Cohesion: 0.08
-Nodes (35): clean_title(), delete_document(), delete_index(), delete_upload(), is_upload_id(), list_ready(), User-uploaded PDFs: validation, status files, the indexing job and cleanup.  An, Remove an uploaded document completely: database rows, PDF, parsed JSON, page im (+27 more)
+Cohesion: 0.09
+Nodes (31): delete_document(), delete_index(), delete_upload(), is_upload_id(), list_ready(), User-uploaded PDFs: validation, status files, the indexing job and cleanup.  An, Remove an uploaded document completely: database rows, PDF, parsed JSON, page im, Remove the document's rows and derived objects (parsed JSON, page images); keeps (+23 more)
 
 ### Community 19 - "Community 19"
 Cohesion: 0.16
@@ -358,7 +358,7 @@ Nodes (25): A, B, C, decline, right, finance, health & forms, legal & government
 
 ### Community 34 - "Package Marker"
 Cohesion: 0.15
-Nodes (13): lookup, multi, xlang, A, B, C, A, B (+5 more)
+Nodes (13): lookup, para, xlang, A, B, C, A, B (+5 more)
 
 ### Community 57 - "Community 57"
 Cohesion: 0.25
@@ -513,8 +513,8 @@ Cohesion: 0.22
 Nodes (10): build_converter(), parse_all(), parse_one(), Parse one PDF with Docling (settings from the spec) -> parsed JSON + page images, has_text_layer(), False for a scanned PDF: OCR is off, so a page without a text layer would index, False for a scanned PDF: OCR is off, so a page without a text layer would index, False for a scanned PDF: OCR is off, so a page without a text layer would index (+2 more)
 
 ### Community 101 - "Community 101"
-Cohesion: 0.19
-Nodes (13): docker-compose.yml (local service stack), db service (pgvector/pgvector:pg17, host port 5433), minio service (S3 :9100, console :9101), redis service (AOF, noeviction, host port 6380), docs/decisions.md (build decisions and review outcomes), Migration out of data/ into MinIO and Redis, Hand-written question set (20 questions, draft-agent labels), README.md (project overview, results, layout) (+5 more)
+Cohesion: 0.17
+Nodes (15): docker-compose.yml (local service stack), db service (pgvector/pgvector:pg17, host port 5433), minio service (S3 :9100, console :9101), redis service (AOF, noeviction, host port 6380), Migration out of data/ into MinIO and Redis, git_commit(), main(), Run one system over a split; one JSONL row per question (resumable).      python (+7 more)
 
 ### Community 102 - "Community 102"
 Cohesion: 0.12
@@ -525,8 +525,8 @@ Cohesion: 0.18
 Nodes (11): accuracy_pct, cost_per_question_usd, n, share_pct, accuracy_pct, cost_per_question_usd, n, share_pct (+3 more)
 
 ### Community 104 - "Community 104"
-Cohesion: 0.22
-Nodes (12): Final review (opus reviewer: 0 Critical, 5 Important, 16 Minor), Rejected: Sonnet 5.5 for analysis answers, Ruling: drop_block for preserved-thinking 400s, git_commit(), main(), Run one system over a split; one JSONL row per question (resumable).      python, run(), run_name() (+4 more)
+Cohesion: 0.33
+Nodes (7): Final review (opus reviewer: 0 Critical, 5 Important, 16 Minor), Rejected: Sonnet 5.5 for analysis answers, Ruling: drop_block for preserved-thinking 400s, Claude Sonnet 5.5 (judge), Evaluation protocol (tune, freeze, report once), LLM judge (Claude Sonnet 5.5), Tree-search agent (get_document_structure, get_page_content)
 
 ### Community 105 - "Community 105"
 Cohesion: 0.29
@@ -761,8 +761,8 @@ Cohesion: 0.5
 Nodes (4): A, B, C, hard
 
 ### Community 163 - "Community 163"
-Cohesion: 0.4
-Nodes (11): v3 run incident (disk full, API 429 throttling), v3 held-out split (52 filings, 52 questions), v1 (frozen at 53682d7), v3 (frozen at 656aafe), results_v3.md (v3 split tables), v3 split, A: 34.6% -> 78.8% -> 78.8% (v1 -> v2 -> v3), $0.0013 -> $0.0027, v3 split, B: 55.8% -> 80.8% -> 94.2%, recall@5 92.3%, $0.0048/q, v3 split, C: 55.8% -> 92.3% -> 92.3%, router accuracy 100%, $0.0053/q (+3 more)
+Cohesion: 0.29
+Nodes (16): v3 run incident (disk full, API 429 throttling), bge-reranker (fuse 60 -> rerank to 12), Chunk backup on system C's deep path, Primary financial statements injected into deep-path context, v3 held-out split (52 filings, 52 questions), v2 regressions (latency, router accuracy, A cost), v1 (frozen at 53682d7), v2 (frozen at e9c4f08) (+8 more)
 
 ### Community 164 - "Community 164"
 Cohesion: 0.2
@@ -781,8 +781,8 @@ Cohesion: 0.2
 Nodes (10): IIT (ISM) NIRF 2025 data submitted, Engineering, NAAC Simplified University Manual (draft, 2023), NBA Self-Assessment Report format, UG Engineering Tier I (GAPC v4.0), by_document, asked, right, asked, right (+2 more)
 
 ### Community 169 - "Community 169"
-Cohesion: 0.31
-Nodes (9): Ponytail cleanup pass (2026-11-02), Neutral description prompt for uploads, Adapter with one shared ID space, Block-level citations with bounding-box highlight, Docling parsing (once per filing), FastAPI service (/chat SSE, /page, /documents, /upload), Hybrid search (pgvector HNSW + full-text, RRF fusion, top 60), PDF upload and background indexing (+1 more)
+Cohesion: 0.5
+Nodes (4): clean_title(), Display title from the uploaded file name (never used as a path)., Display title from the uploaded file name (never used as a path)., Display title from the uploaded file name (never used as a path).
 
 ### Community 170 - "Community 170"
 Cohesion: 0.33
@@ -797,12 +797,12 @@ Cohesion: 0.25
 Nodes (7): answer_cost_usd, judge_failures, misses, paths, deep, fast, fast->deep
 
 ### Community 173 - "Community 173"
-Cohesion: 0.32
-Nodes (8): RAG_CORPUS scopes (core 20, fresh 32, all 84 filings), FinanceBench filings and questions, Tune split (47 questions), Upload isolation via doc_filter, results_tune.md (tune split tables), tune split, A: 57.4%, $0.0020/q, tune split, B: 76.6%, $0.0039/q, tune split, C: 78.7%, recall@5 85.1%, router accuracy 83.0%, $0.0044/q
+Cohesion: 0.27
+Nodes (10): docs/decisions.md (build decisions and review outcomes), Hand-written question set (20 questions, draft-agent labels), README.md (project overview, results, layout), FinanceBench filings and questions, Pilot caveat (wide intervals, disagreeing golds, unchecked judge), Tune split (47 questions), results_tune.md (tune split tables), tune split, A: 57.4%, $0.0020/q (+2 more)
 
 ### Community 174 - "Community 174"
 Cohesion: 0.53
-Nodes (4): Category, main(), Folio's accuracy on the faculty-category documents (administration, evaluation,, Score
+Nodes (4): Category, main(), CtrlAsk's accuracy on the faculty-category documents (administration, evaluation, Score
 
 ### Community 175 - "Community 175"
 Cohesion: 0.53
@@ -838,7 +838,7 @@ Nodes (3): Caveats, Faculty documents: administration, evaluation and funding (7
 
 ### Community 183 - "Community 183"
 Cohesion: 0.5
-Nodes (4): para, A, B, C
+Nodes (4): multi, A, B, C
 
 ### Community 184 - "Community 184"
 Cohesion: 0.33

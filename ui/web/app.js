@@ -1,4 +1,4 @@
-// Folio: the web app over the RAG API (same origin). Chat with streamed, cited answers; the loupe shows each cited
+// CtrlAsk: the web app over the RAG API (same origin). Chat with streamed, cited answers; the loupe shows each cited
 // block on its page; library, uploads, saved chats and a command palette. No build step, no dependencies.
 import {
   escapeHtml, numberLiveCites, uniqueCitations, stripCites, renderMarkdown, parseSSE, lensTransform,
@@ -145,7 +145,7 @@ function renderTitle() {
   const first = state.messages.find((m) => m.role === "user")?.content;
   const title = saved || first || "New chat";
   $("#chat-title").textContent = title;
-  document.title = title === "New chat" ? "Folio · answers with their sources" : `${title} · Folio`;
+  document.title = title === "New chat" ? "CtrlAsk · answers with their sources" : `${title} · CtrlAsk`;
 }
 
 // ================================================================== rendering: composer

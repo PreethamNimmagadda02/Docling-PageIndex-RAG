@@ -3,7 +3,7 @@
 Ten public documents of the kinds an IIT department works with, tested the same way as the
 [bank benchmark](../bank_benchmark/README.md): up to 5 questions per document (3 semantic, 2 reasoning) written by
 `gen_questions.py` from pages sampled across the document, every evidence quote checked by code against its page, asked
-through system C (Folio, routed) with the document pinned, and graded against the gold answer by `judge_bank.py`.
+through system C (CtrlAsk, routed) with the document pinned, and graded against the gold answer by `judge_bank.py`.
 
 | Category | Documents (pages) | Right |
 |---|---|---|

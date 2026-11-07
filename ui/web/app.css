@@ -1,4 +1,4 @@
-/* Folio: ink-green reading room, porcelain pages, brass details. Display Newsreader, text Schibsted Grotesk,
+/* CtrlAsk: ink-green reading room, porcelain pages, brass details. Display Newsreader, text Schibsted Grotesk,
    data DM Mono. One signature: the loupe that glides between cited blocks on the real page. */
 
 @font-face { font-family: "Newsreader"; font-style: normal; font-weight: 200 800; font-display: swap; src: url("fonts/Newsreader-normal.woff2") format("woff2"); }
@@ -115,14 +115,14 @@ a { color: inherit; }
 }
 .brand { display: flex; gap: 11px; align-items: center; padding: 2px 6px 24px; }
 .brand-mark {
-  width: 36px; height: 36px; border-radius: 50%; flex: none;
-  display: grid; place-items: center; padding: 4.5px 1px 0 0;   /* the F's ink sits high in its em box: this centres it in the ring */
-  font: italic 500 20px/1 var(--display); font-variation-settings: "opsz" 36;
+  width: 36px; height: 36px; border-radius: 10px; flex: none;   /* a key cap with the Control key's caret */
+  display: grid; place-items: center;
   color: var(--brass-hi);
   background: radial-gradient(circle at 34% 28%, rgba(201, 164, 106, 0.2), rgba(201, 164, 106, 0.03) 72%);
   box-shadow: inset 0 0 0 1px rgba(201, 164, 106, 0.6), inset 0 0 0 3.5px var(--ink), inset 0 0 0 4.5px rgba(201, 164, 106, 0.26);
 }
 .brand-word { font: italic 500 25px/1 var(--display); letter-spacing: -0.005em; font-variation-settings: "opsz" 36; }
+.brand-ask { color: var(--brass-hi); }
 
 .btn-new {
   display: flex; align-items: center; justify-content: space-between;

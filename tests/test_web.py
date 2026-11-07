@@ -35,7 +35,7 @@ def test_the_original_pdf_is_served_inline(client):
 
 def test_the_page_is_the_app(client):
     html = client.get("/").text
-    assert "<title>Folio" in html and 'src="app.js"' in html and 'id="composer"' in html
+    assert "<title>CtrlAsk" in html and 'src="app.js"' in html and 'id="composer"' in html
 
 
 def test_api_routes_win_over_the_static_mount(client):

@@ -475,6 +475,8 @@ prompt or evaluation code changed.
   the chat's place in the list alone.
 - The name stays Folio, with its first headline, "Every answer, with its source." Dogear ("Ask your documents. We'll
   mark the page.") and Proof ("Ask anything. Get proof.") were tried and set aside.
+- Renamed to **CtrlAsk** (7 November): "Ctrl+F finds words. CtrlAsk finds answers." The headline stays "Every answer,
+  with its source." The round "F" mark became a key cap with the Control key's caret (⌃).
 - With nothing pinned, the app now searches the whole library, not only the 84 filings. `answer()` takes `library`:
   False (the default, which the eval scripts use, so v1 to v3 and the bank benchmark stay reproducible) or True
   (what the API passes). The library scope asks Haiku to pick from every document with a general selection

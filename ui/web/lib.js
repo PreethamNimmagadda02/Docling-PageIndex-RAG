@@ -1,4 +1,4 @@
-// Pure helpers for the Folio web app: markdown, citation numbering, server-sent events, the loupe's geometry.
+// Pure helpers for the CtrlAsk web app: markdown, citation numbering, server-sent events, the loupe's geometry.
 // No DOM access here, so `node --test ui/web/lib.test.mjs` can check all of it.
 
 const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };

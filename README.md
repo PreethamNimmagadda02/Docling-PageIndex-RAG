@@ -56,7 +56,7 @@ No API key yet? `RAG_FAKE_LLM=1` swaps Claude for a scripted stand-in so the API
 
 ## The app
 
-The web app (named Folio) is served by the API at http://localhost:8077. It lives in `ui/web`: plain HTML, CSS and
+The web app (named CtrlAsk) is served by the API at http://localhost:8077. It lives in `ui/web`: plain HTML, CSS and
 JavaScript, no build step, and nothing loaded from outside (the fonts, Newsreader, Schibsted Grotesk and DM Mono, are
 in `ui/web/fonts`, all under the SIL Open Font License).
 
