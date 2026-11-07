@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 API_PORT=${API_PORT:-8077}
 api_up() { curl -sf "localhost:$API_PORT/health" >/dev/null; }
-app_up() { curl -sf "localhost:$API_PORT/" | grep -q "<title>Folio"; }
+app_up() { curl -sf "localhost:$API_PORT/" | grep -q 'id="composer"'; }   # the web app's chat box, whatever its name
 
 [ -f .env ] || { cp .env.example .env; echo "Created .env from .env.example: set ANTHROPIC_API_KEY for live answers."; }
 
