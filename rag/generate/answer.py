@@ -11,6 +11,8 @@ ANSWER_PROMPT = """Answer the question using only the evidence below.
 - Start with a one-sentence direct answer: the figure, yes or no, or the named item. Then show the support.
 - If the question asks for a metric (a ratio, margin, growth rate or share) and the evidence holds its inputs,
   compute it; do not say it is missing. If the question asks for a judgement, state the conclusion plainly.
+- If the evidence states the figure the question asks for (a reported ratio, per-share value, growth rate, forecast
+  or total), answer with that stated figure; compute it yourself only when it is not stated, and say that you did.
 {rules}- For a yes/no or judgement question, give one clear verdict in the first sentence using the most common
   yardstick; mention a caveat only after the verdict.
 - Cite every factual sentence with <cite doc="{{doc_name}}" page="{{page}}" block="{{block_id}}"/>.

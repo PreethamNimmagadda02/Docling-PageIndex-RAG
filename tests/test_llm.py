@@ -40,6 +40,18 @@ def test_parse_json_tolerates_fences():
     assert llm.parse_json('```json{"a": 1}```') == {"a": 1}
 
 
+def test_parse_json_takes_the_corrected_value():
+    # A real document-selector reply: an answer, a note, then a corrected answer. It used to fail to parse.
+    reply = ('{"doc_ids": ["ADOBE_2022_10K", "ADOBE_2021_10K"], "confidence": 0.5}\n\nNote: No Adobe 2021 10-K appears '
+             'in provided filing list, so only ADOBE_2022_10K actually available. corrected answer is:\n\n'
+             '{"doc_ids": ["ADOBE_2022_10K"], "confidence": 0.7}')
+    assert llm.parse_json(reply) == {"doc_ids": ["ADOBE_2022_10K"], "confidence": 0.7}
+    assert llm.parse_json('{"a": {"b": 2}} then {"a": 3}') == {"a": 3}    # a nested object is not split
+    assert llm.parse_json('see [1, 2] and {broken') == [1, 2]
+    with pytest.raises(ValueError):
+        llm.parse_json("no json {here")
+
+
 def test_cache_read_and_write_priced():
     # 1M cache-read tokens at 0.1x and 1M cache-write tokens at 1.25x of Haiku's $0.10 input price
     assert llm.price("claude-haiku-5-5", 0, 0, cache_read=1_000_000) == pytest.approx(0.01)

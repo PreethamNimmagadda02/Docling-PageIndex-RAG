@@ -14,11 +14,11 @@ from rag.types import Evidence
 
 UPLOAD = "Annual_report"   # an uploaded document: its id is made from its title
 
-# sha256 of the text sent to Claude for the filings, as evaluated in v1 to v3. If one of these fails, the filing prompts
+# sha256 of the text sent to Claude for the filings, as evaluated in v1 to v3 (answer prompt: v4, all 150 FinanceBench). If one of these fails, the filing prompts
 # changed: the frozen results and the cached replies no longer apply, so change them only on purpose (and re-evaluate).
 FROZEN = {
     "answer_system": "49f6d1f5ab3d0129a243ce54428063f3460fe151f25d2fe7d20df09a39af79e1",
-    "answer_prompt": "dcedae66bd8f7a6ef1e9d40d3a61d61751ec2d890a72a3cfbea75cc49db9573f",
+    "answer_prompt": "2a32adccecb074d697651c7aebb39e235cd433417e823d0a7e5818fed3982792",   # v4, 2026-11-09: stated figures first; filings: literal scope, fiscal-year labels, reported TBVPS
     "doc_prompt": "f5cf9fdde3ec0975e353f804e9403ca5b0ed5bb49a50c03eeb8d1595b869b6ba",
     "select_prompt": "32deb9825c386ed2c71b857142440ca051515826903a67d4b74eee8772e47781",
 }

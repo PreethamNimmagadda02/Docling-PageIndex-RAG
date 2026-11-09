@@ -83,6 +83,7 @@ UPLOAD_MIN_CHARS_PER_PAGE = 40  # below this the PDF has no text layer (scan) an
 
 # Generation
 CONTEXT_TOKEN_BUDGET = 12_000
+NEIGHBOUR_PAGES = _env("NEIGHBOUR_PAGES", "1") == "1"   # system C: pages next to the evidence fill leftover budget
 STATEMENTS = _env("STATEMENTS", "1") == "1"   # deep path adds the filing's primary financial statements
 STATEMENT_DOCS = 2                            # ... for at most this many shortlisted filings
 STATEMENTS_BUDGET = 12_000                    # extra context tokens when statements are added

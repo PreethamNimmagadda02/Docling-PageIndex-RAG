@@ -213,7 +213,8 @@ async def acomplete(messages: list[dict], *, model: str | None = None, system: s
 
 
 def parse_json(text: str) -> Any:
-    """First JSON object/array in a model reply (tolerates code fences and prose)."""
+    """The JSON object/array in a model reply (tolerates code fences and prose). A reply holding several JSON values,
+    such as an answer followed by a corrected one, gives the last complete one: the model's final word."""
     s = re.sub(r"^```[A-Za-z]*\s*|\s*```$", "", text.strip())
     for opener, closer in (("{", "}"), ("[", "]")):
         i, j = s.find(opener), s.rfind(closer)
@@ -222,6 +223,17 @@ def parse_json(text: str) -> Any:
                 return json.loads(s[i:j + 1])
             except json.JSONDecodeError:
                 continue
+    # Reached only when the spans above fail, so every reply that parsed before parses the same way.
+    found, k, dec = [], 0, json.JSONDecoder()
+    while (m := re.compile(r"[{\[]").search(s, k)) is not None:
+        try:
+            value, end = dec.raw_decode(s, m.start())
+            found.append(value)
+            k = end
+        except json.JSONDecodeError:
+            k = m.start() + 1
+    if found:
+        return found[-1]
     raise ValueError(f"no JSON in reply: {text[:200]!r}")
 
 

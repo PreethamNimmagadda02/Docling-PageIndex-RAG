@@ -16,7 +16,7 @@ import config
 from rag import llm
 from rag.db import connect
 from rag.generate.answer import generate, rewrite
-from rag.generate.assemble import assemble, hits_to_evidence
+from rag.generate.assemble import assemble, hits_to_evidence, neighbour_evidence
 from rag.generate.citations import check_citations
 from rag.profiles import GENERAL, Profile, profile_for
 from rag.retrieval.doc_select import corpus_docs, library_docs, select_docs
@@ -164,6 +164,8 @@ async def answer(question: str, history: list[dict] | None = None, doc_filter: l
             if not evidence and trace.get("tree_errors"):   # every agent failed: report that, not a misleading "the document does not say"
                 raise RuntimeError(f"tree search failed: {next(iter(trace['tree_errors'].values()))}")
 
+    if system == "C" and config.NEIGHBOUR_PAGES:   # lowest priority: only fills budget the ranked evidence left over
+        evidence = evidence + await asyncio.to_thread(neighbour_evidence, evidence)
     budget = config.CONTEXT_TOKEN_BUDGET + (config.STATEMENTS_BUDGET if any(e.source == "statements" for e in evidence) else 0)
     context, included = await asyncio.to_thread(assemble, evidence, budget)
     r = await generate(q, context, profile, on_text=lambda t: emit("token", t))

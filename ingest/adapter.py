@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 from typing import Any, Iterator
 
+from docling_core.transforms.serializer.markdown import MarkdownDocSerializer
 from docling_core.types.doc import DoclingDocument, SectionHeaderItem, TableItem, TitleItem
 
 import config
@@ -82,6 +83,9 @@ def docling_to_pageindex(doc: DoclingDocument) -> dict:
     heads, blocks, item_node, pre_heading = [], [], {}, []
     page_text: dict[int, list[str]] = {p: [] for p in range(1, last_page + 1)}
     tokens_on: dict[int, int] = {p: 0 for p in range(1, last_page + 1)}
+    # One serializer for the whole document. TableItem.export_to_markdown(doc) builds a fresh one per table, and each
+    # one scans every item of the document first: 0.4 s a table, 15 minutes for a 1,371-page datasheet's 2,213 tables.
+    md = MarkdownDocSerializer(doc=doc)
 
     for item, _ in doc.iterate_items():
         ref, p = item.self_ref, page_of[item.self_ref]
@@ -92,7 +96,7 @@ def docling_to_pageindex(doc: DoclingDocument) -> dict:
             item_node[ref] = f"{len(heads) - 1:04d}"
         else:
             pre_heading.append(ref)
-        text = item.export_to_markdown(doc) if isinstance(item, TableItem) else getattr(item, "text", "")
+        text = md.serialize(item=item).text if isinstance(item, TableItem) else getattr(item, "text", "")
         if text:  # every block carries its Docling ref, for block-level citations
             page_text[p].append(f'<block id="{ref}">{text}</block>')
             tokens_on[p] += len(text) // 4

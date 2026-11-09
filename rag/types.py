@@ -10,7 +10,7 @@ class Evidence:
     doc_id: str
     page: int                     # first page of the passage (1-based)
     text: str                     # block-tagged: <block id="#/texts/42">...</block>
-    source: str                   # "chunk" | "tree" | "statements"
+    source: str                   # "chunk" | "tree" | "statements" | "neighbour" (a page next to the others)
     heading: str = ""             # heading path prefix
     note: str = ""                # tree agent: why it matters
 

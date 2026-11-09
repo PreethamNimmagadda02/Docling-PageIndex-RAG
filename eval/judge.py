@@ -45,9 +45,20 @@ async def grade(question: str, gold: str, justification: str, candidate: str) ->
     """(correct, reason, cost). None = the judge failed (truncated or unparseable reply): excluded from
     accuracy and reported, never silently counted as incorrect. Sonnet 5.5 thinks by default and thinking
     counts toward max_tokens, so the budget is generous."""
-    res = await llm.acomplete([{"role": "user", "content": JUDGE_PROMPT.format(
-        question=question, gold=gold, justification=justification or "-", candidate=candidate[:6000])}],
-        model=config.JUDGE_MODEL, max_tokens=4000, effort="low", tag="judge")
+    prompt = JUDGE_PROMPT.format(question=question, gold=gold, justification=justification or "-", candidate=candidate[:6000])
+    res: llm.LLMResult | None = None
+    for attempt in range(1, 8):   # the API gateway rate-limits bursts: wait and ask again (a cached grade costs nothing)
+        try:
+            res = await llm.acomplete([{"role": "user", "content": prompt}], model=config.JUDGE_MODEL, max_tokens=4000,
+                                      effort="low", tag="judge")
+            break
+        except (llm.SpendCapExceeded, llm.LLMUnavailable):
+            raise
+        except Exception as e:
+            if ("429" not in str(e) and "Rate limited" not in str(e)) or attempt == 7:
+                raise
+            await asyncio.sleep(10 * attempt)
+    assert res is not None
     if res.stop_reason == "max_tokens":
         return None, "judge reply truncated (max_tokens)", res.cost
     try:

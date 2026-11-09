@@ -47,6 +47,21 @@ def hits_to_evidence(hits: list) -> list[Evidence]:
     return out
 
 
+def neighbour_evidence(evidence: list[Evidence]) -> list[Evidence]:
+    """The page before and the page after each evidence page, in the evidence's rank order: the start of a note or
+    table that a hit lands in the middle of, or the rest of a list that runs onto the next page. Meant to be appended
+    last, so assemble() admits them only into budget the ranked evidence left unused."""
+    have = {(e.doc_id, e.page) for e in evidence}
+    want: list[tuple[str, int]] = []
+    for e in evidence:
+        for p in (e.page - 1, e.page + 1):
+            if p >= 1 and (e.doc_id, p) not in have and (e.doc_id, p) not in want:
+                want.append((e.doc_id, p))
+    md = page_blocks(set(want)) if want else {}
+    return [Evidence(doc_id=d, page=p, text="\n".join(f'<block id="{r}">{t}</block>' for r, t in md[(d, p)].items()),
+                     source="neighbour") for d, p in want if md.get((d, p))]
+
+
 def assemble(evidence: list[Evidence], budget_tokens: int = config.CONTEXT_TOKEN_BUDGET) -> tuple[str, dict]:
     """Returns (evidence_blocks string, included) with included = {"pages": {(doc, page)}, "blocks": {(doc, ref)}}.
     Evidence arrives in rank order and is admitted in that order until the token budget is spent;
