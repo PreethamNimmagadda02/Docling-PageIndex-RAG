@@ -1,0 +1,197 @@
+{
+ "A": {
+  "system": "A",
+  "right": 45,
+  "graded": 50,
+  "errors": 0,
+  "by_level": {
+   "lookup": [
+    10,
+    10
+   ],
+   "semantic": [
+    14,
+    15
+   ],
+   "reasoning": [
+    15,
+    15
+   ],
+   "multihop": [
+    6,
+    10
+   ]
+  },
+  "some_gold_page": 46,
+  "all_gold_pages": 38,
+  "median_s": 8.3,
+  "p90_s": 12.5,
+  "usd_per_q": 0.0015,
+  "paths": {
+   "fast": 50
+  },
+  "misses": [
+   {
+    "qid": "RP2350_Datasheet::part3-2",
+    "level": "semantic",
+    "question": "During RP2350 BOOTSEL boot flow, what happens if the USB bootloader path is selected but the flags show that both USB interfaces (PICOBOOT and mass storage) are turned off?",
+    "gold": "The boot goes to Boot Failure: no further action is taken, and a debugger can be attached for instruction. The boot reason in boot RAM gives diagnostics.",
+    "reason": "The candidate says the evidence does not state what happens, rather than giving the gold conclusion that boot goes to Boot Failure with no further action."
+   },
+   {
+    "qid": "RP2350_Datasheet::hop3-1",
+    "level": "multihop",
+    "question": "In the RP2350 XIP/QMI subsystem, the XIP streaming hardware's data FIFO raises a DMA DREQ. What DREQ number is DREQ_XIP_STREAM in the DMA DREQ table, and how many 4 MB address-translation windows does the QMI provide per QSPI device, summing to how many windows across both chip selects?",
+    "gold": "DREQ_XIP_STREAM is DREQ 49. The QMI has 4 \u00d7 4 MB windows per QSPI device (each chip select is partitioned into 4 windows), so with two chip selects there are 4 \u00d7 2 = 8 windows in total.",
+    "reason": "The candidate does not give the DREQ number (49), saying the evidence is missing, even though it correctly gets 8 windows in total."
+   },
+   {
+    "qid": "RP2350_Datasheet::hop4-1",
+    "level": "multihop",
+    "question": "For RP2350 USB boot, the bootrom assumes a default XOSC frequency and derives a fixed 48 MHz USB PLL output from it. Is that default frequency within the XOSC crystal range the clocks overview says RP2350 supports, and which datasheet oscillator input frequency typical value matches it?",
+    "gold": "The default is 12 MHz. It lies within the supported 1 MHz to 50 MHz crystal range, and it matches the 12 MHz typical input frequency (fosc) in the oscillator pin characteristics table.",
+    "reason": "The candidate confirms 12 MHz lies within the 1\u201350 MHz range, but it says the datasheet typical-value table is missing and does not name the matching 12 MHz fosc typical value, which the gold answer requires."
+   },
+   {
+    "qid": "RP2350_Datasheet::hop5-1",
+    "level": "multihop",
+    "question": "In RP2350 IO_BANK0, the GPIO44 input-level status bit (before filtering/override) lives in a GPIO status register, while the GPIO44 level-low dormant-wake interrupt status bit is in DORMANT_WAKE_INTS5. Which bit position is the GPIO44 dormant-wake LEVEL_LOW bit, and is it at a higher or lower bit position than the INFROMPAD bit in a GPIO status register?",
+    "gold": "GPIO44_LEVEL_LOW is bit 16 of DORMANT_WAKE_INTS5. INFROMPAD in a GPIO STATUS register is bit 17, so the GPIO44 LEVEL_LOW bit (16) is one position lower.",
+    "reason": "The candidate says the evidence does not give the GPIO44 LEVEL_LOW bit position and declines to answer, while the gold answer is bit 16, one position lower than INFROMPAD at bit 17."
+   },
+   {
+    "qid": "RP2350_Datasheet::hop10-1",
+    "level": "multihop",
+    "question": "In the RP2350 OTP, the RMA decommission flag is stored in which register and bit, and given the RMA flag effect on user OTP pages, which range of pages becomes permanently inaccessible when it is set?",
+    "gold": "The RMA flag is bit 7 of OTP_DATA PAGE63_LOCK0 (offset 0xffe). Setting it makes pages 3 through 61 permanently inaccessible and re-enables the factory test JTAG.",
+    "reason": "The candidate says the bit position is not given, so it omits the gold answer's bit 7 (offset 0xffe), and it hedges about page 61 instead of stating pages 3 through 61 plainly."
+   }
+  ]
+ },
+ "B": {
+  "system": "B",
+  "right": 45,
+  "graded": 50,
+  "errors": 0,
+  "by_level": {
+   "lookup": [
+    10,
+    10
+   ],
+   "semantic": [
+    12,
+    15
+   ],
+   "reasoning": [
+    14,
+    15
+   ],
+   "multihop": [
+    9,
+    10
+   ]
+  },
+  "some_gold_page": 35,
+  "all_gold_pages": 30,
+  "median_s": 14.4,
+  "p90_s": 23.1,
+  "usd_per_q": 0.0044,
+  "paths": {
+   "deep": 50
+  },
+  "misses": [
+   {
+    "qid": "RP2350_Datasheet::part3-2",
+    "level": "semantic",
+    "question": "During RP2350 BOOTSEL boot flow, what happens if the USB bootloader path is selected but the flags show that both USB interfaces (PICOBOOT and mass storage) are turned off?",
+    "gold": "The boot goes to Boot Failure: no further action is taken, and a debugger can be attached for instruction. The boot reason in boot RAM gives diagnostics.",
+    "reason": "The candidate says the evidence does not state what happens and never gives the gold conclusion that the boot goes to Boot Failure with no further action."
+   },
+   {
+    "qid": "RP2350_Datasheet::part7-3",
+    "level": "semantic",
+    "question": "Why does the RP2350 I2C master-receiver withhold the acknowledge after the final byte it reads, and what does the slave do next?",
+    "gold": "Withholding the ACK (sending a NACK) tells the slave-transmitter that this is the last byte. The slave then releases the SDA line so the master can issue a STOP condition.",
+    "reason": "The candidate says the evidence does not describe what the slave does next, and it never states that the slave releases SDA so the master can issue a STOP, so it misses the gold answer's key point."
+   },
+   {
+    "qid": "RP2350_Datasheet::part10-2",
+    "level": "semantic",
+    "question": "In the RP2350 OTP page lock registers, what is the purpose of the two bits reserved for bootloaders, and does the hardware enforce them?",
+    "gold": "LOCK_BL holds dummy lock bits that bootloaders (including the USB bootloader) use to record their own OTP access permissions. They have no hardware effect and no corresponding SW_LOCKx registers.",
+    "reason": "The candidate says the bits hold PicoBoot lock state and that hardware may enforce monotonic advancement, instead of stating that LOCK_BL are dummy bits for bootloaders to record OTP access permissions with no hardware effect."
+   },
+   {
+    "qid": "RP2350_Datasheet::part10-3",
+    "level": "reasoning",
+    "question": "For RP2350 OTP page 20 (rows 0x500 through 0x53f), how many rows does the page span, and which lock register offset holds its LSB lock configuration?",
+    "gold": "0x53f - 0x500 + 1 = 0x40 = 64 rows. The LSB lock configuration is PAGE20_LOCK0 at offset 0xfa8.",
+    "reason": "The candidate gets 64 rows right but names SW_LOCK20 at offset 0x050 instead of PAGE20_LOCK0 at 0xfa8, and says the evidence does not show the LSB lock register."
+   },
+   {
+    "qid": "RP2350_Datasheet::hop10-1",
+    "level": "multihop",
+    "question": "In the RP2350 OTP, the RMA decommission flag is stored in which register and bit, and given the RMA flag effect on user OTP pages, which range of pages becomes permanently inaccessible when it is set?",
+    "gold": "The RMA flag is bit 7 of OTP_DATA PAGE63_LOCK0 (offset 0xffe). Setting it makes pages 3 through 61 permanently inaccessible and re-enables the factory test JTAG.",
+    "reason": "The candidate says the evidence does not give the bit number or a named register, so it omits bit 7 of PAGE63_LOCK0 (0xffe) from the gold answer; it also lists pages 61 as both affected and unaffected, which is inconsistent."
+   }
+  ]
+ },
+ "C": {
+  "system": "C",
+  "right": 47,
+  "graded": 50,
+  "errors": 0,
+  "by_level": {
+   "lookup": [
+    10,
+    10
+   ],
+   "semantic": [
+    15,
+    15
+   ],
+   "reasoning": [
+    14,
+    15
+   ],
+   "multihop": [
+    8,
+    10
+   ]
+  },
+  "some_gold_page": 47,
+  "all_gold_pages": 42,
+  "median_s": 17.1,
+  "p90_s": 26.9,
+  "usd_per_q": 0.0047,
+  "paths": {
+   "fast": 9,
+   "deep": 40,
+   "fast->deep": 1
+  },
+  "misses": [
+   {
+    "qid": "RP2350_Datasheet::part3-4",
+    "level": "reasoning",
+    "question": "The RP2350 OTP is organised as 4096 rows of 24 bits, with 16 data bits per row. How many bits of the array are parity, and can a bit programmed to 1 be set back to 0?",
+    "gold": "Parity is 8 bits per row \u00d7 4096 rows = 32768 bits (4 kB). No: programmed bits can never be cleared back to 0.",
+    "reason": "The candidate's headline answer is 6 parity bits per row (24,576 total), which conflicts with the gold figure of 8 bits per row (32,768 bits); it also hedges between the two figures, though it correctly says a bit set to 1 cannot be cleared."
+   },
+   {
+    "qid": "RP2350_Datasheet::hop3-1",
+    "level": "multihop",
+    "question": "In the RP2350 XIP/QMI subsystem, the XIP streaming hardware's data FIFO raises a DMA DREQ. What DREQ number is DREQ_XIP_STREAM in the DMA DREQ table, and how many 4 MB address-translation windows does the QMI provide per QSPI device, summing to how many windows across both chip selects?",
+    "gold": "DREQ_XIP_STREAM is DREQ 49. The QMI has 4 \u00d7 4 MB windows per QSPI device (each chip select is partitioned into 4 windows), so with two chip selects there are 4 \u00d7 2 = 8 windows in total.",
+    "reason": "The candidate does not give the DREQ number (49), saying the evidence is missing, even though it correctly gets 8 windows in total."
+   },
+   {
+    "qid": "RP2350_Datasheet::hop10-1",
+    "level": "multihop",
+    "question": "In the RP2350 OTP, the RMA decommission flag is stored in which register and bit, and given the RMA flag effect on user OTP pages, which range of pages becomes permanently inaccessible when it is set?",
+    "gold": "The RMA flag is bit 7 of OTP_DATA PAGE63_LOCK0 (offset 0xffe). Setting it makes pages 3 through 61 permanently inaccessible and re-enables the factory test JTAG.",
+    "reason": "The candidate says the bit position is not given, so it omits the gold answer's bit 7 (offset 0xffe), and it hedges about page 61 instead of stating pages 3 through 61 plainly."
+   }
+  ]
+ }
+}

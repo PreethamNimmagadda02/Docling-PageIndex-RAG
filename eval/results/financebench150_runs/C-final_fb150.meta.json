@@ -1,0 +1,14 @@
+{
+  "name": "C-final_fb150",
+  "system": "C",
+  "questions": "all 150 public FinanceBench",
+  "corpus": "all",
+  "pinned": false,
+  "git_commit": "3403e367855edd7c79a01a01af60b8b282456547",
+  "started": 1794205745.016864,
+  "models": {
+    "fast": "claude-haiku-5-5",
+    "answer": "claude-haiku-5-5",
+    "judge": "claude-sonnet-5-5"
+  }
+}

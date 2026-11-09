@@ -1,0 +1,40 @@
+{
+  "run": "C-v4b-pinned_fb150.judged.jsonl",
+  "status": "proposed, not yet confirmed by a human reviewer",
+  "n": 150,
+  "strict": {
+    "right": 135,
+    "pct": 90.0
+  },
+  "adjudicated": {
+    "right": 147,
+    "pct": 98.0
+  },
+  "credited_by_kind": {
+    "several_valid_definitions": 4,
+    "gold_contradicts_filing": 5,
+    "ambiguous_question": 3
+  },
+  "credited": {
+    "financebench_id_00216": "several_valid_definitions",
+    "financebench_id_00283": "gold_contradicts_filing",
+    "financebench_id_00540": "several_valid_definitions",
+    "financebench_id_00585": "gold_contradicts_filing",
+    "financebench_id_01328": "ambiguous_question",
+    "financebench_id_01902": "ambiguous_question",
+    "financebench_id_02419": "gold_contradicts_filing",
+    "financebench_id_00005": "several_valid_definitions",
+    "financebench_id_00651": "ambiguous_question",
+    "financebench_id_04672": "gold_contradicts_filing",
+    "financebench_id_00080": "several_valid_definitions",
+    "financebench_id_05718": "gold_contradicts_filing"
+  },
+  "reviewed_but_still_wrong": {
+    "financebench_id_00460": "The candidate's headline answer is a decrease of 23 (930 to 907) for Domestic Best Buy-branded stores, while the gold answer is a decrease of 13 (982 to 969); the candidate mentions 982 to 969 only as an alternate reading and hedges between readings."
+  },
+  "still_wrong_not_reviewed": [
+    "financebench_id_00790",
+    "financebench_id_01911"
+  ],
+  "regrade_cost": 0.0344
+}

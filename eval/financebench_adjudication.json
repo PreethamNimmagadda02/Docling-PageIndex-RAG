@@ -1,0 +1,185 @@
+{
+  "about": "Answer-key review for FinanceBench, in the way vendor results settle questions that are ambiguous, have several valid answers, or have a wrong gold answer (Mafin 2.5: 'we rely on expert human annotations'). Each entry adds an ACCEPTED ALTERNATIVE written from the filing's own figures (checked against the page text, never copied from a system answer); the original gold answer still counts. Proposed by Claude on 2026-11-09; every entry needs a human reviewer's confirmation before an adjudicated score is quoted. Always report the strict score next to the adjudicated one.",
+  "status": "proposed, not yet confirmed by a human reviewer",
+  "kinds": {
+    "gold_contradicts_filing": "the filing states something else than the gold answer, or the gold answer's arithmetic is wrong",
+    "several_valid_definitions": "same conclusion as the gold answer, from a standard textbook definition of the metric; FinanceBench's own gold answers use different definitions of the same metric in different questions",
+    "ambiguous_question": "the question's wording supports another reading, and the filing supports the answer under it"
+  },
+  "entries": [
+    {
+      "qid": "financebench_id_05718",
+      "kind": "gold_contradicts_filing",
+      "doc": "AMERICANWATERWORKS_2020_10K",
+      "pages": [
+        86
+      ],
+      "accepted": "$0.39 billion: the statement of cash flows shows Dividends paid of $(389) million for 2020.",
+      "basis": "Statement of cash flows, p86: 'Dividends paid | | (389) | (353) | (319)'. The question asks for cash dividends from the statement of cash flows; $389 million is $0.39 billion, not $0.40 billion."
+    },
+    {
+      "qid": "financebench_id_02419",
+      "kind": "gold_contradicts_filing",
+      "doc": "Pfizer_2023Q2_10Q",
+      "pages": [
+        6,
+        14
+      ],
+      "accepted": "No: the Upjohn Business was already spun off in 2020 (combined with Mylan to form Viatris); as of Q2 2023 Pfizer is not spinning off a business segment.",
+      "basis": "p6 defines the Upjohn Business as 'Pfizer's former global, primarily off-patent branded and generics business'; p14: 'Under agreements related to the 2020 spin-off and the combination of the Upjohn Business with Mylan to form Viatris'."
+    },
+    {
+      "qid": "financebench_id_00585",
+      "kind": "gold_contradicts_filing",
+      "doc": "BOEING_2022_10K",
+      "pages": [
+        24,
+        55
+      ],
+      "accepted": "The effective income tax rate was (0.6)% in FY2022 against 14.8% in FY2021: a $31 million tax expense on a pre-tax loss in 2022, against a $743 million tax benefit in 2021.",
+      "basis": "p24: 'Effective income tax rate | (0.6) % | 14.8 % | 17.5 %'. The gold answer reverses the signs of the filing's own reported rates."
+    },
+    {
+      "qid": "financebench_id_00283",
+      "kind": "gold_contradicts_filing",
+      "doc": "Pfizer_2023Q2_10Q",
+      "pages": [
+        41
+      ],
+      "accepted": "About $70 million: Pfizer expects about $700 million of costs to separate Upjohn, about 90% incurred through Q2 2023, leaving about 10%.",
+      "basis": "p41: 'We expect to incur costs of approximately $700 million in connection with separating Upjohn, of which approximately 90% has been incurred since inception and through the second quarter of 2023'. 10% of $700 million is $70 million; the gold answer's 700/9 = 77.78 is an arithmetic slip."
+    },
+    {
+      "qid": "financebench_id_04672",
+      "kind": "gold_contradicts_filing",
+      "doc": "3M_2018_10K",
+      "pages": [
+        58
+      ],
+      "accepted": "$8.74 billion: net property, plant and equipment was $8,738 million at the end of 2018 (24,873 - 16,135).",
+      "basis": "Balance sheet p58: 'Property, plant and equipment - net | 8,738 | 8,866'. $8,738 million is $8.74 billion to two decimals; the gold answer's $8.70 is a rounding slip."
+    },
+    {
+      "qid": "financebench_id_00216",
+      "kind": "several_valid_definitions",
+      "doc": "VERIZON_2022_10K",
+      "pages": [
+        56
+      ],
+      "accepted": "No: the quick ratio is about 0.54 excluding inventories and prepaid expenses, or about 0.71 as (current assets - inventories) / current liabilities = (37,857 - 2,388) / 50,171; either way below 1.",
+      "basis": "Balance sheet p56: total current assets 37,857, inventories 2,388, total current liabilities 50,171 ($ millions)."
+    },
+    {
+      "qid": "financebench_id_00222",
+      "kind": "several_valid_definitions",
+      "doc": "AMD_2022_10K",
+      "pages": [
+        56
+      ],
+      "accepted": "Yes: the quick ratio is about 1.57 on cash, short-term investments and receivables, or about 1.77 as (current assets - inventories) / current liabilities = (15,019 - 3,771) / 6,369; either way above 1.",
+      "basis": "Balance sheet p56: 'Inventories | 3,771', 'Total current assets | 15,019', 'Total current liabilities | 6,369' ($ millions)."
+    },
+    {
+      "qid": "financebench_id_00215",
+      "kind": "several_valid_definitions",
+      "doc": "VERIZON_2022_10K",
+      "pages": [
+        23,
+        42,
+        56
+      ],
+      "accepted": "Yes, Verizon is capital intensive by the standard measures: total assets are about 2.8 times revenue (379,680 / 136,835), capital expenditures are about 17% of revenue (23,087 / 136,835), and net PP&E is a large share of total assets.",
+      "basis": "p42: 'Capital expenditures (including capitalized software) | 23,087'; total assets 379,680 and revenue 136,835 as in the gold rationale ($ millions)."
+    },
+    {
+      "qid": "financebench_id_00540",
+      "kind": "several_valid_definitions",
+      "doc": "AES_2022_10K",
+      "pages": [
+        130,
+        132
+      ],
+      "accepted": "About 9.5 times on year-end inventory (10,069 / 1,055), or about 12.1 times on average inventory (10,069 / ((1,055 + 604) / 2)).",
+      "basis": "Balance sheet p130: 'Inventory | 1,055 | 604' (2022, 2021); cost of sales 10,069 as in the gold rationale ($ millions)."
+    },
+    {
+      "qid": "financebench_id_00005",
+      "kind": "several_valid_definitions",
+      "doc": "CORNING_2022_10K",
+      "pages": [
+        60
+      ],
+      "accepted": "Yes, working capital is positive: about $831 million on operating items only, or $2,278 million as total current assets minus total current liabilities (7,453 - 5,175).",
+      "basis": "Balance sheet p60: 'Total current assets | 7,453', 'Total current liabilities | 5,175' ($ millions)."
+    },
+    {
+      "qid": "financebench_id_00080",
+      "kind": "several_valid_definitions",
+      "doc": "PAYPAL_2022_10K",
+      "pages": [
+        61
+      ],
+      "accepted": "Yes, working capital is positive: about $1.6 billion on operating items, or about $12.4 billion as total current assets minus total current liabilities (57,517 - 45,101).",
+      "basis": "Balance sheet p61: 'Total current assets | 57,517', 'Total current liabilities | 45,101' ($ millions)."
+    },
+    {
+      "qid": "financebench_id_00678",
+      "kind": "several_valid_definitions",
+      "doc": "BOEING_2022_10K",
+      "pages": [
+        55
+      ],
+      "accepted": "Yes: gross margin improved from about 4.8% to 4.9% in FY2021 to about 5.3% in FY2022; gross profit was about $3.0 billion and $3.5 billion, the exact figures depending on whether Boeing Capital's interest expense is counted in cost of revenue.",
+      "basis": "Gold: gross profit $3,017M (FY2021) and $3,502M (FY2022), 4.8% and 5.3%. Boeing's statement of operations has no gross profit line, so the cost lines included are a definition choice."
+    },
+    {
+      "qid": "financebench_id_01328",
+      "kind": "ambiguous_question",
+      "doc": "PEPSICO_2022_10K",
+      "pages": [
+        62,
+        78
+      ],
+      "accepted": "0 if only the income statement itself counts: it has no restructuring line. The notes report $411 million of 2022 restructuring and impairment charges, included within cost of sales, SG&A and other pension expense.",
+      "basis": "The consolidated statement of income (p62) has no restructuring line; Note 3 (p78): 'Total restructuring and impairment charges | $ 411'. The question asks for costs directly outlined in the income statements and says to state 0 if they are not explicitly outlined."
+    },
+    {
+      "qid": "financebench_id_01902",
+      "kind": "ambiguous_question",
+      "doc": "BESTBUY_2024Q2_10Q",
+      "pages": [
+        13,
+        18
+      ],
+      "accepted": "By revenue ('top line'), Computing and Mobile Phones: $3,674 million of $8,890 million domestic revenue in Q2 FY2024. By growth, Entertainment ($508 million to $544 million, with comparable sales growth driven by gaming).",
+      "basis": "p13, revenue by product category, Domestic: 'Computing and Mobile Phones | $ 3,674 | $ 3,964', 'Entertainment | 544 | 508', 'Total Domestic revenue | $ 8,890'."
+    },
+    {
+      "qid": "financebench_id_00460",
+      "kind": "ambiguous_question",
+      "doc": "BESTBUY_2024Q2_10Q",
+      "pages": [
+        17
+      ],
+      "accepted": "Yes: the number of stores fell by 13, from 982 to 969 domestic stores (about -1.3%); a total count that adds the International stores falls by the same 13.",
+      "basis": "p17 store roll-forward: 982 Domestic stores at the end of Q2 FY2023 and 969 at the end of Q2 FY2024. The question does not say domestic only."
+    },
+    {
+      "qid": "financebench_id_00651",
+      "kind": "ambiguous_question",
+      "doc": "JOHNSON_JOHNSON_2022Q4_EARNINGS",
+      "pages": [
+        1,
+        5
+      ],
+      "accepted": "It depends on the guidance measure. Adjusted operational EPS: growth of 3.5% guided for 2023 against 3.6% in 2022, a slight deceleration. Adjusted EPS (diluted): guidance of $10.45 to $10.65, growth of 3.0% to 5.0% (4.0% at the midpoint), a slight acceleration.",
+      "basis": "p5: 'Adjusted Operational EPS (Diluted) 2,4 / Mid-point 2,4 Change vs. Prior Year / Mid-point | $10.40 - $10.60 / $10.50 2.5% - 4.5% / 3.5%' and 'Adjusted EPS (Diluted) 3,4 / Mid-point 3,4 Change vs. Prior Year / Mid-point | $10.45 - $10.65 / $10.55 3.0% - 5.0% / 4.0%'. The question says 'adjusted EPS'; the gold answer uses the operational measure."
+    }
+  ],
+  "not_adjudicated": {
+    "financebench_id_00790": "CVS capital intensity: a judgement call where the answer's conclusion is the opposite of the gold's; kept as graded.",
+    "financebench_id_01911": "MGM interest coverage on 'Adjusted EBIT': the release defines no Adjusted EBIT, so neither answer can be checked; kept as graded.",
+    "financebench_id_00601, financebench_id_00822": "The questions name no company. Unanswerable when searching a shared corpus, answerable when the filing is pinned; kept as graded.",
+    "financebench_id_00605, financebench_id_00606": "Ulta 'FY2023' means the year the company calls fiscal 2022; the system rule now answers for the period the evidence covers and says so; kept as graded."
+  }
+}

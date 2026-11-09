@@ -26,6 +26,10 @@ grading $0.147. Sources and download addresses are in `sources.json`.
 
 The raw numbers are the ones to quote.
 
+After the v4 fixes (9 November 2026): 47/49 (`runs_v4b/`); the Faculty Handbook stores-verification question is now
+right, nothing that was right turned wrong. `runs_v4/` is the version whose general-prompt rule cost two answers and
+was narrowed (see `docs/decisions.md`, v4).
+
 ## Caveats
 
 - Small samples: 15 to 19 questions per category, so one question moves a category by 5 to 7 points. No intervals are given.

@@ -1,0 +1,43 @@
+{
+  "run": "C-v4b_fb150.judged.jsonl",
+  "status": "proposed, not yet confirmed by a human reviewer",
+  "n": 150,
+  "strict": {
+    "right": 132,
+    "pct": 88.0
+  },
+  "adjudicated": {
+    "right": 144,
+    "pct": 96.0
+  },
+  "credited_by_kind": {
+    "several_valid_definitions": 5,
+    "gold_contradicts_filing": 4,
+    "ambiguous_question": 3
+  },
+  "credited": {
+    "financebench_id_00216": "several_valid_definitions",
+    "financebench_id_00540": "several_valid_definitions",
+    "financebench_id_00585": "gold_contradicts_filing",
+    "financebench_id_00678": "several_valid_definitions",
+    "financebench_id_01328": "ambiguous_question",
+    "financebench_id_01902": "ambiguous_question",
+    "financebench_id_02419": "gold_contradicts_filing",
+    "financebench_id_00005": "several_valid_definitions",
+    "financebench_id_00651": "ambiguous_question",
+    "financebench_id_04672": "gold_contradicts_filing",
+    "financebench_id_00080": "several_valid_definitions",
+    "financebench_id_05718": "gold_contradicts_filing"
+  },
+  "reviewed_but_still_wrong": {
+    "financebench_id_00283": "The candidate gives about $175 million remaining, based on 75% incurred through December 31, 2021, but the gold answer is about $70 million, based on 90% incurred through Q2 2023, so the key figure differs.",
+    "financebench_id_00460": "The candidate's headline answer is a 23-store decline in Best Buy-branded stores (930 to 907), which differs from the gold's 13-store decline; it does give the 982 to 969 domestic figures and the 13-store total decline as supporting detail, but its lead conclusion conflicts with the gold's and its Best Buy-branded numbers look inconsistent with the stated store components."
+  },
+  "still_wrong_not_reviewed": [
+    "financebench_id_00601",
+    "financebench_id_00790",
+    "financebench_id_00822",
+    "financebench_id_01911"
+  ],
+  "regrade_cost": 0.0395
+}

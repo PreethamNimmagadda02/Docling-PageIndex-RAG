@@ -1,0 +1,79 @@
+{
+  "all": {
+    "right": 132,
+    "n": 150,
+    "pct": 88.0
+  },
+  "held_out": {
+    "right": 70,
+    "n": 76,
+    "pct": 92.1
+  },
+  "tuned_on": {
+    "right": 62,
+    "n": 74,
+    "pct": 83.8
+  },
+  "by_split": {
+    "tune": {
+      "right": 30,
+      "n": 37,
+      "pct": 81.1
+    },
+    "report": {
+      "right": 32,
+      "n": 37,
+      "pct": 86.5
+    },
+    "fresh": {
+      "right": 21,
+      "n": 24,
+      "pct": 87.5
+    },
+    "v3": {
+      "right": 49,
+      "n": 52,
+      "pct": 94.2
+    }
+  },
+  "by_question_type": {
+    "domain-relevant": {
+      "right": 43,
+      "n": 50,
+      "pct": 86.0
+    },
+    "metrics-generated": {
+      "right": 48,
+      "n": 50,
+      "pct": 96.0
+    },
+    "novel-generated": {
+      "right": 41,
+      "n": 50,
+      "pct": 82.0
+    }
+  },
+  "by_label": {
+    "lookup": {
+      "right": 46,
+      "n": 52,
+      "pct": 88.5
+    },
+    "analysis": {
+      "right": 86,
+      "n": 98,
+      "pct": 87.8
+    }
+  },
+  "right_filing_picked": 138,
+  "gold_page_reached": 134,
+  "paths": {
+    "deep": 113,
+    "fast": 22,
+    "fast->deep": 15
+  },
+  "run_errors": 0,
+  "judge_failures": 0,
+  "answer_cost": 1.008,
+  "judge_cost": 0.396
+}

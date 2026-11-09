@@ -189,4 +189,5 @@ async def main():
 
     await asyncio.gather(*(one(d, t) for d, t in docs))
 
-asyncio.run(main())
+if __name__ == "__main__":   # importable: other generators reuse its checks
+    asyncio.run(main())

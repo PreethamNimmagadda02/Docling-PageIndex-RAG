@@ -518,3 +518,32 @@ prompt or evaluation code changed.
   ingest/load.py. Fixed on the way: the suggestion cards' hover lift never showed, and with many sources the loupe's
   Whole page and Read buttons were pushed out of view.
 
+
+## v4: all 150 FinanceBench questions, a 1,371-page document, and general fixes (9 November 2026)
+
+- A 1,371-page datasheet (RP2350, 2,213 tables) took 102 minutes to index on the M2 Pro and peaked at 4.0 GB. It
+  exposed a quadratic step: `TableItem.export_to_markdown(doc)` builds a whole-document serializer per table, 15 of the
+  18 indexing minutes. The adapter now builds one per document; output byte-identical (`eval/long_doc_rp2350/`).
+- All 150 public FinanceBench questions in one run (`eval/financebench150.py`), nothing pinned over the 84 filings:
+  126/150 (84.0%) for v3. Reading the 24 misses found one general bug: `llm.parse_json` dropped any reply holding two
+  JSON objects (an answer, then the model's correction), which sent the Adobe FY2022 question to Adobe's 2015-2017
+  filings. A reply that parsed before parses the same way; one that failed now gives its last complete value.
+- v4 answer changes, each from a miss but general: lead with a figure the evidence states over one you would compute
+  (JPMorgan's reported TBVPS, J&J's stated guidance); for filings, answer over every item that fits the question
+  instead of a narrower subset (JPMorgan's Corporate segment, Pfizer's acquisitions), take the reported TBVPS and
+  common equity for liquidation value, and answer for the fiscal period the evidence covers when a label fits two;
+  system C appends the page before and after each evidence page at the lowest priority, so they only fill budget the
+  ranked evidence left (American Express's regions on p155 between hits on p154 and p157).
+- Tried and narrowed: the "answer over every item" rule in the shared answer prompt made answers on general documents
+  add scope remarks the grader read as unsupported (faculty documents 46 -> 44, the same verdicts in 3 of 3 uncached
+  regrades), so it moved into the filings rules. The FILINGS answer-prompt hash in tests/test_profiles.py changed.
+- Results, v4 (system C), strict judge: FinanceBench 132/150 (88.0%) over the shared corpus, 135/150 (90.0%) with each
+  filing pinned; RP2350 48/50 (was 47), faculty documents 47/49 (was 46), nothing that was right turned wrong on
+  either. All 150 FinanceBench questions have now been read, so FinanceBench is a development set from here on.
+- Answer-key review (`eval/financebench_adjudication.json`, scored by `eval/financebench_adjudicate.py`): 16 questions
+  where the gold answer contradicts the filing (5, including 3M's rounding and Pfizer's 700/9), uses one of several
+  standard definitions (7) or reads an ambiguous question one way (4); each with an accepted alternative written from
+  quotes checked against the page text. Same answers, same judge, same denominator: 144/150 (96.0%) shared, 147/150 (98.0%) pinned.
+  Proposed by Claude, to be confirmed by a human reviewer; always quoted next to the strict score. Not credited: CVS
+  capital intensity (opposite judgement), MGM "Adjusted EBIT" (undefined in the release), Best Buy "stores" read as
+  Best Buy-branded stores.

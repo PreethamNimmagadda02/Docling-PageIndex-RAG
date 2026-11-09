@@ -32,7 +32,8 @@ def git_commit() -> str | None:
         return None
 
 
-async def run(system: str, questions: list[dict], out_path, concurrency: int) -> None:
+async def run(system: str, questions: list[dict], out_path, concurrency: int, pinned: bool = False) -> None:
+    """pinned=True gives each question its own document (doc_filter), as a user pinning it in the app would."""
     from rag.pipeline import answer
 
     done = set()
@@ -48,7 +49,7 @@ async def run(system: str, questions: list[dict], out_path, concurrency: int) ->
             row = {"qid": q["qid"], "system": system, "split": q["split"], "label": q["label"],
                    "source": q["source"], "doc_id": q["doc_id"], "gold_pages": q["gold_pages"], "error": None}
             try:
-                r = await answer(q["question"], system=system)
+                r = await answer(q["question"], system=system, doc_filter=[q["doc_id"]] if pinned else None)
                 row.update(answer=r.answer, path=r.path, cost=r.cost, input_tokens=r.input_tokens,
                            output_tokens=r.output_tokens, latency=r.latency,
                            retrieved_pages=[list(p) for p in r.retrieved_pages],
