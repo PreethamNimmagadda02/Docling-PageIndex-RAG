@@ -102,6 +102,38 @@
     <symbol id="i-pencil" viewBox="0 0 24 24">
       <path d="M4.8 19.2l.8-3.9L15.9 5a1.6 1.6 0 0 1 2.3 0l.8.8a1.6 1.6 0 0 1 0 2.3L8.7 18.4zM13.9 7l3.1 3.1" />
     </symbol>
+    <symbol id="i-list" viewBox="0 0 24 24">
+      <path d="M9 6.5h10.5M9 12h10.5M9 17.5h10.5M4.9 6.5h.2M4.9 12h.2M4.9 17.5h.2" />
+    </symbol>
+    <symbol id="i-trail" viewBox="0 0 24 24">
+      <circle cx="6" cy="17" r="2" />
+      <circle cx="18" cy="7" r="2" />
+      <path d="M8 17h3.5a2.5 2.5 0 0 0 2.5-2.5v-5A2.5 2.5 0 0 1 16 7" />
+    </symbol>
+    <symbol id="i-verified" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8" />
+      <path d="m8.4 12.3 2.5 2.5 4.7-5.2" />
+    </symbol>
+    <symbol id="i-export" viewBox="0 0 24 24">
+      <path d="M12 14.5v-10M8 8.5l4-4 4 4M5 12.5v5A1.5 1.5 0 0 0 6.5 19h11a1.5 1.5 0 0 0 1.5-1.5v-5" />
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <path d="M12 4.5V15M7.5 10.5 12 15l4.5-4.5M4.5 17v1A1.5 1.5 0 0 0 6 19.5h12a1.5 1.5 0 0 0 1.5-1.5v-1" />
+    </symbol>
+    <symbol id="i-print" viewBox="0 0 24 24">
+      <path
+        d="M7.5 8.5v-4h9v4M7.5 16.5h-2A1.5 1.5 0 0 1 4 15v-5a1.5 1.5 0 0 1 1.5-1.5h13A1.5 1.5 0 0 1 20 10v5a1.5 1.5 0 0 1-1.5 1.5h-2M7.5 13.5h9v6h-9z" />
+    </symbol>
+    <symbol id="i-down" viewBox="0 0 24 24">
+      <path d="M6.5 9.5 12 15l5.5-5.5" />
+    </symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24">
+      <path d="M12 5v13.5M6.5 13 12 18.5 17.5 13" />
+    </symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24">
+      <rect x="3.5" y="6.5" width="17" height="11" rx="2.2" />
+      <path d="M7 10.2h.2M10.3 10.2h.2M13.6 10.2h.2M16.9 10.2h.2M8 13.9h8" />
+    </symbol>
   </svg>
 
   <div class="app" id="app" data-evidence="closed" data-nav="closed">
@@ -123,7 +155,6 @@
       </button>
 
       <div class="side-section">
-        <div class="eyebrow on-ink">Your chats</div>
         <ul class="chat-list" id="chat-list" aria-label="Saved chats"></ul>
         <p class="chat-empty" id="chat-empty">Chats are saved here after their first answer.</p>
       </div>
@@ -153,11 +184,19 @@
           </svg></button>
         <h1 class="sr-only" id="chat-title">New chat</h1>
         <div class="topbar-actions">
+          <button class="top-btn" id="chat-export" type="button" aria-haspopup="menu" aria-expanded="false"
+            aria-label="Export this chat" hidden><svg class="i">
+              <use href="#i-export" />
+            </svg><span>Export</span></button>
           <button class="search-pill" id="open-palette" type="button" aria-label="Search documents, chats and actions">
             <svg class="i">
               <use href="#i-search" />
             </svg><span>Search</span><kbd class="kbd" id="kbd-k">⌘K</kbd>
           </button>
+          <button class="icon-btn" id="open-keys" type="button" aria-label="Keyboard shortcuts"
+            title="Keyboard shortcuts"><svg class="i">
+              <use href="#i-keyboard" />
+            </svg></button>
         </div>
       </header>
 
@@ -167,6 +206,10 @@
 
       <div class="composer-dock" id="composer-dock">
         <form class="composer" id="composer" autocomplete="off">
+          <button class="to-latest" id="to-latest" type="button" aria-label="Go to the latest answer" hidden><svg
+              class="i">
+              <use href="#i-arrow-down" />
+            </svg></button>
           <div class="composer-core">
             <div class="scope" id="scope" aria-label="What the question searches"></div>
             <label class="sr-only" for="question">Your question</label>
@@ -213,7 +256,19 @@
           </svg></button>
       </header>
       <div class="reader-bar">
-        <span class="reader-page" id="reader-page" aria-live="polite"></span>
+        <button class="tool-pill on-ink" id="reader-contents" type="button" aria-pressed="false"
+          aria-controls="reader-side" title="Contents"><svg class="i">
+            <use href="#i-list" />
+          </svg><span>Contents</span></button>
+        <button class="tool-pill on-ink" id="reader-find" type="button" aria-pressed="false" aria-controls="reader-side"
+          title="Find in this document"><svg class="i">
+            <use href="#i-search" />
+          </svg><span>Find</span></button>
+        <form class="reader-jump" id="reader-jump" autocomplete="off">
+          <label for="reader-page-input">Page</label>
+          <input id="reader-page-input" type="text" inputmode="numeric" maxlength="5" aria-label="Go to a page">
+          <span id="reader-total"></span>
+        </form>
         <span class="spacer"></span>
         <button class="tool-pill on-ink" id="reader-pin" type="button" aria-pressed="false"><svg class="i">
             <use href="#i-pin" />
@@ -223,8 +278,26 @@
             <use href="#i-external" />
           </svg></a>
       </div>
-      <div class="reader-scroll" id="reader-scroll">
-        <div class="reader-pages" id="reader-pages"></div>
+      <div class="reader-body">
+        <div class="reader-side" id="reader-side" hidden>
+          <div class="side-panel" id="side-contents" aria-label="Contents">
+            <ul class="outline" id="outline"></ul>
+          </div>
+          <div class="side-panel" id="side-find" aria-label="Find in this document" hidden>
+            <form class="find-form" id="find-form" autocomplete="off" role="search">
+              <svg class="i">
+                <use href="#i-search" />
+              </svg>
+              <input id="find-input" type="text" maxlength="80" placeholder="Find in this document"
+                aria-label="Find in this document" spellcheck="false" enterkeyhint="search">
+            </form>
+            <div class="find-count" id="find-count" aria-live="polite"></div>
+            <ol class="find-list" id="find-list"></ol>
+          </div>
+        </div>
+        <div class="reader-scroll" id="reader-scroll">
+          <div class="reader-pages" id="reader-pages"></div>
+        </div>
       </div>
     </aside>
 
@@ -328,6 +401,57 @@
           </svg></button>
       </div>
       <ul class="library-list" id="library-list"></ul>
+    </div>
+  </div>
+
+  <div class="menu" id="menu" role="menu" hidden></div>
+
+  <div class="keys" id="keys" role="dialog" aria-modal="true" aria-labelledby="keys-title" hidden>
+    <div class="keys-core">
+      <header class="keys-head">
+        <div>
+          <div class="eyebrow">Keyboard</div>
+          <h2 id="keys-title">Shortcuts</h2>
+        </div>
+        <button class="icon-btn" id="keys-close" type="button" aria-label="Close the shortcuts"><svg class="i">
+            <use href="#i-x" />
+          </svg></button>
+      </header>
+      <dl class="keys-list">
+        <div>
+          <dt>Search documents, chats and actions</dt>
+          <dd><kbd class="kbd" data-mod>⌘</kbd><kbd class="kbd">K</kbd></dd>
+        </div>
+        <div>
+          <dt>Write a question</dt>
+          <dd><kbd class="kbd">/</kbd></dd>
+        </div>
+        <div>
+          <dt>Ask it, or start a new line</dt>
+          <dd><kbd class="kbd">↵</kbd><span>or</span><kbd class="kbd">⇧</kbd><kbd class="kbd">↵</kbd></dd>
+        </div>
+        <div>
+          <dt>Open the library</dt>
+          <dd><kbd class="kbd">L</kbd></dd>
+        </div>
+        <div>
+          <dt>Previous or next source, with one open</dt>
+          <dd><kbd class="kbd">←</kbd><kbd class="kbd">→</kbd></dd>
+        </div>
+        <div>
+          <dt>Find in the document you are reading</dt>
+          <dd><kbd class="kbd" data-mod>⌘</kbd><kbd class="kbd">F</kbd></dd>
+        </div>
+        <div>
+          <dt>Stop the answer, or close what is open</dt>
+          <dd><kbd class="kbd">esc</kbd></dd>
+        </div>
+        <div>
+          <dt>Show this list</dt>
+          <dd><kbd class="kbd">?</kbd></dd>
+        </div>
+      </dl>
+      <p class="keys-foot">Drop a PDF anywhere on the page to add it to your library.</p>
     </div>
   </div>
 

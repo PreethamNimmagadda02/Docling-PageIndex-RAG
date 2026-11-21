@@ -9,6 +9,10 @@ PDF; DELETE /documents/{id} removes a document (any except the evaluation filing
 /chat's doc_filter; with none named it searches every document (the library scope; the evaluation scripts call the
 pipeline with the filings scope instead).
 
+Reading a document: GET /documents/{id}/outline is its section tree (the one the tree search reads) and
+GET /documents/{id}/search?q= finds exact words in it, each hit with its page and its place on the page. Neither asks
+a model. GET /page/{id}/{n} is a page image; ?w= asks for a small one.
+
 The web app (ui/web) is served at /, after every API route.
 
 Conversations: PUT /conversations/{id} saves one (the UI sends the whole conversation after each answer; the first
@@ -18,6 +22,7 @@ GET /conversations/{id} opens one and DELETE /conversations/{id} removes it.
 from __future__ import annotations
 
 import asyncio
+import gzip
 import io
 import json
 import re
@@ -26,6 +31,7 @@ import tempfile
 import time
 from contextlib import asynccontextmanager
 from dataclasses import asdict
+from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 from urllib.parse import quote
@@ -54,6 +60,10 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(title="RAG over long PDFs: Docling + PageIndex", lifespan=lifespan)
 CATEGORY_MAX = 40
 DOC_RE = re.compile(r"^[A-Za-z0-9_.\-]+$")
+BLOCK_RE = re.compile(r'<block id="([^"]+)">(.*?)</block>', re.S)   # a page's text, block by block (pages.markdown)
+OUTLINE_SUMMARY_CHARS = 240   # a section's summary in the outline: its start
+FIND_MAX_HITS = 80            # passages listed for one search inside a document
+THUMB_WIDTHS = (120, 240, 480)
 UPLOAD_JOBS: dict[str, asyncio.Task] = {}  # running or queued indexing jobs of this server process
 _slot: asyncio.Semaphore | None = None
 
@@ -103,10 +113,10 @@ def health():
 def documents():
     """Every document: the ones you uploaded first (newest first), then the evaluation filings, which cannot be removed."""
     with connect() as conn:
-        rows = conn.execute("SELECT doc_id, title, num_pages, description, category FROM documents "
+        rows = conn.execute("SELECT doc_id, title, num_pages, description, category, created_at FROM documents "
                             "ORDER BY doc_id = ANY(%s), created_at DESC, title", (list(CORPUS_IDS),)).fetchall()
-    return [{"doc_id": d, "title": t, "num_pages": n, "description": desc, "category": cat, "removable": d not in CORPUS_IDS}
-            for d, t, n, desc, cat in rows]
+    return [{"doc_id": d, "title": t, "num_pages": n, "description": desc, "category": cat, "removable": d not in CORPUS_IDS,
+             "added": added.isoformat()} for d, t, n, desc, cat, added in rows]
 
 
 @app.patch("/documents/{doc_id}")
@@ -218,6 +228,7 @@ async def delete_document(doc_id: str):
     except uploads.UploadError as e:
         raise HTTPException(403, str(e)) from e
     UPLOAD_JOBS.pop(doc_id, None)
+    _thumbnail.cache_clear()   # its id can be given to the next upload of the same name
     return Response(status_code=204)
 
 
@@ -307,6 +318,83 @@ async def chat(req: ChatRequest):
     return StreamingResponse(stream(), media_type="text/event-stream")
 
 
+def _clip(text: str | None, chars: int) -> str:
+    """The start of a text on one line, cut at a word with an ellipsis when it is longer than chars."""
+    line = " ".join((text or "").split())
+    return line if len(line) <= chars else line[:chars].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+
+
+def _outline(nodes: list[dict]) -> list[dict]:
+    """The section tree as the reader shows it: each section's title, first and last page and the start of its summary."""
+    return [{"id": n.get("node_id"), "title": n.get("title") or "Untitled section", "page": n.get("start_index"),
+             "end": n.get("end_index"), "summary": _clip(n.get("summary"), OUTLINE_SUMMARY_CHARS),
+             "nodes": _outline(n.get("nodes") or [])} for n in nodes]
+
+
+@app.get("/documents/{doc_id}/outline")
+def document_outline(doc_id: str, request: Request):
+    """The document's sections as a tree: the same tree the tree search reads, with the summaries written when the
+    document was indexed. Sent compressed (a long manual has thousands of sections)."""
+    row = None
+    if DOC_RE.match(doc_id):
+        with connect() as conn:
+            row = conn.execute("SELECT title, num_pages, tree FROM documents WHERE doc_id = %s", (doc_id,)).fetchone()
+    if row is None:
+        raise HTTPException(404, "unknown document")
+    title, pages, tree = row
+    body = json.dumps({"doc_id": doc_id, "title": title, "num_pages": pages, "sections": _outline(tree or [])}).encode()
+    headers = {"Vary": "Accept-Encoding"}
+    if "gzip" in request.headers.get("accept-encoding", ""):
+        body, headers["Content-Encoding"] = gzip.compress(body, 5), "gzip"
+    return Response(body, media_type="application/json", headers=headers)
+
+
+def _passage(markdown: str) -> str:
+    """A block's text on one line, without a table's pipes and rules."""
+    return " ".join(re.sub(r"-{3,}|\|", " ", markdown).split())
+
+
+@app.get("/documents/{doc_id}/search")
+def search_document(doc_id: str, q: str = Query(min_length=2, max_length=80)):
+    """Find exact words in one document, in any case and across line breaks: the passages that contain them, in reading
+    order, each with its page, its place on the page and the text around the first match. Not a question: no model is
+    asked, so it is instant and free. At most FIND_MAX_HITS passages are listed; `total` counts them all."""
+    words = q.split()
+    if not DOC_RE.match(doc_id):
+        raise HTTPException(404, "unknown document")
+    if not words:
+        raise HTTPException(422, "nothing to search for")
+    typed = [re.escape(w) for w in words]   # literal: nothing typed is a pattern
+    found = re.compile(r"\s+".join(typed), re.I)   # in a passage, whose text is on one line without a table's pipes and rules
+    pattern = r"(?:\s|\||-)+".join(typed)          # in a page as stored, where a table's cells have pipes between them
+    with connect() as conn:
+        if conn.execute("SELECT 1 FROM documents WHERE doc_id = %s", (doc_id,)).fetchone() is None:
+            raise HTTPException(404, "unknown document")
+        pages = conn.execute("SELECT page_no, markdown FROM pages WHERE doc_id = %s AND markdown ~* %s ORDER BY page_no",
+                             (doc_id, pattern)).fetchall()
+        hits, total, on_pages = [], 0, set()
+        for page_no, markdown in pages:
+            blocks = BLOCK_RE.findall(markdown) or [(None, markdown)]   # a page stored without block tags is one passage
+            for ref, raw in blocks:
+                text = _passage(raw)
+                m = found.search(text)
+                if m is None:
+                    continue
+                total += 1
+                on_pages.add(page_no)
+                if len(hits) < FIND_MAX_HITS:
+                    start = max(0, m.start() - 70)
+                    start = text.find(" ", start) + 1 if start and " " in text[start:m.start()] else start
+                    snippet = ("…" if start else "") + _clip(text[start:], m.end() - start + 110)
+                    hits.append({"page": page_no, "block": ref, "bbox": None, "snippet": snippet,
+                                 "matches": len(found.findall(text))})
+        refs = [h["block"] for h in hits if h["block"]]
+        boxes = dict(conn.execute("SELECT ref, bbox FROM blocks WHERE doc_id = %s AND ref = ANY(%s)", (doc_id, refs)).fetchall()) if refs else {}
+    for h in hits:
+        h["bbox"] = boxes.get(h["block"])
+    return {"doc_id": doc_id, "query": " ".join(words), "hits": hits, "total": total, "pages": len(on_pages)}
+
+
 @app.get("/documents/{doc_id}/pdf")
 def document_pdf(doc_id: str):
     """The original PDF, shown inline (the browser's own viewer); any document, filing or upload."""
@@ -324,17 +412,37 @@ def document_pdf(doc_id: str):
     return Response(data, media_type="application/pdf", headers={"Content-Disposition": disposition, "Cache-Control": "private, max-age=3600"})
 
 
+@lru_cache(maxsize=512)
+def _thumbnail(doc_id: str, page_no: int, width: int) -> bytes:
+    """A page image at a small width, as a JPEG (a library row or a source card shows it a few dozen pixels wide)."""
+    from PIL import Image
+
+    img = Image.open(io.BytesIO(store().get_bytes(page_key(doc_id, page_no)))).convert("RGB")
+    img.thumbnail((width, width * 4), Image.Resampling.LANCZOS)   # keeps the page's shape; never enlarges
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=84, optimize=True)
+    return buf.getvalue()
+
+
 @app.get("/page/{doc_id}/{page_no}")
-def page_image(doc_id: str, page_no: int, refs: list[str] = Query(default=[])):
-    """Page PNG; with ?refs=... the cited blocks are outlined (bbox overlay via Pillow)."""
+def page_image(doc_id: str, page_no: int, refs: list[str] = Query(default=[]), w: int | None = Query(default=None, ge=1, le=4000),
+               v: str | None = Query(default=None, max_length=40)):
+    """Page PNG; with ?refs=... the cited blocks are outlined (bbox overlay via Pillow); with ?w=... a small JPEG, at
+    the nearest of THUMB_WIDTHS that is at least as wide. An address with ?v=... (the app sends when the document was
+    added) may be kept by the browser: a document's pages never change, and a document added again under the same
+    id gets a new address."""
     if not DOC_RE.match(doc_id):
         raise HTTPException(400, "bad doc_id")
+    keep = {"Cache-Control": "private, max-age=604800, immutable"} if v else {}
     try:
+        if w and not refs:
+            width = next((t for t in THUMB_WIDTHS if t >= w), THUMB_WIDTHS[-1])
+            return Response(_thumbnail(doc_id, page_no, width), media_type="image/jpeg", headers=keep)
         data = store().get_bytes(page_key(doc_id, page_no))
     except NotFound:
         raise HTTPException(404, "page image not found") from None
     if not refs:
-        return Response(data, media_type="image/png")
+        return Response(data, media_type="image/png", headers=keep)
     from PIL import Image, ImageDraw
 
     with connect() as conn:

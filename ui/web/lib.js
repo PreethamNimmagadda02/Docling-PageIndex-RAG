@@ -201,3 +201,112 @@ export function matchScore(text, query) {
   }
   return score;
 }
+
+// ---------------------------------------------------------------- saved chats, by day
+/** Chats (newest first) under the day they were last changed: Today, Yesterday, Last 7 days, Last 30 days, Older.
+ *  Returns [[label, chats]] in the order given; days are the reader's own calendar days. */
+export function groupByDay(items, now = Date.now()) {
+  const dayOf = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+  const today = dayOf(now);
+  const labelOf = (iso) => {
+    const t = new Date(iso).getTime();
+    if (Number.isNaN(t)) return "Older";
+    const days = Math.round((today - dayOf(t)) / 86400000);
+    return days <= 0 ? "Today" : days === 1 ? "Yesterday" : days < 7 ? "Last 7 days" : days < 30 ? "Last 30 days" : "Older";
+  };
+  const groups = [];
+  for (const it of items || []) {
+    const label = labelOf(it.updated_at);
+    if (groups.at(-1)?.[0] === label) groups.at(-1)[1].push(it);
+    else groups.push([label, [it]]);
+  }
+  return groups;
+}
+
+// ---------------------------------------------------------------- an answer's sources and how it was found, in words
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+/** What an answer cites: how many passages, on how many pages, and how many of them were not in the pages the search
+ *  read (a citation the model was never shown). `label` says it in a few words. */
+export function grounding(citations) {
+  const cites = uniqueCitations(citations);
+  const n = cites.length;
+  const pages = new Set(cites.map((c) => `${c.doc_id}|${c.page}`)).size;
+  const off = cites.filter((c) => !c.in_context).length;
+  const label = !n ? "No source cited" : off ? `${off} of ${plural(n, "source")} not in the pages read` : `${plural(n, "source")} · ${plural(pages, "page")}`;
+  return { n, pages, off, label };
+}
+
+/** How an answer was found, as steps: [{k: step name, t: what happened, d: detail, pages: [{doc, page, cited}]}].
+ *  res is /chat's result; res.scope is the documents pinned when it was asked (missing on answers saved before that
+ *  was recorded). titleOf turns a document id into its title. */
+export function answerTrail(res, titleOf = (id) => id) {
+  const steps = [];
+  const read = (res.retrieved_pages || []).map(([doc, page]) => ({ doc, page }));
+  const used = [...new Set(read.map((p) => p.doc))];
+  const names = (ids) => ids.map(titleOf).join(" · ");
+  const scope = res.scope;
+  if (scope?.length) steps.push({ k: "Scope", t: scope.length === 1 ? "Searched the pinned document" : `Searched the ${scope.length} pinned documents`, d: names(scope) });
+  else if (used.length) steps.push({ k: "Scope", t: scope ? "Nothing was pinned: chose from the whole library" : "Documents it used", d: names(used) });
+
+  const sure = (x) => (typeof x === "number" ? ` (${Math.round(x * 100)}% sure)` : "");
+  const score = (g) => (typeof g?.score === "number" ? ` (score ${g.score.toFixed(2)})` : "");
+  if (res.system === "A") steps.push({ k: "Method", t: "Vector search", d: "Ranked the passages that best match the question." });
+  else if (res.system === "B") steps.push({ k: "Method", t: "Tree search", d: "Read the table of contents, then opened the pages it pointed to." });
+  else if (res.system === "C") {
+    const kind = res.route?.kind;
+    const read_as = kind ? `Read as ${/^[aeiou]/i.test(kind) ? "an" : "a"} ${kind} question${sure(res.route.confidence)}` : "Routed";
+    const how = res.path === "fast" ? `Ranked the best passages${res.gate ? `, then checked they were enough to answer${score(res.gate)}` : ""}.`
+      : res.path === "fast->deep" ? `Ranked the best passages first. They were not enough${score(res.gate)}, so it read the pages instead.`
+        : "Read the table of contents, then opened the pages it pointed to.";
+    steps.push({ k: "Method", t: read_as, d: how });
+  }
+
+  if (read.length) {
+    const cited = new Set(uniqueCitations(res.citations).map((c) => `${c.doc_id}|${c.page}`));
+    steps.push({ k: "Read", t: read.length >= 10 ? "The first 10 pages it read" : `${plural(read.length, "page")} it read`,
+      pages: read.map((p) => ({ ...p, cited: cited.has(`${p.doc}|${p.page}`) })) });
+  }
+  const g = grounding(res.citations);
+  steps.push({ k: "Answer", t: g.label, d: g.off ? "A source outside the pages read may not say what the answer claims: check it on the page."
+    : g.n ? "Every cited passage is in the pages it read. Open one to check it against the page." : "The answer cites nothing, so there is nothing to check it against." });
+  return steps;
+}
+
+/** The sections a page falls in, outermost first, as their positions among their siblings ([2, 0] is the first
+ *  subsection of the third section): at each level, the last section that starts on or before the page. */
+export function outlinePath(sections, page) {
+  const path = [];
+  let level = sections || [];
+  while (level.length) {
+    let at = -1;
+    for (let k = 0; k < level.length; k++) if ((level[k].page ?? 1) <= page) at = k;
+    if (at < 0) break;
+    path.push(at);
+    level = level[at].nodes || [];
+  }
+  return path;
+}
+
+// ---------------------------------------------------------------- taking an answer elsewhere
+/** An answer as Markdown for a report: its text with the [n] markers, then the numbered sources (document and page). */
+export function answerMarkdown(a, titleOf = (id) => id) {
+  const cites = uniqueCitations(a?.result?.citations);
+  const text = String(a?.rendered || numberLiveCites(a?.content || "")).trim();
+  if (!cites.length) return text;
+  return `${text}\n\n**Sources**\n\n${cites.map((c, k) => `${k + 1}. ${titleOf(c.doc_id)}, page ${c.page}`).join("\n")}`;
+}
+
+/** A whole chat as a Markdown document: every answered question as a heading, its answer and its sources. */
+export function chatMarkdown(title, messages, titleOf = (id) => id, when = new Date()) {
+  const date = when.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const out = [`# ${String(title || "Chat").replace(/\s+/g, " ").trim()}`, `_Exported from CtrlAsk on ${date}. The numbers in square brackets point to the sources under each answer._`];
+  for (let i = 0; i < (messages || []).length; i++) {
+    if (messages[i].role !== "user" || messages[i + 1]?.role !== "assistant") continue;
+    out.push(`## ${String(messages[i].content).replace(/\s+/g, " ").trim()}`, answerMarkdown(messages[i + 1], titleOf));
+  }
+  return `${out.join("\n\n")}\n`;
+}
+
+/** A file name from a title: lower-case words joined by hyphens. */
+export const fileSlug = (title) => String(title ?? "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/, "") || "chat";

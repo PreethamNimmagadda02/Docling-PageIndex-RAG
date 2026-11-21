@@ -1,16 +1,16 @@
-# Graph Report - Docling-PageIndex-RAG  (2026-11-09)
+# Graph Report - Docling-PageIndex-RAG  (2026-11-21)
 
 ## Corpus Check
-- 110 files · ~108,757 words
+- 119 files · ~118,626 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 2290 nodes · 3556 edges · 188 communities (171 shown, 17 thin omitted)
-- Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 381 edges (avg confidence: 0.79)
+- 2680 nodes · 4067 edges · 235 communities (217 shown, 18 thin omitted)
+- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 386 edges (avg confidence: 0.79)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3403e367`
+- Built from commit: `6215cca7`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -185,16 +185,63 @@
 - [[_COMMUNITY_Community 180|Community 180]]
 - [[_COMMUNITY_Community 181|Community 181]]
 - [[_COMMUNITY_Community 182|Community 182]]
+- [[_COMMUNITY_Community 183|Community 183]]
 - [[_COMMUNITY_Community 184|Community 184]]
 - [[_COMMUNITY_Community 185|Community 185]]
 - [[_COMMUNITY_Community 187|Community 187]]
+- [[_COMMUNITY_Community 188|Community 188]]
 - [[_COMMUNITY_Community 189|Community 189]]
+- [[_COMMUNITY_Community 190|Community 190]]
+- [[_COMMUNITY_Community 191|Community 191]]
+- [[_COMMUNITY_Community 192|Community 192]]
+- [[_COMMUNITY_Community 193|Community 193]]
+- [[_COMMUNITY_Community 194|Community 194]]
+- [[_COMMUNITY_Community 195|Community 195]]
+- [[_COMMUNITY_Community 196|Community 196]]
+- [[_COMMUNITY_Community 197|Community 197]]
+- [[_COMMUNITY_Community 198|Community 198]]
+- [[_COMMUNITY_Community 199|Community 199]]
+- [[_COMMUNITY_Community 200|Community 200]]
+- [[_COMMUNITY_Community 201|Community 201]]
+- [[_COMMUNITY_Community 202|Community 202]]
+- [[_COMMUNITY_Community 203|Community 203]]
+- [[_COMMUNITY_Community 204|Community 204]]
+- [[_COMMUNITY_Community 205|Community 205]]
+- [[_COMMUNITY_Community 206|Community 206]]
+- [[_COMMUNITY_Community 207|Community 207]]
+- [[_COMMUNITY_Community 208|Community 208]]
+- [[_COMMUNITY_Community 209|Community 209]]
+- [[_COMMUNITY_Community 210|Community 210]]
+- [[_COMMUNITY_Community 211|Community 211]]
+- [[_COMMUNITY_Community 212|Community 212]]
+- [[_COMMUNITY_Community 213|Community 213]]
+- [[_COMMUNITY_Community 214|Community 214]]
+- [[_COMMUNITY_Community 215|Community 215]]
+- [[_COMMUNITY_Community 216|Community 216]]
+- [[_COMMUNITY_Community 217|Community 217]]
+- [[_COMMUNITY_Community 218|Community 218]]
+- [[_COMMUNITY_Community 219|Community 219]]
+- [[_COMMUNITY_Community 220|Community 220]]
+- [[_COMMUNITY_Community 221|Community 221]]
+- [[_COMMUNITY_Community 222|Community 222]]
+- [[_COMMUNITY_Community 223|Community 223]]
+- [[_COMMUNITY_Community 224|Community 224]]
+- [[_COMMUNITY_Community 225|Community 225]]
+- [[_COMMUNITY_Community 226|Community 226]]
+- [[_COMMUNITY_Community 227|Community 227]]
+- [[_COMMUNITY_Community 228|Community 228]]
+- [[_COMMUNITY_Community 229|Community 229]]
+- [[_COMMUNITY_Community 230|Community 230]]
+- [[_COMMUNITY_Community 231|Community 231]]
+- [[_COMMUNITY_Community 232|Community 232]]
+- [[_COMMUNITY_Community 233|Community 233]]
+- [[_COMMUNITY_Community 234|Community 234]]
 
 ## God Nodes (most connected - your core abstractions)
-1. `$()` - 59 edges
+1. `$()` - 74 edges
 2. `per_document` - 48 edges
 3. `Store` - 45 edges
-4. `connect()` - 38 edges
+4. `connect()` - 41 edges
 5. `answer()` - 22 edges
 6. `System C: routed (Haiku router + gate)` - 22 edges
 7. `A` - 21 edges
@@ -209,25 +256,25 @@
   tests/test_profiles.py → rag/types.py
 - `test_run_errors_count_as_incorrect()` --calls--> `summarize()`  [INFERRED]
   tests/test_eval.py → eval/stats.py
+- `test_page_hit_requires_gold_doc_and_top5()` --calls--> `page_hit()`  [INFERRED]
+  tests/test_stats.py → eval/stats.py
 - `test_run_errors_count_as_incorrect()` --calls--> `summarize()`  [INFERRED]
   tests/test_review_fixes.py → eval/stats.py
-- `ingest()` --calls--> `parsed_key()`  [INFERRED]
-  ingest/run.py → rag/storage.py
 
 ## Hyperedges (group relationships)
 - **System C routed pipeline components** — readme_system_c, readme_document_selection, readme_router, readme_evidence_gate, readme_fast_path, readme_deep_path, readme_chunk_backup [EXTRACTED 1.00]
 - **Docker compose infrastructure: Postgres, MinIO, Redis** — docker_compose_db_service, docker_compose_minio_service, docker_compose_redis_service, readme_postgres_pgvector, readme_minio_object_storage, readme_redis_reply_cache [EXTRACTED 1.00]
 - **v3 held-out comparison of v1, v2, v3 on the same 52 questions** — readme_version_v1, readme_version_v2, readme_version_v3, readme_split_v3, results_results_v3, results_error_analysis_v3 [EXTRACTED 1.00]
 
-## Communities (188 total, 17 thin omitted)
+## Communities (235 total, 18 thin omitted)
 
 ### Community 0 - "Decisions and Versions Log"
-Cohesion: 0.23
-Nodes (19): fake_claude(), _need_amd(), The pipeline with a scripted Claude: systems A, B, C end to end on the real data, When every tree agent fails (a rate limit, say) and nothing else was found, the, Nothing pinned: the evaluation filings only. Pinned: exactly the pinned document, The app's scope: with nothing pinned, the library selector is asked and every do, run(), test_a_question_searches_the_filings_unless_documents_are_pinned() (+11 more)
+Cohesion: 0.15
+Nodes (25): agent_backend(), fake_claude(), A scripted stand-in for Claude so the whole pipeline runs without network or spe, The tree-search agent's first turn: it asks for page 54., A tree-search agent that reads page 54, then ends with `final_json` as its answe, _read_page_54(), _need_amd(), The pipeline with a scripted Claude: systems A, B, C end to end on the real data (+17 more)
 
 ### Community 1 - "Evaluation Runner"
 Cohesion: 0.14
-Nodes (18): Protocol, decide(), DocHit, EvidenceGate, GateDecision, make_gate(), make_router(), Router and evidence-gate result types, and the shared routing rule. (+10 more)
+Nodes (17): Ponytail cleanup pass (2026-11-02), Protocol, decide(), EvidenceGate, GateDecision, make_gate(), make_router(), Router and evidence-gate result types, and the shared routing rule. (+9 more)
 
 ### Community 2 - "Docling Tree Adapter"
 Cohesion: 0.06
@@ -238,16 +285,16 @@ Cohesion: 0.06
 Nodes (25): ABC, cache(), FileCache, migrate(), Cache of Claude replies, keyed by the request hash (rag/llm.py): a replayed requ, The configured backend (one per process)., The configured backend (one per process)., The configured backend (one per process). (+17 more)
 
 ### Community 4 - "Context Assembly"
-Cohesion: 0.11
-Nodes (20): embed_query(), _search(), hybrid_search(), _or_query(), prepare(), Hybrid search: top-50 by vector distance + top-50 by keyword rank, fused with RR, Keyword arm: OR the content words so long questions still match (plainto_tsquery, Keyword arm: OR the content words so long questions still match (plainto_tsquery (+12 more)
+Cohesion: 0.07
+Nodes (34): chunk_document(), _chunker(), embed_passages(), embed_query(), embedder(), HybridChunker (embedding model's tokenizer) + bge-small-en-v1.5 embeddings, link, Chunks with contextualized text, the tree node of their first item, and their pa, Chunks with contextualized text, the tree node of their first item, and their pa (+26 more)
 
 ### Community 5 - "Reply Cache"
 Cohesion: 0.08
-Nodes (35): acomplete(), _cache_get(), _cache_put(), _call_api(), complete(), _key(), LLMResult, LLMUnavailable (+27 more)
+Nodes (34): acomplete(), _cache_get(), _cache_put(), _call_api(), complete(), _key(), LLMResult, LLMUnavailable (+26 more)
 
 ### Community 6 - "Object Storage Backends"
-Cohesion: 0.12
-Nodes (20): corpus_docs(), library_docs(), load_catalog(), Document selection: one Haiku call picks the document(s) a question names from a, Documents in scope (RAG_CORPUS=core|fresh|all); None means every loaded corpus d, Documents in scope when nothing is pinned (RAG_CORPUS=core|fresh|all): the evalu, Documents in scope when nothing is pinned (RAG_CORPUS=core|fresh|all): the evalu, Every document, uploads included: what a question with nothing pinned searches i (+12 more)
+Cohesion: 0.13
+Nodes (19): corpus_docs(), library_docs(), load_catalog(), Document selection: one Haiku call picks the document(s) a question names from a, Documents in scope (RAG_CORPUS=core|fresh|all); None means every loaded corpus d, Documents in scope when nothing is pinned (RAG_CORPUS=core|fresh|all): the evalu, Documents in scope when nothing is pinned (RAG_CORPUS=core|fresh|all): the evalu, Every document, uploads included: what a question with nothing pinned searches i (+11 more)
 
 ### Community 7 - "PDF Upload and Tests"
 Cohesion: 0.11
@@ -259,11 +306,11 @@ Nodes (40): docling_to_pageindex(), nest_numbered(), page_map(), DoclingDocument
 
 ### Community 9 - "Eval Judge"
 Cohesion: 0.05
-Nodes (99): docs/decisions.md (build decisions and review outcomes), Answer prompt v2 (direct answer first, standard metric definitions), Ruling: Anthropic SDK instead of LiteLLM, Final review (opus reviewer: 0 Critical, 5 Important, 16 Minor), Answer-prompt rules for financial firms and liquidation value, FinanceBench gold metric-definition disagreement, Ponytail cleanup pass (2026-11-02), Rejected: Sonnet 5.5 for analysis answers (+91 more)
+Nodes (103): docs/decisions.md (build decisions and review outcomes), Answer prompt v2 (direct answer first, standard metric definitions), Ruling: Anthropic SDK instead of LiteLLM, Final review (opus reviewer: 0 Critical, 5 Important, 16 Minor), Answer-prompt rules for financial firms and liquidation value, FinanceBench gold metric-definition disagreement, Rejected: Sonnet 5.5 for analysis answers, Ruling: drop_block for preserved-thinking 400s (+95 more)
 
 ### Community 10 - "Error Analysis and Charts"
-Cohesion: 0.13
-Nodes (17): CategoryBody, ChatRequest, ConversationBody, health(), lifespan(), Message, FastAPI service: POST /chat (SSE), page images with block highlights, documents., Bring the schema up to date before the first request (it is idempotent), so a ne (+9 more)
+Cohesion: 0.1
+Nodes (19): _clip(), document_outline(), health(), lifespan(), _outline(), _passage(), FastAPI service: POST /chat (SSE), page images with block highlights, documents., The start of a text on one line, cut at a word with an ellipsis when it is longe (+11 more)
 
 ### Community 11 - "Ingest and Upload Job"
 Cohesion: 0.05
@@ -275,7 +322,7 @@ Nodes (38): add_upload(), conversation_row(), discard(), documents(), footer(), 
 
 ### Community 13 - "Page Images and Loading"
 Cohesion: 0.08
-Nodes (27): pdf_key(), counts(), make_pdf(), post(), PDF upload: document ids, validation, status files, the indexing job, and the AP, The command line is `python -m ingest.upload <doc_id>`; anything else is refused, A temporary object store and log folder; MinIO and the real logs are not touched, The PDF bank is gone: an old `kept` flag in a status object changes nothing. (+19 more)
+Nodes (23): counts(), put_pdf(), queued(), PDF upload: document ids, validation, status files, the indexing job, and the AP, A new upload whose status is `queued`, as the API leaves it before the job start, A new upload whose status is `queued`, as the API leaves it before the job start, The command line is `python -m ingest.upload <doc_id>`; anything else is refused, The command line is `python -m ingest.upload <doc_id>`; anything else is refused (+15 more)
 
 ### Community 14 - "Compose Services and Migration"
 Cohesion: 0.14
@@ -286,36 +333,36 @@ Cohesion: 0.08
 Nodes (23): Ask about your own PDF, Bank benchmark: five questions on every document (4 November, evening), code:bash (cp .env.example .env              # add ANTHROPIC_API_KEY), code:bash (uv run python -m eval.build_questions                 # spli), code:block3 (ingest/   parse.py (Docling) · adapter.py (tree, block-tagge), Documents: your PDFs and the filings, Evaluation, Fresh held-out test — 12 new filings, 24 FinanceBench questions, never tuned on, each version run once (+15 more)
 
 ### Community 16 - "Streamlit UI"
-Cohesion: 0.1
-Nodes (29): answerHTML(), catEditor(), errorHTML(), highlight(), norm(), paintLive(), setPhase(), cells() (+21 more)
+Cohesion: 0.08
+Nodes (40): answerHTML(), norm(), paintLive(), setPhase(), showPeek(), toggleTrail(), trailHTML(), answerMarkdown() (+32 more)
 
 ### Community 17 - "Hybrid Search"
-Cohesion: 0.21
-Nodes (15): _chart(), comparisons(), fmt(), handcheck_agreement(), is_correct(), load(), Metrics, paired bootstrap intervals, results table and accuracy-vs-cost chart., Counts toward accuracy: judged rows, plus run errors (a crash is a wrong answer) (+7 more)
+Cohesion: 0.14
+Nodes (21): category(), main(), Failure categories per system on a split, plus ~5 examples each, and a by-source, _chart(), comparisons(), fmt(), handcheck_agreement(), is_correct() (+13 more)
 
 ### Community 18 - "Community 18"
-Cohesion: 0.08
-Nodes (33): clean_title(), delete_upload(), has_text_layer(), is_upload_id(), list_ready(), User-uploaded PDFs: validation, status files, the indexing job and cleanup.  An, Remove an uploaded document completely: database rows, PDF, parsed JSON, page im, False for a scanned PDF: OCR is off, so a page without a text layer would index (+25 more)
+Cohesion: 0.07
+Nodes (38): clean_title(), delete_index(), delete_upload(), has_text_layer(), is_upload_id(), list_ready(), User-uploaded PDFs: validation, status files, the indexing job and cleanup.  An, Remove an uploaded document completely: database rows, PDF, parsed JSON, page im (+30 more)
 
 ### Community 19 - "Community 19"
-Cohesion: 0.14
-Nodes (12): Profile, profile_for(), Domain profiles: the wording and extras of the pipeline that depend on what kind, FILINGS for the evaluation filings (nothing pinned, or only filings); GENERAL as, FILINGS for the shared filing corpus (nothing pinned, or only filings); GENERAL, FILINGS for the evaluation filings (nothing pinned, or only filings); GENERAL as, Domain profiles: the shared filings keep their evaluated wording, every other PD, sha() (+4 more)
+Cohesion: 0.22
+Nodes (8): Profile, profile_for(), Domain profiles: the wording and extras of the pipeline that depend on what kind, FILINGS for the evaluation filings (nothing pinned, or only filings); GENERAL as, FILINGS for the shared filing corpus (nothing pinned, or only filings); GENERAL, FILINGS for the evaluation filings (nothing pinned, or only filings); GENERAL as, test_only_documents_outside_the_corpus_switch_to_the_general_profile(), test_only_uploads_switch_to_the_general_profile()
 
 ### Community 20 - "Review-Fix Regression Tests"
-Cohesion: 0.07
-Nodes (39): categoriesOf(), closeLibrary(), closePalette(), closeViewer(), editCategory(), isMac, lensState, library (+31 more)
+Cohesion: 0.06
+Nodes (52): briefHTML(), catEditor(), cleanBlock(), copyAnswer(), coverHTML(), docTitle(), errorHTML(), exchangeEyebrow() (+44 more)
 
 ### Community 21 - "Tree Search Tools"
 Cohesion: 0.17
 Nodes (11): A: 11 failures, A-v1: 34 failures, A-v2: 11 failures, Accuracy by question source, B: 3 failures, B-v1: 23 failures, B-v2: 10 failures, C: 4 failures (+3 more)
 
 ### Community 22 - "Community 22"
-Cohesion: 0.11
-Nodes (18): page_hit(), paired_bootstrap(), Accuracy difference A - B on the same questions (1 = correct, 0 = wrong), with a, Accuracy difference A - B on the same questions (1 = correct, 0 = wrong), with a, Evidence page (any gold page of the gold filing) among the first k retrieved pag, Evidence page (any gold page of the gold filing) among the first k retrieved pag, judge_one(), Evaluation: question splits, run statistics and the judge. (+10 more)
+Cohesion: 0.13
+Nodes (15): paired_bootstrap(), Accuracy difference A - B on the same questions (1 = correct, 0 = wrong), with a, Accuracy difference A - B on the same questions (1 = correct, 0 = wrong), with a, judge_one(), Evaluation: question splits, run statistics and the judge., Judge a run file holding one answer to the first `split` question, with the mode, test_judge_failure_is_none_not_incorrect(), test_judge_gets_room_to_think() (+7 more)
 
 ### Community 23 - "Claude Wrapper Tests"
-Cohesion: 0.13
-Nodes (16): _reply(), test_judge_gets_room_to_think(), complete(), LLM wrapper: cache, cost log, spend cap, JSON parsing (fake backend; no network), A scripted reply cached under a request must not be replayed once the real API i, A scripted reply cached under a request must not be replayed once the real API i, A scripted reply cached under a request must not be replayed once the real API i, A scripted reply cached under a request must not be replayed once the real API i (+8 more)
+Cohesion: 0.14
+Nodes (15): _reply(), complete(), LLM wrapper: cache, cost log, spend cap, JSON parsing (fake backend; no network), A scripted reply cached under a request must not be replayed once the real API i, A scripted reply cached under a request must not be replayed once the real API i, A scripted reply cached under a request must not be replayed once the real API i, A scripted reply cached under a request must not be replayed once the real API i, test_cache_and_cost_log() (+7 more)
 
 ### Community 24 - "UI Tests"
 Cohesion: 0.18
@@ -330,8 +377,8 @@ Cohesion: 0.2
 Nodes (9): generate(), Answer generation (spec prompt). Same model and prompt for every system; the dom, rewrite(), answer(), library applies when nothing is pinned: False searches the evaluation filings ex, scope applies when nothing is pinned: "filings" searches the evaluation corpus e, Group chunk hits by document and keep the top N documents (with the sections the, [(doc_id, hint_node_ids)] ordered by summed fused score. (+1 more)
 
 ### Community 27 - "Financial Statements Injection"
-Cohesion: 0.12
-Nodes (16): A web app in place of the Streamlit UI (6 November 2026), Bank benchmark: five questions on every document (4 November 2026, evening), Build decisions and review outcomes, Files and cache out of data/ (2026-11-02), General by design: domain profiles (4 November 2026), PDF bank, one list, resilient summaries (3 November 2026), PDF upload (2026-11-02), Ponytail pass (2026-11-02) (+8 more)
+Cohesion: 0.11
+Nodes (17): A web app in place of the Streamlit UI (6 November 2026), Bank benchmark: five questions on every document (4 November 2026, evening), Build decisions and review outcomes, Files and cache out of data/ (2026-11-02), General by design: domain profiles (4 November 2026), PDF bank, one list, resilient summaries (3 November 2026), PDF upload (2026-11-02), Ponytail pass (2026-11-02) (+9 more)
 
 ### Community 28 - "Docling Parse Step"
 Cohesion: 0.22
@@ -342,16 +389,16 @@ Cohesion: 0.2
 Nodes (10): _attach_block_text(), check_citations(), parse_citations(), Parse <cite/> tags, check each cited page/block was in the retrieved context, re, [(doc, page, block, sentence)] in order of appearance., Code check (one-week scope): every cited page, and block if given, must be in th, Replace <cite/> tags with [n] markers (n = index into cites, de-duplicated by do, render() (+2 more)
 
 ### Community 30 - "Community 30"
-Cohesion: 0.2
-Nodes (15): buildReader(), closeReader(), docTitle(), exchangeEyebrow(), hidePeek(), markActive(), openEvidence(), openReader() (+7 more)
+Cohesion: 0.39
+Nodes (9): closeReader(), hidePeek(), markActive(), openEvidence(), openReader(), readCitation(), readerOpen(), readPage() (+1 more)
 
 ### Community 31 - "Held-out Compare Script"
-Cohesion: 0.15
-Nodes (13): _active_jobs(), Put a document in a category of the user's own, or take it out (null or empty)., Accept a PDF, validate it, and start indexing in the background. Poll GET /uploa, Accept a PDF, validate it, and start indexing in the background. Poll GET /uploa, Accept a PDF, validate it, and start indexing in the background. Poll GET /uploa, Accept a PDF, validate it, and start indexing in the background. Poll GET /uploa, Accept a PDF, validate it, and start indexing in the background. Poll GET /uploa, Accept a PDF, validate it, and start indexing in the background. Poll GET /uploa (+5 more)
+Cohesion: 0.13
+Nodes (15): _active_jobs(), Every document: the ones you uploaded first (newest first), then the evaluation, Accept a PDF, validate it, and start indexing in the background. Poll GET /uploa, Accept a PDF, validate it, and start indexing in the background. Poll GET /uploa, Accept a PDF, validate it, and start indexing in the background. Poll GET /uploa, Put a document in a category of the user's own, or take it out (null or empty)., Accept a PDF, validate it, and start indexing in the background. Poll GET /uploa, Accept a PDF, validate it, and start indexing in the background. Poll GET /uploa (+7 more)
 
 ### Community 32 - "Corpus Definition"
-Cohesion: 0.15
-Nodes (20): api(), ask(), completePairs(), deleteChat(), fail(), finish(), finishRename(), friendlyError() (+12 more)
+Cohesion: 0.1
+Nodes (45): api(), ask(), askAboutSection(), autosize(), closeEvidence(), closeNav(), completePairs(), copyText() (+37 more)
 
 ### Community 33 - "Community 33"
 Cohesion: 0.18
@@ -359,7 +406,7 @@ Nodes (25): A, B, C, decline, right, finance, health & forms, legal & government
 
 ### Community 34 - "Package Marker"
 Cohesion: 0.15
-Nodes (13): lookup, para, xlang, A, B, C, A, B (+5 more)
+Nodes (13): lookup, table, xlang, A, B, C, kinds, A (+5 more)
 
 ### Community 57 - "Community 57"
 Cohesion: 0.25
@@ -378,16 +425,16 @@ Cohesion: 0.25
 Nodes (7): content, stop_reason, usage, cache_read, cache_write, input_tokens, output_tokens
 
 ### Community 61 - "Community 61"
-Cohesion: 0.13
-Nodes (21): delete(), _doc_titles(), _ensure_table(), get(), is_named(), listing(), Saved conversations: one Postgres row per conversation, its messages (with their, Give a conversation the user's own name, kept from then on. It stays where it is (+13 more)
+Cohesion: 0.1
+Nodes (29): delete(), _doc_titles(), _ensure_table(), get(), is_named(), listing(), Saved conversations: one Postgres row per conversation, its messages (with their, Give a conversation the user's own name, kept from then on. It stays where it is (+21 more)
 
 ### Community 64 - "Community 64"
 Cohesion: 0.13
 Nodes (28): accuracy_pct, gold_page_retrieved_pct, n, accuracy_pct, gold_page_retrieved_pct, n, accuracy_pct, gold_page_retrieved_pct (+20 more)
 
 ### Community 65 - "Community 65"
-Cohesion: 0.18
-Nodes (11): page_image(), Page PNG; with ?refs=... the cited blocks are outlined (bbox overlay via Pillow), Page PNG; with ?refs=... the cited blocks are outlined (bbox overlay via Pillow), Page PNG; with ?refs=... the cited blocks are outlined (bbox overlay via Pillow), Page PNG; with ?refs=... the cited blocks are outlined (bbox overlay via Pillow), Page PNG; with ?refs=... the cited blocks are outlined (bbox overlay via Pillow), Page PNG; with ?refs=... the cited blocks are outlined (bbox overlay via Pillow), Page PNG; with ?refs=... the cited blocks are outlined (bbox overlay via Pillow) (+3 more)
+Cohesion: 0.11
+Nodes (19): page_image(), Page PNG; with ?refs=... the cited blocks are outlined (bbox overlay via Pillow), Page PNG; with ?refs=... the cited blocks are outlined (bbox overlay via Pillow), Page PNG; with ?refs=... the cited blocks are outlined (bbox overlay via Pillow), Rename a conversation; saving it again keeps the name., Saved conversations, the most recently changed first (without their messages)., Rename a conversation; saving it again keeps the name., Rename a conversation; saving it again keeps the name. (+11 more)
 
 ### Community 66 - "Community 66"
 Cohesion: 0.18
@@ -398,20 +445,20 @@ Cohesion: 0.18
 Nodes (11): cited, cost, decline, hedged, hit, p50, right, strict (+3 more)
 
 ### Community 68 - "Community 68"
-Cohesion: 0.13
-Nodes (16): load_questions(), grade(), handcheck(), judge_run(), latest_rows(), LLM judge against the gold answer; writes eval/runs/<run>.judged.jsonl. Hand-che, CSV of n judged answers for a human to grade; agreement is computed by eval.stat, (correct, reason, cost). None = the judge failed (truncated or unparseable reply (+8 more)
+Cohesion: 0.06
+Nodes (31): adjudicated, pct, right, credited, credited_by_kind, ambiguous_question, gold_contradicts_filing, several_valid_definitions (+23 more)
 
 ### Community 69 - "Community 69"
-Cohesion: 0.2
-Nodes (10): limit_upload_size(), Refuse an oversized upload from its Content-Length before the body is read., Refuse an oversized upload from its Content-Length before the body is read., Refuse an oversized upload from its Content-Length before the body is read., Refuse an oversized upload from its Content-Length before the body is read., Refuse an oversized upload from its Content-Length before the body is read., Refuse an oversized upload from its Content-Length before the body is read., Refuse an oversized upload from its Content-Length before the body is read. (+2 more)
+Cohesion: 0.18
+Nodes (11): limit_upload_size(), Refuse an oversized upload from its Content-Length before the body is read., Refuse an oversized upload from its Content-Length before the body is read., Refuse an oversized upload from its Content-Length before the body is read., Refuse an oversized upload from its Content-Length before the body is read., Refuse an oversized upload from its Content-Length before the body is read., Refuse an oversized upload from its Content-Length before the body is read., Refuse an oversized upload from its Content-Length before the body is read. (+3 more)
 
 ### Community 70 - "Community 70"
 Cohesion: 0.18
 Nodes (11): cited, cost, decline, hedged, hit, p50, right, strict (+3 more)
 
 ### Community 71 - "Community 71"
-Cohesion: 0.18
-Nodes (11): api(), client(), live_client(), The job writes `ready` just before its process exits; removing the document in t, The job writes `ready` just before its process exits; removing the document in t, start(job=None) -> a TestClient on the API whose indexing job is replaced by a s, The job writes `ready` just before its process exits; removing the document in t, The job writes `ready` just before its process exits; removing the document in t (+3 more)
+Cohesion: 0.14
+Nodes (14): api(), client(), live_client(), The job writes `ready` just before its process exits; removing the document in t, The job writes `ready` just before its process exits; removing the document in t, start(job=None) -> a TestClient on the API whose indexing job is replaced by a s, start(job=None) -> a TestClient on the API whose indexing job is replaced by a s, The job writes `ready` just before its process exits; removing the document in t (+6 more)
 
 ### Community 72 - "Community 72"
 Cohesion: 0.2
@@ -419,19 +466,19 @@ Nodes (10): deep, fast, fast->deep, n, right, n, right, n (+2 more)
 
 ### Community 73 - "Community 73"
 Cohesion: 0.12
-Nodes (17): documents(), One indexing job at a time (Docling is memory heavy); the job writes its own pro, One indexing job at a time (Docling is memory heavy); the job writes its own pro, Every document: the ones you uploaded first (newest first), then the evaluation, One indexing job at a time (Docling is memory heavy); the job writes its own pro, One indexing job at a time (Docling is memory heavy); the job writes its own pro, One indexing job at a time (Docling is memory heavy); the job writes its own pro, Every document: the ones you uploaded first (newest first), then the evaluation (+9 more)
+Nodes (18): documents(), One indexing job at a time (Docling is memory heavy); the job writes its own pro, One indexing job at a time (Docling is memory heavy); the job writes its own pro, Every document: the ones you uploaded first (newest first), then the evaluation, One indexing job at a time (Docling is memory heavy); the job writes its own pro, One indexing job at a time (Docling is memory heavy); the job writes its own pro, One indexing job at a time (Docling is memory heavy); the job writes its own pro, One indexing job at a time (Docling is memory heavy); the job writes its own pro (+10 more)
 
 ### Community 74 - "Community 74"
-Cohesion: 0.2
-Nodes (10): delete_document(), list_uploads(), Uploads that finished indexing, newest first, so they can be selected again afte, Remove a document (index, PDF and page images). Refused (403) for the evaluation, Remove a document (index, PDF and page images). Refused (403) for the evaluation, Remove a document (index, PDF and page images). Refused (403) for the evaluation, Remove a document (index, PDF and page images). Refused (403) for the evaluation, Remove a document (index, PDF and page images). Refused (403) for the evaluation (+2 more)
+Cohesion: 0.18
+Nodes (11): delete_document(), list_uploads(), Uploads that finished indexing, newest first, so they can be selected again afte, Remove a document (index, PDF and page images). Refused (403) for the evaluation, Remove a document (index, PDF and page images). Refused (403) for the evaluation, Remove a document (index, PDF and page images). Refused (403) for the evaluation, Remove a document (index, PDF and page images). Refused (403) for the evaluation, Remove a document (index, PDF and page images). Refused (403) for the evaluation (+3 more)
 
 ### Community 75 - "Community 75"
 Cohesion: 0.2
 Nodes (10): forbidden_hits, handbook_runs, summary, docs, errors, injection, n_docs, n_questions (+2 more)
 
 ### Community 76 - "Community 76"
-Cohesion: 0.16
-Nodes (11): Hit, _agent_backend(), Regression tests for the final review's Important findings (written before the f, test_agent_explicit_empty_evidence_adds_no_pages(), test_agent_survives_non_list_evidence(), test_agent_unparseable_reply_falls_back_to_pages_read(), test_deep_path_survives_one_failing_agent(), test_rerank_does_not_mutate_hits() (+3 more)
+Cohesion: 0.13
+Nodes (11): load_questions(), test_stats_drops_rows_not_in_the_split(), Regression tests for the final review's Important findings (written before the f, test_judge_failure_is_none_not_incorrect(), test_judge_handles_fresh_questions(), test_run_errors_count_as_incorrect(), test_stats_drops_rows_not_in_the_split(), test_system_c_uses_configured_backends() (+3 more)
 
 ### Community 77 - "Community 77"
 Cohesion: 0.25
@@ -454,12 +501,12 @@ Cohesion: 0.1
 Nodes (20): accuracy_ci95, accuracy_pct, accuracy_when_gold_missed_pct, accuracy_when_gold_retrieved_pct, all_gold_pages_retrieved_pct, answers_with_a_citation_pct, citations_in_context_pct, cost_per_question_usd (+12 more)
 
 ### Community 86 - "Community 86"
-Cohesion: 0.18
-Nodes (11): doc_title(), Load one document into Postgres: one transaction per document, delete-then-inser, ('AMD 2022 10-K', '10-K') from 'AMD_2022_10K'; ('Pfizer 2023Q2 10-Q', '10-Q') fr, AMD 2022 10-K' from 'AMD_2022_10K'; 'Pfizer 2023Q2 10-Q' from 'Pfizer_2023Q2_10Q, The title a document was given when it was uploaded; the evaluation filings deri, stored_title(), update_tree(), _doc_meta() (+3 more)
+Cohesion: 0.24
+Nodes (9): doc_title(), load_document(), Load one document into Postgres: one transaction per document, delete-then-inser, ('AMD 2022 10-K', '10-K') from 'AMD_2022_10K'; ('Pfizer 2023Q2 10-Q', '10-Q') fr, AMD 2022 10-K' from 'AMD_2022_10K'; 'Pfizer 2023Q2 10-Q' from 'Pfizer_2023Q2_10Q, The title a document was given when it was uploaded; the evaluation filings deri, stored_title(), update_tree() (+1 more)
 
 ### Community 87 - "Community 87"
-Cohesion: 0.25
-Nodes (8): The first question, on one line and shortened., The first question, on one line and shortened., Create the conversation or replace its contents; returns what the list shows for, The first question, on one line and shortened., Create the conversation or replace its contents; returns what the list shows for, Create the conversation or replace its contents; returns what the list shows for, save(), title_of()
+Cohesion: 0.06
+Nodes (30): adjudicated, pct, right, credited, credited_by_kind, ambiguous_question, gold_contradicts_filing, several_valid_definitions (+22 more)
 
 ### Community 88 - "Community 88"
 Cohesion: 0.1
@@ -467,19 +514,19 @@ Nodes (20): accuracy_ci95, accuracy_pct, accuracy_when_gold_missed_pct, accuracy
 
 ### Community 89 - "Community 89"
 Cohesion: 0.15
-Nodes (13): A_only_right, B_only_right, ci95, diff_pts, n, B_only_right, C_only_right, ci95 (+5 more)
+Nodes (13): A_only_right, C_only_right, ci95, diff_pts, n, B_only_right, C_only_right, ci95 (+5 more)
 
 ### Community 90 - "Community 90"
-Cohesion: 0.11
-Nodes (8): LocalStore, _missing(), The ETag, which is the content MD5 for the single-part objects put_file writes., Upload many files at once (a filing has hundreds of page images)., Upload many files at once (a filing has hundreds of page images)., Upload many files at once (a filing has hundreds of page images)., Upload many files at once (a filing has hundreds of page images)., S3Store
+Cohesion: 0.24
+Nodes (3): _missing(), The ETag, which is the content MD5 for the single-part objects put_file writes., S3Store
 
 ### Community 91 - "Community 91"
-Cohesion: 0.19
-Nodes (16): apply_review(), build(), build_fresh(), _build_heldout(), build_v3(), fb_label(), _frozen(), load_financebench() (+8 more)
+Cohesion: 0.22
+Nodes (16): pdf_key(), make_pdf(), post(), The PDF bank is gone: an old `kept` flag in a status object changes nothing., The PDF bank is gone: an old `kept` flag in a status object changes nothing., test_a_document_that_used_to_be_kept_is_simply_removable(), test_delete_removes_an_upload(), test_delete_removes_an_upload_and_never_a_corpus_document() (+8 more)
 
 ### Community 92 - "Community 92"
-Cohesion: 0.11
-Nodes (21): load_document(), ingest(), Ingest parsed filings into Postgres; optionally write Haiku node summaries., delete_document(), delete_index(), new_doc_id(), Remove the document's rows and derived objects (parsed JSON, page images); keeps, Remove the document's rows and derived objects (parsed JSON, page images); keeps (+13 more)
+Cohesion: 0.15
+Nodes (15): delete_document(), new_doc_id(), Remove a document completely: database rows, PDF, parsed JSON, page images, stat, A storage-safe id from the title ('Bitcoin whitepaper (technical)' -> 'Bitcoin_w, The configured backend (one per process)., The configured backend (one per process)., The configured backend (one per process)., The configured backend (one per process). (+7 more)
 
 ### Community 93 - "Community 93"
 Cohesion: 0.07
@@ -506,20 +553,20 @@ Cohesion: 0.31
 Nodes (7): category_of(), Document categories: the library's own grouping, set with PATCH /documents/{id}, test_a_bad_body_changes_nothing(), test_a_category_is_set_changed_and_cleared(), test_a_document_has_no_category_until_given_one(), test_a_filing_can_be_categorised_too(), test_reindexing_a_document_keeps_its_category()
 
 ### Community 99 - "Community 99"
-Cohesion: 0.12
-Nodes (26): check(), clean(), load_pages(), longest_shared_run(), make(), norm(), pick_pages(), Write 5 questions (3 semantic, 2 reasoning) per document from pages sampled acro (+18 more)
+Cohesion: 0.21
+Nodes (15): ask(), batches(), check(), far_partners(), main(), make(), 50 questions over ONE long document at four levels of difficulty, every one chec, The k pages at least MIN_GAP away that share the most rare identifiers with the (+7 more)
 
 ### Community 100 - "Community 100"
-Cohesion: 0.24
-Nodes (13): build_converter(), parse_all(), parse_one(), Parse one PDF with Docling (settings from the spec) -> parsed JSON + page images, page_key(), parsed_key(), log_of(), objects_of() (+5 more)
+Cohesion: 0.22
+Nodes (14): build_converter(), parse_all(), parse_one(), Parse one PDF with Docling (settings from the spec) -> parsed JSON + page images, page_key(), parsed_key(), log_of(), objects_of() (+6 more)
 
 ### Community 101 - "Community 101"
-Cohesion: 0.06
-Nodes (41): acc(), by_doc(), ci(), cited_gold(), pct(), Metrics of the bank benchmark from the judged runs.      python analyze_bank.py, (any gold page retrieved, in the first 5 retrieved, all gold pages retrieved) fo, 95% interval of stat(list of rows) resampling documents. (+33 more)
+Cohesion: 0.07
+Nodes (35): acc(), by_doc(), ci(), cited_gold(), pct(), Metrics of the bank benchmark from the judged runs.      python analyze_bank.py, (any gold page retrieved, in the first 5 retrieved, all gold pages retrieved) fo, 95% interval of stat(list of rows) resampling documents. (+27 more)
 
 ### Community 102 - "Community 102"
-Cohesion: 0.24
-Nodes (24): $(), autosize(), bind(), closeEvidence(), closeNav(), init(), keepInput(), loadDocs() (+16 more)
+Cohesion: 0.1
+Nodes (37): $(), bind(), buildReader(), closeKeys(), closeLibrary(), closeMenu(), closePalette(), closeViewer() (+29 more)
 
 ### Community 103 - "Community 103"
 Cohesion: 0.12
@@ -530,16 +577,16 @@ Cohesion: 0.15
 Nodes (12): about, entries, kinds, ambiguous_question, gold_contradicts_filing, several_valid_definitions, not_adjudicated, financebench_id_00601, financebench_id_00822 (+4 more)
 
 ### Community 105 - "Community 105"
-Cohesion: 0.29
-Nodes (7): Create a conversation or replace its contents (the UI sends the whole conversati, Create a conversation or replace its contents (the UI sends the whole conversati, Create a conversation or replace its contents (the UI sends the whole conversati, Create a conversation or replace its contents (the UI sends the whole conversati, Create a conversation or replace its contents (the UI sends the whole conversati, Create a conversation or replace its contents (the UI sends the whole conversati, save_conversation()
+Cohesion: 0.25
+Nodes (8): Create a conversation or replace its contents (the UI sends the whole conversati, Create a conversation or replace its contents (the UI sends the whole conversati, Create a conversation or replace its contents (the UI sends the whole conversati, Create a conversation or replace its contents (the UI sends the whole conversati, Create a conversation or replace its contents (the UI sends the whole conversati, Create a conversation or replace its contents (the UI sends the whole conversati, Create a conversation or replace its contents (the UI sends the whole conversati, save_conversation()
 
 ### Community 106 - "Community 106"
 Cohesion: 0.29
 Nodes (6): Bank benchmark: 5 questions on every document (4 November 2026), Caveats, Cost, How it was made, Reading the 16 misses of C by hand, Results
 
 ### Community 107 - "Community 107"
-Cohesion: 0.17
-Nodes (12): hits_to_evidence(), Render each chunk as the block-tagged Docling items it was built from (keeps blo, Render each chunk as the block-tagged Docling items it was built from (keeps blo, load_tree(), KeyError, The primary financial statements of a filing, found by section title, as extra e, First tree section of each kind (income, balance sheet, cash flows) whose title, First tree section of each kind (income, balance sheet, cash flows) whose title (+4 more)
+Cohesion: 0.4
+Nodes (5): hits_to_evidence(), Render each chunk as the block-tagged Docling items it was built from (keeps blo, Render each chunk as the block-tagged Docling items it was built from (keeps blo, heading_path(), PART II > ITEM 8 > NOTE 4' for a node id, or for the deepest section containing
 
 ### Community 108 - "Community 108"
 Cohesion: 0.33
@@ -742,16 +789,16 @@ Cohesion: 0.4
 Nodes (4): documents, per_system, questions_written, systems
 
 ### Community 158 - "Community 158"
-Cohesion: 0.18
-Nodes (11): list_conversations(), Saved conversations, the most recently changed first (without their messages)., Saved conversations, the most recently changed first (without their messages)., Saved conversations, the most recently changed first (without their messages)., Saved conversations, the most recently changed first (without their messages)., Saved conversations, the most recently changed first (without their messages)., Rename a conversation; saving it again keeps the name., Saved conversations, the most recently changed first (without their messages). (+3 more)
+Cohesion: 0.29
+Nodes (7): list_conversations(), Saved conversations, the most recently changed first (without their messages)., Saved conversations, the most recently changed first (without their messages)., Saved conversations, the most recently changed first (without their messages)., Saved conversations, the most recently changed first (without their messages)., Saved conversations, the most recently changed first (without their messages)., Saved conversations, the most recently changed first (without their messages).
 
 ### Community 159 - "Community 159"
 Cohesion: 0.21
 Nodes (13): by_type, by_category, Academic administration, Evaluation & accreditation, Research funding, reasoning, semantic, by_type (+5 more)
 
 ### Community 160 - "Community 160"
-Cohesion: 0.24
-Nodes (13): put_pdf(), queued(), A new upload whose status is `queued`, as the API leaves it before the job start, Put a PDF into the store; returns its key., Put a PDF into the store; returns its key., run_job_with(), status(), test_job_failure_reports_the_reason_and_leaves_nothing_indexed() (+5 more)
+Cohesion: 0.16
+Nodes (9): fill(), page_png(), Reading a document in the app: its section outline, the search inside it, and th, A stored page image, 850 by 1100; returns its document id., Give a scratch document a section tree, three pages of text and a box for the ta, test_find_lists_a_limited_number_of_passages_but_counts_them_all(), test_find_lists_the_passages_with_their_page_and_place(), test_find_matches_exact_words_across_a_line_break_and_never_the_markup() (+1 more)
 
 ### Community 161 - "Community 161"
 Cohesion: 0.67
@@ -762,8 +809,8 @@ Cohesion: 0.5
 Nodes (4): A, B, C, hard
 
 ### Community 163 - "Community 163"
-Cohesion: 0.2
-Nodes (8): AnswerResult, Citation, Evidence, Shared result types. Every system returns an AnswerResult; only retrieval differ, One retrieved passage: a chunk (fast path) or a page/section read by the tree ag, Neighbouring pages: the page before and after each evidence page, in rank order,, test_neighbours_in_rank_order_without_duplicates(), test_neighbours_only_fill_leftover_budget()
+Cohesion: 0.33
+Nodes (5): Evidence, One retrieved passage: a chunk (fast path) or a page/section read by the tree ag, Neighbouring pages: the page before and after each evidence page, in rank order,, test_neighbours_in_rank_order_without_duplicates(), test_neighbours_only_fill_leftover_budget()
 
 ### Community 164 - "Community 164"
 Cohesion: 0.2
@@ -774,8 +821,8 @@ Cohesion: 0.25
 Nodes (10): assemble(), blocks_of(), neighbour_evidence(), page_blocks(), Context assembly: chunk hits -> block evidence; dedupe, budget in rank order, or, {(doc, page): {block ref: text}} for the requested pages., {(doc, page): {block ref: text}} for the requested pages., The page before and the page after each evidence page, in the evidence's rank or (+2 more)
 
 ### Community 167 - "Community 167"
-Cohesion: 0.33
-Nodes (8): _conversation(), Tree-search agent: one per shortlisted document, a hand-written tool loop with a, Turn the agent's {block, page, why} list into page evidence (full block-tagged p, Turn the agent's {block, page, why} list into page evidence (full block-tagged p, _resolve(), _run_tool(), tree_search(), TreeResult
+Cohesion: 0.22
+Nodes (12): _agent_backend(), test_agent_explicit_empty_evidence_adds_no_pages(), test_agent_survives_non_list_evidence(), test_agent_unparseable_reply_falls_back_to_pages_read(), _conversation(), Tree-search agent: one per shortlisted document, a hand-written tool loop with a, Turn the agent's {block, page, why} list into page evidence (full block-tagged p, Turn the agent's {block, page, why} list into page evidence (full block-tagged p (+4 more)
 
 ### Community 168 - "Community 168"
 Cohesion: 0.2
@@ -786,24 +833,24 @@ Cohesion: 0.25
 Nodes (7): Cost, Every miss, read by hand, Indexing, One 1,371-page document: the RP2350 datasheet (9 November 2026), Questions: 50, at four levels, Rerun, Results
 
 ### Community 170 - "Community 170"
-Cohesion: 0.33
-Nodes (10): _check(), get_document_structure(), get_page_content(), page_markdown(), parse_pages(), PageIndex's tool contract over Postgres. Read-only, scoped to the shortlist on t, The trimmed outline of a document, or of one section's children., 41-43' / '41,43' / '41' -> [41, 42, 43]; at most max_pages. (+2 more)
+Cohesion: 0.16
+Nodes (18): load_tree(), KeyError, The primary financial statements of a filing, found by section title, as extra e, First tree section of each kind (income, balance sheet, cash flows) whose title, First tree section of each kind (income, balance sheet, cash flows) whose title, statement_evidence(), statement_pages(), _run_tool() (+10 more)
 
 ### Community 171 - "Community 171"
-Cohesion: 0.14
-Nodes (18): cleanBlock(), copyAnswer(), heroHTML(), icon(), isTableBlock(), layoutLens(), openViewer(), pulseLens() (+10 more)
+Cohesion: 0.26
+Nodes (11): check(), clean(), load_pages(), longest_shared_run(), make(), norm(), pick_pages(), Write 5 questions (3 semantic, 2 reasoning) per document from pages sampled acro (+3 more)
 
 ### Community 172 - "Community 172"
 Cohesion: 0.25
 Nodes (7): answer_cost_usd, judge_failures, misses, paths, deep, fast, fast->deep
 
 ### Community 173 - "Community 173"
-Cohesion: 0.33
-Nodes (6): A_only_right, C_only_right, ci95, diff_pts, n, C-A
+Cohesion: 0.17
+Nodes (11): corpus, git_commit, models, answer, fast, judge, name, pinned (+3 more)
 
 ### Community 174 - "Community 174"
-Cohesion: 0.33
-Nodes (5): All 150 public FinanceBench questions, one run (9 November 2026), Follow-up the same day: one bug fix, and the pinned setting, Result, The 24 misses, read by hand, Where the ceiling is
+Cohesion: 0.29
+Nodes (6): All 150 public FinanceBench questions, one run (9 November 2026), Follow-up the same day: one bug fix, and the pinned setting, Result, The 24 misses, read by hand, v4: general fixes for the real misses, and an answer-key review (9 November 2026, afternoon), Where the ceiling is
 
 ### Community 175 - "Community 175"
 Cohesion: 0.53
@@ -814,16 +861,16 @@ Cohesion: 0.5
 Nodes (4): multi, A, B, C
 
 ### Community 177 - "Community 177"
-Cohesion: 0.67
-Nodes (3): Uploads go to a temporary local store and log folder; no database, MinIO or mode, temp_store, and the removal of a document's index rows is recorded instead of ru, sandbox()
+Cohesion: 0.5
+Nodes (4): Uploads go to a temporary local store and log folder; no database, MinIO or mode, temp_store, and the removal of a document's index rows is recorded instead of ru, temp_store, and the removal of a document's index rows is recorded instead of ru, sandbox()
 
 ### Community 178 - "Community 178"
-Cohesion: 0.5
-Nodes (4): table, A, B, C
+Cohesion: 0.17
+Nodes (11): corpus, git_commit, models, answer, fast, judge, name, pinned (+3 more)
 
 ### Community 179 - "Community 179"
-Cohesion: 0.5
-Nodes (4): _rerank(), _model(), Optional cross-encoder rerank (bge-reranker-base), HYBRID_TOP -> RERANK_TOP., rerank()
+Cohesion: 0.67
+Nodes (3): _model(), Optional cross-encoder rerank (bge-reranker-base), HYBRID_TOP -> RERANK_TOP., rerank()
 
 ### Community 181 - "Community 181"
 Cohesion: 0.33
@@ -833,41 +880,225 @@ Nodes (6): clean_name(), Haiku's reply as a name: its first line without quotes,
 Cohesion: 0.5
 Nodes (3): Caveats, Faculty documents: administration, evaluation and funding (7 November 2026), The three misses, read by hand
 
-### Community 184 - "Community 184"
-Cohesion: 0.33
-Nodes (6): document_pdf(), The original PDF, shown inline (the browser's own viewer); any document, filing, The original PDF, shown inline (the browser's own viewer); any document, filing, The original PDF, shown inline (the browser's own viewer); any document, filing, The original PDF, shown inline (the browser's own viewer); any document, filing, The original PDF, shown inline (the browser's own viewer); any document, filing
+### Community 183 - "Community 183"
+Cohesion: 0.17
+Nodes (11): corpus, git_commit, models, answer, fast, judge, name, pinned (+3 more)
 
-### Community 185 - "Community 185"
+### Community 184 - "Community 184"
 Cohesion: 0.29
-Nodes (6): agent_backend(), A scripted stand-in for Claude so the whole pipeline runs without network or spe, The tree-search agent's first turn: it asks for page 54., A tree-search agent that reads page 54, then ends with `final_json` as its answe, _read_page_54(), test_agent_explicit_empty_evidence_adds_no_pages()
+Nodes (7): document_pdf(), The original PDF, shown inline (the browser's own viewer); any document, filing, The original PDF, shown inline (the browser's own viewer); any document, filing, The original PDF, shown inline (the browser's own viewer); any document, filing, The original PDF, shown inline (the browser's own viewer); any document, filing, The original PDF, shown inline (the browser's own viewer); any document, filing, The original PDF, shown inline (the browser's own viewer); any document, filing
 
 ### Community 187 - "Community 187"
-Cohesion: 0.28
-Nodes (8): chunk_document(), _chunker(), embed_passages(), embedder(), HybridChunker (embedding model's tokenizer) + bge-small-en-v1.5 embeddings, link, Chunks with contextualized text, the tree node of their first item, and their pa, Chunks with contextualized text, the tree node of their first item, and their pa, Chunks with contextualized text, the tree node of their first item, and their pa
+Cohesion: 0.31
+Nodes (9): CategoryBody, ChatRequest, ConversationBody, Message, RenameBody, BaseModel, local_copy(), NotFound (+1 more)
+
+### Community 188 - "Community 188"
+Cohesion: 0.5
+Nodes (5): categoriesOf(), editCategory(), renderLibrary(), setCategory(), syncCatScroll()
 
 ### Community 189 - "Community 189"
 Cohesion: 0.22
-Nodes (10): deep_path(), hint_pages(), interleave(), One interface for every system: answer(question, history, doc_filter, system, li, Round-robin across documents so one document cannot use up the context budget., Round-robin across documents so one document cannot use up the context budget., Round-robin across documents so one document cannot use up the context budget., test_interleave_documents_round_robin() (+2 more)
+Nodes (10): deep_path(), hint_pages(), interleave(), One interface for every system: answer(question, history, doc_filter, system, li, Round-robin across documents so one document cannot use up the context budget., Round-robin across documents so one document cannot use up the context budget., Round-robin across documents so one document cannot use up the context budget., _rerank() (+2 more)
+
+### Community 190 - "Community 190"
+Cohesion: 0.28
+Nodes (9): docker-compose.yml (local service stack), db service (pgvector/pgvector:pg17, host port 5433), minio service (S3 :9100, console :9101), redis service (AOF, noeviction, host port 6380), Migration out of data/ into MinIO and Redis, RAG_FAKE_LLM offline stand-in, MinIO / S3 object storage, Postgres 17 + pgvector store (+1 more)
+
+### Community 191 - "Community 191"
+Cohesion: 0.22
+Nodes (9): n, pct, right, by_label, analysis, lookup, n, pct (+1 more)
+
+### Community 192 - "Community 192"
+Cohesion: 0.22
+Nodes (9): by_question_type, metrics-generated, novel-generated, n, pct, right, n, pct (+1 more)
+
+### Community 193 - "Community 193"
+Cohesion: 0.22
+Nodes (9): by_split, fresh, v3, n, pct, right, n, pct (+1 more)
+
+### Community 194 - "Community 194"
+Cohesion: 0.22
+Nodes (9): n, pct, right, by_label, analysis, lookup, n, pct (+1 more)
+
+### Community 195 - "Community 195"
+Cohesion: 0.22
+Nodes (9): by_question_type, metrics-generated, novel-generated, n, pct, right, n, pct (+1 more)
+
+### Community 196 - "Community 196"
+Cohesion: 0.22
+Nodes (9): by_split, fresh, v3, n, pct, right, n, pct (+1 more)
+
+### Community 197 - "Community 197"
+Cohesion: 0.22
+Nodes (9): n, pct, right, by_label, analysis, lookup, n, pct (+1 more)
+
+### Community 198 - "Community 198"
+Cohesion: 0.22
+Nodes (9): by_question_type, metrics-generated, novel-generated, n, pct, right, n, pct (+1 more)
+
+### Community 199 - "Community 199"
+Cohesion: 0.22
+Nodes (9): by_split, fresh, v3, n, pct, right, n, pct (+1 more)
+
+### Community 200 - "Community 200"
+Cohesion: 0.67
+Nodes (3): A document can exist in the index with no status object (indexed by hand); it is, A document can exist in the index with no status object (indexed by hand); it is, test_delete_of_an_indexed_document_without_a_status_object_works()
+
+### Community 201 - "Community 201"
+Cohesion: 0.36
+Nodes (8): Neutral description prompt for uploads, Adapter with one shared ID space, Block-level citations with bounding-box highlight, Docling parsing (once per filing), FastAPI service (/chat SSE, /page, /documents, /upload), Hybrid search (pgvector HNSW + full-text, RRF fusion, top 60), PDF upload and background indexing, Streamlit chat UI with citation panel and PDF upload
+
+### Community 202 - "Community 202"
+Cohesion: 0.29
+Nodes (6): answer_cost, gold_page_reached, judge_cost, judge_failures, right_filing_picked, run_errors
+
+### Community 203 - "Community 203"
+Cohesion: 0.29
+Nodes (6): answer_cost, gold_page_reached, judge_cost, judge_failures, right_filing_picked, run_errors
+
+### Community 204 - "Community 204"
+Cohesion: 0.29
+Nodes (6): answer_cost, gold_page_reached, judge_cost, judge_failures, right_filing_picked, run_errors
+
+### Community 205 - "Community 205"
+Cohesion: 0.48
+Nodes (6): git_commit(), main(), Run one system over a split; one JSONL row per question (resumable).      python, pinned=True gives each question its own document (doc_filter), as a user pinning, run(), run_name()
+
+### Community 206 - "Community 206"
+Cohesion: 0.29
+Nodes (7): _doc_meta(), Document metadata, cached; reloaded once when a named document is missing (a PDF, Document metadata, cached; reloaded once when a named document is missing (a PDF, Document metadata, cached; reloaded once when a named document is missing (a PDF, DocHit, test_pipeline_reloads_doc_metadata_when_a_named_document_is_new(), test_pipeline_reloads_doc_metadata_when_a_named_document_is_new()
+
+### Community 207 - "Community 207"
+Cohesion: 0.33
+Nodes (4): Domain profiles: the shared filings keep their evaluated wording, every other PD, sha(), test_statements_are_added_for_filings_only(), test_the_filing_prompts_are_unchanged_word_for_word()
+
+### Community 208 - "Community 208"
+Cohesion: 0.33
+Nodes (7): againMenu(), chatName(), copyMenu(), downloadChat(), exportMenu(), openMenu(), fileSlug()
+
+### Community 209 - "Community 209"
+Cohesion: 0.33
+Nodes (6): A_only_right, B_only_right, ci95, diff_pts, n, B-A
+
+### Community 210 - "Community 210"
+Cohesion: 0.4
+Nodes (4): Upload many files at once (a filing has hundreds of page images)., Upload many files at once (a filing has hundreds of page images)., Upload many files at once (a filing has hundreds of page images)., Upload many files at once (a filing has hundreds of page images).
+
+### Community 211 - "Community 211"
+Cohesion: 0.5
+Nodes (4): all, n, pct, right
+
+### Community 212 - "Community 212"
+Cohesion: 0.5
+Nodes (4): domain-relevant, n, pct, right
+
+### Community 213 - "Community 213"
+Cohesion: 0.5
+Nodes (4): tune, n, pct, right
+
+### Community 214 - "Community 214"
+Cohesion: 0.5
+Nodes (4): report, n, pct, right
+
+### Community 215 - "Community 215"
+Cohesion: 0.5
+Nodes (4): held_out, n, pct, right
+
+### Community 216 - "Community 216"
+Cohesion: 0.5
+Nodes (4): paths, deep, fast, fast->deep
+
+### Community 217 - "Community 217"
+Cohesion: 0.5
+Nodes (4): tuned_on, n, pct, right
+
+### Community 218 - "Community 218"
+Cohesion: 0.5
+Nodes (4): all, n, pct, right
+
+### Community 219 - "Community 219"
+Cohesion: 0.5
+Nodes (4): domain-relevant, n, pct, right
+
+### Community 220 - "Community 220"
+Cohesion: 0.5
+Nodes (4): report, n, pct, right
+
+### Community 221 - "Community 221"
+Cohesion: 0.5
+Nodes (4): tune, n, pct, right
+
+### Community 222 - "Community 222"
+Cohesion: 0.5
+Nodes (4): held_out, n, pct, right
+
+### Community 223 - "Community 223"
+Cohesion: 0.5
+Nodes (4): paths, deep, fast, fast->deep
+
+### Community 224 - "Community 224"
+Cohesion: 0.5
+Nodes (4): tuned_on, n, pct, right
+
+### Community 225 - "Community 225"
+Cohesion: 0.5
+Nodes (4): all, n, pct, right
+
+### Community 226 - "Community 226"
+Cohesion: 0.5
+Nodes (4): domain-relevant, n, pct, right
+
+### Community 227 - "Community 227"
+Cohesion: 0.5
+Nodes (4): report, n, pct, right
+
+### Community 228 - "Community 228"
+Cohesion: 0.5
+Nodes (4): tune, n, pct, right
+
+### Community 229 - "Community 229"
+Cohesion: 0.5
+Nodes (4): held_out, n, pct, right
+
+### Community 230 - "Community 230"
+Cohesion: 0.5
+Nodes (4): paths, deep, fast, fast->deep
+
+### Community 231 - "Community 231"
+Cohesion: 0.5
+Nodes (4): tuned_on, n, pct, right
+
+### Community 232 - "Community 232"
+Cohesion: 0.5
+Nodes (4): para, A, B, C
+
+### Community 233 - "Community 233"
+Cohesion: 0.5
+Nodes (3): AnswerResult, Citation, Shared result types. Every system returns an AnswerResult; only retrieval differ
+
+### Community 234 - "Community 234"
+Cohesion: 0.67
+Nodes (3): A temporary object store and log folder; MinIO and the real logs are not touched, A temporary object store and log folder; MinIO and the real logs are not touched, temp_store()
 
 ## Knowledge Gaps
-- **1063 isolated node(s):** `Central settings: paths, models, thresholds, budgets. Values come from .env when`, `Streamlit chat over PDFs (the SEC filings and your own), with cited pages and hi`, `Every document on the server (your uploads first, then the evaluation filings),`, `Poll an indexing job until it ends (about a minute per 50 pages) and show its pr`, `Saved conversations, newest first, asked on every run so the list follows the se` (+1058 more)
+- **1319 isolated node(s):** `Central settings: paths, models, thresholds, budgets. Values come from .env when`, `Streamlit chat over PDFs (the SEC filings and your own), with cited pages and hi`, `Every document on the server (your uploads first, then the evaluation filings),`, `Poll an indexing job until it ends (about a minute per 50 pages) and show its pr`, `Saved conversations, newest first, asked on every run so the list follows the se` (+1314 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **17 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **18 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `round` connect `Community 101` to `Docling Tree Adapter`, `Community 100`, `Reply Cache`, `Claude Call Wrapper`, `Error Analysis and Charts`, `Community 18`, `Test Fixtures`, `Community 92`?**
-  _High betweenness centrality (0.136) - this node is a cross-community bridge._
-- **Why does `connect()` connect `Community 61` to `Decisions and Versions Log`, `Context Assembly`, `Object Storage Backends`, `PDF Upload and Tests`, `Error Analysis and Charts`, `Statements Tests`, `Held-out Compare Script`, `Community 167`, `Community 170`, `Community 184`, `Community 65`, `Community 73`, `Community 74`, `Community 79`, `Community 86`, `Community 87`, `Community 92`, `Community 96`, `Community 99`, `Community 107`?**
-  _High betweenness centrality (0.105) - this node is a cross-community bridge._
-- **Why does `summary` connect `Community 75` to `Community 33`, `Docling Tree Adapter`, `Package Marker`, `Community 72`, `Community 77`?**
-  _High betweenness centrality (0.068) - this node is a cross-community bridge._
+- **Why does `round` connect `Community 101` to `Docling Tree Adapter`, `Community 100`, `Context Assembly`, `Reply Cache`, `Claude Call Wrapper`, `Error Analysis and Charts`, `Community 18`, `Test Fixtures`?**
+  _High betweenness centrality (0.091) - this node is a cross-community bridge._
+- **Why does `connect()` connect `Community 61` to `Decisions and Versions Log`, `Context Assembly`, `Object Storage Backends`, `PDF Upload and Tests`, `Error Analysis and Charts`, `Community 18`, `Statements Tests`, `Held-out Compare Script`, `Community 160`, `Community 167`, `Community 170`, `Community 171`, `Community 184`, `Community 65`, `Community 73`, `Community 74`, `Community 206`, `Community 79`, `Community 86`, `Community 96`, `Community 107`?**
+  _High betweenness centrality (0.087) - this node is a cross-community bridge._
+- **Why does `Store` connect `Community 92` to `Community 97`, `Community 65`, `Answer Pipeline`, `Context Assembly`, `Community 100`, `Claude Call Wrapper`, `Eval Judge`, `Page Images and Loading`, `Community 210`, `Community 18`, `Community 86`, `Community 185`, `Community 90`, `Community 91`, `Held-out Compare Script`?**
+  _High betweenness centrality (0.049) - this node is a cross-community bridge._
 - **Are the 33 inferred relationships involving `Store` (e.g. with `ingest()` and `new_doc_id()`) actually correct?**
   _`Store` has 33 INFERRED edges - model-reasoned connections that need verification._
-- **Are the 36 inferred relationships involving `connect()` (e.g. with `delete_index()` and `_page_markdown()`) actually correct?**
-  _`connect()` has 36 INFERRED edges - model-reasoned connections that need verification._
-- **Are the 17 inferred relationships involving `answer()` (e.g. with `run()` and `test_follow_up_is_rewritten_and_cost_tracked()`) actually correct?**
+- **Are the 39 inferred relationships involving `connect()` (e.g. with `delete_index()` and `_page_markdown()`) actually correct?**
+  _`connect()` has 39 INFERRED edges - model-reasoned connections that need verification._
+- **Are the 17 inferred relationships involving `answer()` (e.g. with `rewrite()` and `select_docs()`) actually correct?**
   _`answer()` has 17 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `Central settings: paths, models, thresholds, budgets. Values come from .env when`, `Streamlit chat over PDFs (the SEC filings and your own), with cited pages and hi`, `Every document on the server (your uploads first, then the evaluation filings),` to the rest of the system?**
-  _1063 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _1319 weakly-connected nodes found - possible documentation gaps or missing edges._

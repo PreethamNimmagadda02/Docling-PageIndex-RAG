@@ -104,3 +104,76 @@ test("search matching ranks word-initial and earlier matches higher", () => {
   assert.ok(matchScore("AMD 2022 10-K", "amd 10-k") > 0);
   assert.equal(matchScore("anything", ""), 1);
 });
+
+// ---------------------------------------------------------------- chats by day, an answer's trail, the outline, export
+import { groupByDay, grounding, answerTrail, outlinePath, answerMarkdown, chatMarkdown, fileSlug } from "./lib.js";
+
+test("chats are grouped under the day they were last changed, in the order given", () => {
+  const now = new Date(2026, 10, 21, 15, 0).getTime();
+  const at = (d, h = 12) => new Date(2026, 10, d, h).toISOString();
+  const chats = [{ id: 1, updated_at: at(21, 9) }, { id: 2, updated_at: at(21, 0) }, { id: 3, updated_at: at(20, 23) }, { id: 4, updated_at: at(16) },
+    { id: 5, updated_at: at(14) }, { id: 6, updated_at: at(1) }, { id: 7, updated_at: new Date(2026, 8, 2).toISOString() }, { id: 8, updated_at: "not a date" }];
+  assert.deepEqual(groupByDay(chats, now).map(([label, items]) => [label, items.map((c) => c.id)]),
+    [["Today", [1, 2]], ["Yesterday", [3]], ["Last 7 days", [4]], ["Last 30 days", [5, 6]], ["Older", [7, 8]]]);
+  assert.deepEqual(groupByDay([], now), []);
+});
+
+test("an answer's sources are counted, and a citation outside the pages read is called out", () => {
+  const c = (doc_id, page, block, in_context = true) => ({ doc_id, page, block, in_context });
+  assert.deepEqual(grounding([c("A", 1, "b"), c("A", 1, "c"), c("A", 2, "d"), c("A", 1, "b")]), { n: 3, pages: 2, off: 0, label: "3 sources · 2 pages" });
+  assert.equal(grounding([c("A", 1, "b")]).label, "1 source · 1 page");
+  assert.equal(grounding([c("A", 1, "b"), c("A", 9, "z", false)]).label, "1 of 2 sources not in the pages read");
+  assert.equal(grounding(undefined).label, "No source cited");
+});
+
+test("the trail says where it searched, how, which pages it read and what the answer cites", () => {
+  const title = (id) => ({ M: "The Manual", N: "Notes" }[id] || id);
+  const routed = answerTrail({ system: "C", path: "fast", scope: ["M"], route: { kind: "lookup", confidence: 0.8 }, gate: { enough: true, score: 0.95 },
+    retrieved_pages: [["M", 22], ["M", 19]], citations: [{ doc_id: "M", page: 19, block: "b", in_context: true }] }, title);
+  assert.deepEqual(routed.map((s) => s.k), ["Scope", "Method", "Read", "Answer"]);
+  assert.deepEqual([routed[0].t, routed[0].d], ["Searched the pinned document", "The Manual"]);
+  assert.equal(routed[1].t, "Read as a lookup question (80% sure)");
+  assert.match(routed[1].d, /enough to answer \(score 0\.95\)/);
+  assert.deepEqual(routed[2].pages, [{ doc: "M", page: 22, cited: false }, { doc: "M", page: 19, cited: true }]);
+  assert.equal(routed[3].t, "1 source · 1 page");
+
+  const fell = answerTrail({ system: "C", path: "fast->deep", scope: [], route: { kind: "analysis", confidence: 0.93 }, gate: { enough: false, score: 0.4 },
+    retrieved_pages: [["M", 1], ["N", 2]], citations: [] }, title);
+  assert.deepEqual([fell[0].t, fell[0].d], ["Nothing was pinned: chose from the whole library", "The Manual · Notes"]);
+  assert.equal(fell[1].t, "Read as an analysis question (93% sure)");
+  assert.match(fell[1].d, /not enough \(score 0\.40\), so it read the pages/);
+  assert.equal(fell.at(-1).t, "No source cited");
+
+  assert.equal(answerTrail({ system: "A", path: "fast", retrieved_pages: [["M", 1]] }, title)[0].t, "Documents it used");   // saved before the scope was recorded
+  assert.equal(answerTrail({ system: "A", path: "fast" })[0].t, "Vector search");
+  assert.equal(answerTrail({ system: "B", path: "deep" })[0].t, "Tree search");
+  assert.equal(answerTrail({ system: "B", path: "deep", retrieved_pages: Array.from({ length: 10 }, (_, k) => ["M", k + 1]) }).find((s) => s.k === "Read").t, "The first 10 pages it read");
+});
+
+test("a page is placed in the outline: the last section, at each level, that starts on or before it", () => {
+  const sections = [{ page: 1, nodes: [] }, { page: 6, nodes: [{ page: 6, nodes: [{ page: 6 }, { page: 7 }] }, { page: 8, nodes: [] }] }, { page: 10 }];
+  assert.deepEqual(outlinePath(sections, 1), [0]);
+  assert.deepEqual(outlinePath(sections, 7), [1, 0, 1]);
+  assert.deepEqual(outlinePath(sections, 9), [1, 1]);
+  assert.deepEqual(outlinePath(sections, 99), [2]);
+  assert.deepEqual(outlinePath([{ page: 3 }], 1), []);
+  assert.deepEqual(outlinePath(undefined, 4), []);
+});
+
+test("an answer is exported as Markdown with its numbered sources, and a chat as one document", () => {
+  const a = { role: "assistant", content: "x", rendered: "Revenue rose [1], then fell [2].", result: { citations: [
+    { doc_id: "N", page: 4, block: "a" }, { doc_id: "M", page: 9, block: "b" }, { doc_id: "N", page: 4, block: "a" }] } };
+  const title = (id) => ({ M: "The Manual", N: "Notes" }[id]);
+  assert.equal(answerMarkdown(a, title), "Revenue rose [1], then fell [2].\n\n**Sources**\n\n1. Notes, page 4\n2. The Manual, page 9");
+  assert.equal(answerMarkdown({ content: 'Plain <cite doc="N" page="4" block="a"/>', result: { citations: [] } }), "Plain [1]");
+  const md = chatMarkdown("Revenue  trend", [{ role: "user", content: "What happened\nto revenue?" }, a, { role: "user", content: "unanswered" }], title, new Date(2026, 10, 21));
+  assert.ok(md.startsWith("# Revenue trend\n\n_Exported from CtrlAsk on 21 November 2026."));
+  assert.ok(md.includes("\n\n## What happened to revenue?\n\nRevenue rose [1]") && md.endsWith("2. The Manual, page 9\n"));
+  assert.ok(!md.includes("unanswered"));
+});
+
+test("a file name is made from a title", () => {
+  assert.equal(fileSlug("B.Tech vs Integrated M.Tech credits!"), "b-tech-vs-integrated-m-tech-credits");
+  assert.equal(fileSlug("  ¿Qué?  "), "que");
+  assert.equal(fileSlug(""), "chat");
+});

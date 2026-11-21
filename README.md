@@ -63,19 +63,36 @@ in `ui/web/fonts`, all under the SIL Open Font License).
 - **Ask.** The answer streams in with numbered citations, and a status line says what the pipeline is doing (choosing
   the document, ranking passages or reading the pages, writing). The send button turns into a stop button while an answer
   is coming. A follow-up is rewritten into a standalone question, shown under the answer as "Searched as ...".
+- **See how it was found.** The line under an answer says what it cites ("3 sources · 3 pages", or a warning if a
+  cited passage was not in the pages the search read) and how it searched. Click the method ("Routed · Deep reading")
+  for the trail: where it searched (the pinned documents, or the ones it chose from the library), how the question was
+  read and routed, the pages it read (the cited ones marked; each opens in the reader) and what the answer cites.
+- **Take an answer with you.** **Copy** gives the answer alone or with its numbered sources (document and page).
+  **Export**, in the top bar, copies or downloads the whole chat as Markdown, or prints it (or saves it as PDF) as a
+  plain document: the questions, the answers and their sources, without the app around them.
+- **Ask again another way.** **Ask again** under an answer repeats the question with Routed, Vector or Tree, to get a
+  deeper read of a thin answer or to compare the three.
 - **Check a source.** Hover a citation to preview its passage; click it, or a source card, to open the loupe: the page
   image with the cited block outlined and the rest dimmed, zoomed in on the block. While the loupe is open, hovering
   another citation of the same answer moves it there; ← and → step through them, **Whole page** zooms out, and **Read**
   opens the whole document at that page.
 - **Start.** The first screen suggests a question about each of four documents in the library (the newest uploads and
   one built-in document), using questions that suit any kind of document, so nothing on it is tied to one domain.
+  Once a document is pinned, the first screen is a brief of it: its first page, what it is (the description written
+  when it was indexed), its top sections (each opens the reader there) and questions to start with. With several
+  pinned, it lists them with questions that span them.
 - **Read and ask at the same time.** Any document, uploaded or built-in, opens in a reader docked beside the conversation:
   from the eye (or the title) in the library, which also pins it so your questions are about it; from a pinned
   document's name above the question box; or from **Read** in the loupe. The question box stays in place, and while
   the reader is open a citation scrolls it to the cited page and highlights the passage there. The reader shows where
-  you are ("Page 3 of 38"), a toggle for asking about this document, and a link that opens the original PDF in the
-  browser's own viewer (`GET /documents/{id}/pdf`). Drag its left edge to resize it (double-click resets); on laptop
-  screens the chats list folds into a drawer to make room, and on a phone the reader takes the top half of the screen.
+  you are (type a page number to go there), a toggle for asking about this document, and a link that opens the
+  original PDF in the browser's own viewer (`GET /documents/{id}/pdf`). Drag its left edge to resize it (double-click
+  resets); on laptop screens the chats list folds into a drawer to make room, and on a phone the reader takes the top
+  half of the screen.
+- **Contents and Find.** In the reader, **Contents** lists the document's sections as a tree: the same tree the Tree
+  search reads, as deep as the headings go. A section opens at its page and shows its summary, with **Ask about this
+  section**; the row in brass is where you are. **Find** (or ⌘F while reading) searches the document for exact words
+  and lists each passage with its page; Enter steps through them, each one marked on its page. Neither asks a model.
 - **Choose how to search.** Routed (system C, the default), Vector (A) or Tree (B); hover one for what it does and its
   accuracy on the 599-question test.
 - **Your documents.** Drop a PDF anywhere on the page, or use the upload button: a card shows each stage (waiting,
@@ -90,9 +107,10 @@ in `ui/web/fonts`, all under the SIL Open Font License).
   a filing included; a category only organises the library and does not change how documents are searched.
 - **Chats.** Saved after every answer and named in a few words by Haiku ("Nike fiscal 2023 total revenues"); rename
   one with the pencil, by double-clicking it, or with ⌘K → Rename this chat. Reopen one from the sidebar (its system
-  and pins come back) or delete it (asks first). **New chat** starts with no documents pinned.
+  and pins come back) or delete it (asks first). The sidebar lists them by day (Today, Yesterday, Last 7 days, ...).
+  **New chat** starts with no documents pinned.
 - **Keyboard.** ⌘K (Ctrl K) searches documents, chats and actions; `/` jumps to the question box; L opens the library;
-  Esc closes whatever is open.
+  Esc closes whatever is open; `?` (or the keyboard button in the top bar) lists every shortcut.
 - On a phone the sidebar becomes a drawer and the loupe a bottom sheet; reduced-motion settings are respected.
 
 The previous Streamlit UI is still in `ui/app.py`, unchanged, and still tested:
@@ -182,6 +200,13 @@ API: `GET /documents` (every document with a `removable` flag and its `category`
 `doc_id`), `GET /upload/{doc_id}` (stage, message, pages), `GET /documents/{doc_id}/pdf` (the original PDF, inline),
 `DELETE /documents/{doc_id}` (204; 403 for a filing, 409 while it is still being indexed, 404 if unknown); then
 `POST /chat` with `"doc_filter": ["<doc_id>"]`. Code: `ingest/upload.py`.
+
+Reading a document: `GET /documents/{doc_id}/outline` (its section tree: title, first and last page, the start of the
+summary, nested; gzipped) and `GET /documents/{doc_id}/search?q=...` (exact words, 2 to 80 characters, in any case and
+across line breaks: up to 80 passages in reading order, each with its page, block, box on the page and the text around
+the match, plus `total` and `pages`). `GET /page/{doc_id}/{n}?w=120` is a small JPEG of a page (120, 240 or 480 px
+wide); with `?v=...` (the app sends when the document was added, which `GET /documents` returns as `added`) the browser
+may keep a page image. None of these calls a model.
 
 ### Saved conversations
 
@@ -432,7 +457,7 @@ ingest/   parse.py (Docling) · adapter.py (tree, block-tagged pages, bboxes, it
 rag/      storage.py (MinIO/S3 or folder) · conversations.py (saved chats) · reply_cache.py (Redis or folder) · llm.py (cost log, spend cap) · retrieval/ (doc_select, hybrid, rerank, shortlist) · tree/ (outline, tools, agent)
           routing/ (base, haiku_router: router + gate) · generate/ (assemble, answer,
           citations) · pipeline.py
-api/      FastAPI: POST /chat (SSE), GET /page/{doc}/{n}?refs=… (highlighted PNG), GET/PATCH /documents, POST/GET/DELETE /upload, GET/PUT/PATCH/DELETE /conversations
+api/      FastAPI: POST /chat (SSE), GET /page/{doc}/{n}?refs=… (highlighted PNG) or ?w=… (small), GET/PATCH /documents, GET /documents/{doc}/outline and /search, POST/GET/DELETE /upload, GET/PUT/PATCH/DELETE /conversations
 ui/       web/ (the app: index.html · app.css · app.js · lib.js + lib.test.mjs · fonts/) · app.py (the previous Streamlit UI)
 eval/     bank_benchmark/ (5 questions on every document) · build_questions · run_eval · judge · stats · error_analysis · questions.jsonl ·
           fresh_questions.jsonl · v3_questions.jsonl · split.json · labels_review.csv · my_questions.yaml · results/

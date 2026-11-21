@@ -547,3 +547,47 @@ prompt or evaluation code changed.
   Proposed by Claude, to be confirmed by a human reviewer; always quoted next to the strict score. Not credited: CVS
   capital intensity (opposite judgement), MGM "Adjusted EBIT" (undefined in the release), Best Buy "stores" read as
   Best Buy-branded stores.
+
+## The app: check an answer against the document (21 November 2026)
+
+- **Why:** the brief was a more premium app with more useful features "according to the point of the app". The point
+  is that an answer can be checked against its source, so every addition serves that: reading the document, seeing
+  how an answer was found, and taking an answer elsewhere with its sources. Nothing here calls a model, so none of it
+  costs anything to use, and the pipeline and its prompts are untouched (the evaluated numbers still describe it).
+- **Contents.** The reader lists the document's section tree: the PageIndex-format tree the tree search reads, with
+  the summaries written at indexing. `GET /documents/{id}/outline` sends it trimmed (title, pages, the first 240
+  characters of each summary) and gzipped: the RP2350 datasheet has 5,980 sections and 1.2 MB of outline before
+  compression. The app draws only the sections that are open, and marks where the reader is as it scrolls.
+- **Find.** `GET /documents/{id}/search` looks for exact words in the page text the tree search reads
+  (`pages.markdown`), block by block, so a hit has the block's box and is marked on the page like a citation. The
+  typed words become one pattern (escaped, spaces matching any white space) used by Postgres to pick pages and by
+  Python to pick blocks; the block tags are never matched. It is not a second way to ask: it finds words, at once.
+- **How it was found.** `/chat` already returned the route, the gate's score, the shortlist and the first ten pages
+  read; the app now shows them as a trail under the answer, with what the answer cites and whether every citation was
+  in the pages read (`in_context`). The app also records what was pinned when a question was asked (`result.scope`
+  in the saved chat), so the trail can say "the pinned document" or "chose from the whole library"; answers saved
+  before this say "Documents it used".
+- **Copy, export, print.** An answer copies with its numbered sources; a chat exports as Markdown (copied or
+  downloaded) and prints as a plain document through a print stylesheet. All in the browser.
+- **Ask again** repeats a question with another of the three systems. It sets the system for that chat only, not the
+  saved preference.
+- **A brief for a pinned document** replaces the first screen's suggestions: cover, description, top sections,
+  starting questions. With several pinned, the documents and questions that span them.
+- **Page images.** Small ones (`?w=`, JPEG at 120, 240 or 480 px, cached in the API process) for covers and for the
+  small page on each source card, which marks where the cited passage is: the library used to load a full 200 KB page
+  for every 40-pixel thumbnail. A page address that carries when the document was added (`?v=`, from the new `added`
+  field of `GET /documents`) may be kept by the browser for a week; without it nothing changes. The version matters
+  because an upload removed and added again under the same name gets the same id.
+- **Smaller things:** chats listed by day; a menu component (copy, ask again, export); `?` lists the shortcuts; an
+  arrow back to the latest answer; seconds elapsed while an answer is found; "1 page", not "1 pages". Fixed on the
+  way: the page was one pixel taller than the window (a hidden label), so it shifted up when a question scrolled
+  into view.
+- **Left as decided on 6 November:** no line under the first screen's headline, no keyboard tips there, no visible
+  chat title in the top bar, no arrows on suggested questions. A first draft of this pass had brought versions of all
+  four back; they were taken out again.
+- **Checked in a real browser** (headless Chromium at 1440, 1180 and 390 px, and the print layout): every feature
+  above, the menus and Escape order by keyboard, a scripted answer (no model called) for the live status, the recorded
+  scope and the trail, and the contents of the 1,371-page datasheet. `tests/test_reader.py` covers the three routes;
+  `ui/web/lib.test.mjs` covers the grouping, the trail's wording, the place of a page in the outline and the export.
+- **Not done:** suggested follow-up questions (they would need a model call per answer, or a change to the answer
+  prompt the evaluation measured), dark mode, sign-in.

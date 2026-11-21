@@ -9,6 +9,7 @@ import subprocess
 import sys
 import types
 from contextlib import ExitStack, contextmanager
+from datetime import datetime
 
 import pypdfium2 as pdfium
 import pytest
@@ -455,6 +456,8 @@ def test_documents_lists_uploads_newest_first_then_the_filings(live_client, scra
     by_id = {d["doc_id"]: d for d in docs}
     ids = list(by_id)
     assert ids.index(newer) < ids.index(older)
+    added = by_id[newer].pop("added")   # when it was added: the app shows it, and puts it in the address of the page images
+    assert datetime.fromisoformat(added) > datetime.fromisoformat(by_id[older]["added"])
     assert by_id[newer] == {"doc_id": newer, "title": "Newer upload", "num_pages": 4, "description": "About Newer upload", "category": None, "removable": True}
     assert by_id[older]["removable"] is True
     assert [d["removable"] for d in docs] == sorted((d["removable"] for d in docs), reverse=True)   # every upload comes before every filing

@@ -1,8 +1,11 @@
 // CtrlAsk: the web app over the RAG API (same origin). Chat with streamed, cited answers; the loupe shows each cited
-// block on its page; library, uploads, saved chats and a command palette. No build step, no dependencies.
+// block on its page; the reader shows a document with its contents and a search inside it; every answer says how it
+// was found and can be copied or exported with its sources; library, uploads, saved chats and a command palette.
+// No build step, no dependencies.
 import {
   escapeHtml, numberLiveCites, uniqueCitations, stripCites, renderMarkdown, parseSSE, lensTransform,
   relativeTime, formatCost, formatSeconds, newId, pathLabel, matchScore, displayTitle,
+  groupByDay, grounding, answerTrail, outlinePath, answerMarkdown, chatMarkdown, fileSlug,
 } from "./lib.js";
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -25,8 +28,10 @@ const STAGE_LABEL = {
 const state = {
   docs: [], docMap: new Map(),
   chats: [], convId: newId(), messages: [], system: "C", pinned: [], lastPinned: new Set(),
-  busy: null,        // the answer being streamed: {controller, msgIndex, text, el}
+  busy: null,        // the answer being streamed: {controller, msgIndex, text, el, t0, scope}
   failed: new Map(), // msgIndex -> error text, for questions whose answer failed
+  trailOpen: new Set(),  // msgIndex of the answers whose "how it was found" is open
+  outlines: new Map(),   // doc_id -> {promise, sections}: undefined while loading, null when it could not be loaded
   ev: null,          // the loupe: {msgIndex, list, idx, mode}
   confirmChat: null, renameChat: null, confirmDoc: null,
   libTab: "all", libQuery: "", libCat: "", catDoc: null,
@@ -70,14 +75,35 @@ async function api(path, opts) {
 }
 
 const docTitle = (id) => state.docMap.get(id)?.title || String(id).replace(/_/g, " ");
+const pageCount = (n) => `${n || "?"} page${n === 1 ? "" : "s"}`;
+
+/** A page image's address; w asks for a small one. It carries when the document was added, so the browser keeps the
+ *  image (a document's pages never change, and one added again under the same id gets a new address). */
+function pageURL(id, page, w) {
+  const added = Date.parse(state.docMap.get(id)?.added);
+  const params = [added ? `v=${Math.floor(added / 1000)}` : "", w ? `w=${w}` : ""].filter(Boolean).join("&");
+  return `/page/${encodeURIComponent(id)}/${encodeURIComponent(page)}${params ? `?${params}` : ""}`;
+}
+
+/** A document's section tree, fetched once: {promise, sections}. sections is undefined until it arrives and null if
+ *  it could not be loaded (the contents panel offers to try again). */
+function loadOutline(id) {
+  let o = state.outlines.get(id);
+  if (!o) {
+    o = { sections: undefined, promise: null, added: state.docMap.get(id)?.added };
+    o.promise = api(`/documents/${encodeURIComponent(id)}/outline`).then((r) => { o.sections = r.sections || []; }, () => { o.sections = null; });
+    state.outlines.set(id, o);
+  }
+  return o;
+}
 
 async function loadDocs() {
   try { state.docs = (await api("/documents")).map((d) => ({ ...d, title: displayTitle(d.title) })); } catch { return; }
   state.docMap = new Map(state.docs.map((d) => [d.doc_id, d]));
   state.pinned = state.pinned.filter((id) => state.docMap.has(id));
+  for (const [id, o] of state.outlines) if (state.docMap.get(id)?.added !== o.added) state.outlines.delete(id);   // removed, or added again under the same id
   renderLibCount();
-  renderScope();
-  if (!state.messages.length && !state.busy) renderThread();
+  renderScope();   // also redraws the first screen, which lists documents
   if (!$("#library").hidden) renderLibrary();
 }
 
@@ -99,7 +125,7 @@ async function loadChats() {
 
 // ================================================================== rendering: sidebar
 function renderChats() {
-  const html = state.chats.map((c) => {
+  const row = (c) => {
     const name = escapeHtml(c.title);
     if (c.conv_id === state.renameChat) {
       return `<li class="chat-item is-renaming"><form class="chat-rename" data-id="${c.conv_id}">
@@ -121,7 +147,8 @@ function renderChats() {
         <button type="button" class="chat-act del" data-act="chat-ask-delete" data-id="${c.conv_id}" aria-label="Delete “${name}”" title="Delete">${icon("trash")}</button>
       </span>
     </li>`;
-  }).join("");
+  };
+  const html = groupByDay(state.chats).map(([day, chats]) => `<li class="chat-group eyebrow on-ink" role="presentation">${day}</li>${chats.map(row).join("")}`).join("");
   $("#chat-empty").hidden = state.chats.length > 0;
   keepInput(".chat-name", () => { $("#chat-list").innerHTML = html; });   // the list reloads after every answer
 }
@@ -140,11 +167,13 @@ function renderSpend() {
   $("#spend").classList.toggle("warn", frac > 0.95);
 }
 
+const chatName = () => state.chats.find((c) => c.conv_id === state.convId)?.title || state.messages.find((m) => m.role === "user")?.content || "New chat";
+
 function renderTitle() {
-  const saved = state.chats.find((c) => c.conv_id === state.convId)?.title;
-  const first = state.messages.find((m) => m.role === "user")?.content;
-  const title = saved || first || "New chat";
+  const title = chatName();
+  const asked = completePairs(state.messages).length / 2;
   $("#chat-title").textContent = title;
+  $("#chat-export").hidden = !asked;
   document.title = title === "New chat" ? "CtrlAsk · answers with their sources" : `${title} · CtrlAsk`;
 }
 
@@ -162,6 +191,7 @@ function renderScope() {
   $("#scope").innerHTML = chips.join("");
   syncReaderPin();
   setPlaceholder();
+  if (!state.messages.length && !state.busy) renderThread();   // the first screen follows what is pinned
 }
 
 function setPlaceholder() {
@@ -224,33 +254,125 @@ function heroHTML() {
     <h2>Every answer,<br><em>with its source.</em></h2>
     <div class="suggestions">${picks.map((d, i) => `
       <button type="button" class="suggestion" data-act="suggest" data-q="${escapeHtml(STARTERS[i])}" data-pin="${d.doc_id}">
-        <span class="doc">${escapeHtml(d.num_pages ? `${d.title} · ${d.num_pages} pages` : d.title)}</span><span class="q">${escapeHtml(STARTERS[i])}</span>
+        ${coverHTML(d.doc_id)}
+        <span class="doc">${escapeHtml(d.num_pages ? `${d.title} · ${pageCount(d.num_pages)}` : d.title)}</span><span class="q">${escapeHtml(STARTERS[i])}</span>
       </button>`).join("")}
     </div>
   </section>`;
 }
 
-function answerHTML(a, question) {
+/** A document's first page, small: its cover in a list or on a card (the plain icon shows until it loads, or if it never does). */
+const coverHTML = (id, w = 120) => `<span class="cover" aria-hidden="true">${icon("file")}<img src="${pageURL(id, 1, w)}" alt="" loading="lazy" decoding="async"></span>`;
+
+const MANY_STARTERS = [
+  "Summarise each of these documents in two or three sentences.",
+  "What do these documents have in common, and where do they differ?",
+  "Which figures, dates or deadlines appear in more than one of them?",
+];
+const startersHTML = (list) => `<div class="brief-asks">${list.map((text) => `<button type="button" class="ask-line" data-act="starter" data-q="${escapeHtml(text)}">${escapeHtml(text)}</button>`).join("")}</div>`;
+
+/** The first screen once something is pinned: what the document is, what is inside it (its top sections open the
+ *  reader there) and questions to start with. With several pinned, the documents and questions that span them. */
+function briefHTML() {
+  const docs = state.pinned.map((id) => state.docMap.get(id)).filter(Boolean);
+  if (docs.length !== 1) {
+    return `<section class="brief">
+      <div class="eyebrow">Asking across</div>
+      <h2>${docs.length} documents, <em>one question.</em></h2>
+      <ul class="brief-docs">${docs.map((d) => `<li><button type="button" data-act="read-page" data-doc="${d.doc_id}" data-page="1">${coverHTML(d.doc_id)}
+        <span class="t">${escapeHtml(d.title)}</span><span class="m">${pageCount(d.num_pages)}</span></button></li>`).join("")}</ul>
+      <div class="eyebrow">Start with</div>${startersHTML(MANY_STARTERS)}
+    </section>`;
+  }
+  const d = docs[0];
+  const o = loadOutline(d.doc_id);
+  if (o.sections === undefined && !o.waited) {   // draw again when the sections arrive, if this is still the screen
+    o.waited = true;
+    o.promise.then(() => { if (!state.messages.length && !state.busy && state.pinned.length === 1 && state.pinned[0] === d.doc_id) renderThread(); });
+  }
+  const all = o.sections || [];
+  const top = all.filter((sec) => sec.title !== "Front matter").slice(0, 5);
+  const inside = o.sections === undefined ? `<div class="brief-wait" aria-hidden="true"><i></i><i></i><i></i><i></i></div>`
+    : top.length > 1 ? `<ol class="brief-sections">${top.map((sec) => `<li><button type="button" data-act="read-page" data-doc="${d.doc_id}" data-page="${Number(sec.page) || 1}">
+        <span class="t">${escapeHtml(sec.title)}</span><span class="p">${Number(sec.page) || 1}</span></button></li>`).join("")}</ol>
+      <button type="button" class="link-btn" data-act="open-contents" data-doc="${d.doc_id}">${all.length > top.length ? `All ${all.length} sections` : "Open the contents"}${icon("right")}</button>`
+      : `<p class="brief-none">This document has no headings to list. <button type="button" class="link-btn" data-act="read-page" data-doc="${d.doc_id}" data-page="1">Read it${icon("right")}</button></p>`;
+  const facts = [pageCount(d.num_pages), d.removable ? "Uploaded" : "Built-in", d.category].filter(Boolean).join(" · ");
+  return `<section class="brief">
+    <header class="brief-head">
+      <button type="button" class="brief-cover" data-act="read-page" data-doc="${d.doc_id}" data-page="1" aria-label="Read ${escapeHtml(d.title)}">${coverHTML(d.doc_id, 240)}</button>
+      <div class="brief-titles">
+        <div class="eyebrow">Asking about</div>
+        <h2>${escapeHtml(d.title)}</h2>
+        <p class="brief-meta">${escapeHtml(facts)}</p>
+      </div>
+    </header>
+    ${d.description ? `<p class="brief-desc">${escapeHtml(d.description)}</p>` : ""}
+    <div class="brief-grid">
+      <div><div class="eyebrow">Inside</div>${inside}</div>
+      <div><div class="eyebrow">Start with</div>${startersHTML(STARTERS)}</div>
+    </div>
+  </section>`;
+}
+
+/** A cited block's place on a small page image: a rectangle over it. */
+function markHTML(bbox) {
+  if (!Array.isArray(bbox) || bbox.length !== 4) return "";
+  const [x0, y0, x1, y1] = bbox.map((x) => Math.min(1, Math.max(0, Number(x) || 0)) * 100);
+  return `<i style="left:${x0.toFixed(1)}%;top:${y0.toFixed(1)}%;width:${Math.max(x1 - x0, 8).toFixed(1)}%;height:${Math.max(y1 - y0, 4).toFixed(1)}%"></i>`;
+}
+
+function answerHTML(a, question, msgIndex) {
   const res = a.result || {};
   const cites = uniqueCitations(res.citations);
   const body = renderMarkdown(a.rendered || numberLiveCites(a.content || ""));
   const sources = cites.length ? `<div class="sources" aria-label="Sources">${cites.map((c, k) => `
     <button type="button" class="source" data-n="${k + 1}">
+      <span class="mini" aria-hidden="true"><img src="${pageURL(c.doc_id, c.page, 120)}" alt="" loading="lazy" decoding="async">${markHTML(c.bbox)}</span>
       <span class="n">${k + 1}</span>
       <span class="d">${escapeHtml(docTitle(c.doc_id))}</span>
-      <span class="p">PAGE ${c.page}${c.in_context ? "" : ' · <span class="warn">NOT IN CONTEXT</span>'}</span>
+      <span class="p">PAGE ${Number(c.page)}${c.in_context ? "" : ' · <span class="warn">NOT IN CONTEXT</span>'}</span>
       <span class="s">${escapeHtml(sourceSnippet(c))}</span>
     </button>`).join("")}</div>` : "";
   const deep = res.path && res.path !== "fast";
+  const g = grounding(res.citations);
+  const checked = g.off ? "A cited passage was not in the pages the search read" : g.n ? "Every cited passage is in the pages the search read" : "This answer cites no passage";
+  const open = state.trailOpen.has(msgIndex);
   const meta = res.path ? `<div class="meta">
-      <span class="path${deep ? " deep" : ""}"><i></i>${escapeHtml([SYSTEMS[res.system]?.name, pathLabel(res.path)].filter(Boolean).join(" · "))}</span>
+      <span class="ground${g.off ? " warn" : g.n ? " ok" : ""}" title="${checked}">${icon(g.off ? "alert" : g.n ? "verified" : "file")}${g.label}</span>
+      <button type="button" class="path${deep ? " deep" : ""}" data-act="trail" aria-expanded="${open}" title="How this answer was found"><i></i>${escapeHtml([SYSTEMS[res.system]?.name, pathLabel(res.path)].filter(Boolean).join(" · "))}${icon("down")}</button>
       <span>${formatSeconds(res.latency)}</span><span>${formatCost(res.cost)}</span>
-      <span class="spacer"></span>
-      <button type="button" class="meta-btn" data-act="copy">${icon("copy")}<span>Copy</span></button>
+      <span class="meta-acts">
+        <button type="button" class="meta-btn" data-act="copy-menu" aria-haspopup="menu" aria-expanded="false">${icon("copy")}<span>Copy</span></button>
+        <button type="button" class="meta-btn" data-act="again-menu" aria-haspopup="menu" aria-expanded="false">${icon("retry")}<span>Ask again</span></button>
+      </span>
     </div>` : "";
   const sq = res.standalone_question;
   const searched = sq && norm(sq) !== norm(question) ? `<div class="searched">Searched as <b>${escapeHtml(sq)}</b></div>` : "";
-  return `<div class="answer">${body}</div>${sources}${meta}${searched}`;
+  return `<div class="answer">${body}</div>${sources}${meta}${open ? trailHTML(res) : ""}${searched}`;
+}
+
+/** How the answer was found, step by step; the pages it read open in the reader. */
+function trailHTML(res) {
+  const pagesHTML = (pages) => {
+    const byDoc = new Map();
+    for (const pg of pages) byDoc.set(pg.doc, [...(byDoc.get(pg.doc) || []), pg]);
+    return `<div class="pages">${[...byDoc].map(([doc, list]) => `${byDoc.size > 1 ? `<span class="of">${escapeHtml(docTitle(doc))}</span>` : ""}${list.map((pg) =>
+      `<button type="button" class="page-chip${pg.cited ? " cited" : ""}" data-act="read-page" data-doc="${escapeHtml(doc)}" data-page="${Number(pg.page) || 1}" title="${pg.cited ? "Cited in the answer" : "Read, not cited"}">p. ${Number(pg.page) || 1}</button>`).join("")}`).join("")}</div>`;
+  };
+  return `<ol class="trail" aria-label="How this answer was found">${answerTrail(res, docTitle).map((step) => `<li><span class="k">${step.k}</span>
+    <div class="v"><b>${escapeHtml(step.t)}</b>${step.d ? `<span>${escapeHtml(step.d)}</span>` : ""}${step.pages ? pagesHTML(step.pages) : ""}</div></li>`).join("")}</ol>`;
+}
+
+function toggleTrail(article, btn) {
+  const i = Number(article.dataset.msg);
+  const res = state.messages[i]?.result;
+  if (!res) return;
+  const open = !state.trailOpen.has(i);
+  state.trailOpen[open ? "add" : "delete"](i);
+  btn.setAttribute("aria-expanded", String(open));
+  $(".trail", article)?.remove();
+  if (open) $(".meta", article).insertAdjacentHTML("afterend", trailHTML(res));
 }
 
 function errorHTML(text) {
@@ -261,8 +383,9 @@ function errorHTML(text) {
 function renderThread() {
   const inner = $("#thread-inner");
   if (!state.messages.length) {
-    inner.innerHTML = heroHTML();
+    inner.innerHTML = state.pinned.some((id) => state.docMap.has(id)) ? briefHTML() : heroHTML();
     renderTitle();
+    syncLatest();
     return;
   }
   const out = [];
@@ -273,7 +396,7 @@ function renderThread() {
     const fail = !a && !pending ? state.failed.get(i) : null;
     out.push(`<article class="exchange" data-msg="${a ? i + 1 : i}" data-q="${i}">
       <h2 class="question">${escapeHtml(m.content)}</h2>
-      ${a ? answerHTML(a, m.content) : pending ? liveHTML() : fail ? errorHTML(fail) : ""}
+      ${a ? answerHTML(a, m.content, i + 1) : pending ? liveHTML() : fail ? errorHTML(fail) : ""}
     </article>`);
   });
   inner.innerHTML = out.join("");
@@ -283,10 +406,11 @@ function renderThread() {
   }
   renderTitle();
   markActive();
+  syncLatest();
 }
 
 function liveHTML() {
-  return `<div class="status" role="status"><span class="steps"><b class="on"></b><b></b><b></b></span><span class="label"></span></div>
+  return `<div class="status" role="status"><span class="steps"><b class="on"></b><b></b><b></b></span><span class="label"></span><span class="elapsed" aria-hidden="true"></span></div>
     <div class="answer streaming" hidden></div>`;
 }
 
@@ -314,6 +438,9 @@ function paintLive() {
   $$(".status .steps b", b.el).forEach((s, k) => s.classList.toggle("on", k < step));
   const l = $(".status .label", b.el);
   if (l) l.textContent = label();
+  const waited = Math.floor((Date.now() - b.t0) / 1000);   // a deep read takes half a minute: show that it is moving
+  const el = $(".status .elapsed", b.el);
+  if (el) el.textContent = waited >= 3 ? `${waited} s` : "";
   const ans = $(".answer", b.el);
   if (ans && b.text) {
     ans.hidden = false;
@@ -344,7 +471,9 @@ async function ask(question, { keepFailed = false } = {}) {
   state.messages.push({ role: "user", content: question });
   const msgIndex = state.messages.length - 1;
   const controller = new AbortController();
-  state.busy = { controller, msgIndex, text: "", phase: "start", el: null };
+  state.busy = { controller, msgIndex, text: "", phase: "start", el: null, t0: Date.now(), scope: [...state.pinned] };
+  const ticking = setInterval(paintLive, 1000);
+  closeMenu(false);
   closeEvidence();
   renderThread();
   setBusy(true);
@@ -378,6 +507,7 @@ async function ask(question, { keepFailed = false } = {}) {
     if (e.name === "AbortError") return;
     fail(friendlyError(e.message || String(e)));
   } finally {
+    clearInterval(ticking);
     if (state.busy?.controller === controller) state.busy = null;
     setBusy(false);
   }
@@ -385,6 +515,7 @@ async function ask(question, { keepFailed = false } = {}) {
 
 function finish(res) {
   const i = state.busy.msgIndex;
+  res.scope = state.busy.scope;   // what was pinned when it was asked: the trail says where it searched
   state.busy = null;
   state.messages.splice(i + 1, 0, { role: "assistant", content: res.answer, rendered: res.rendered, result: res });
   renderThread();
@@ -452,6 +583,8 @@ function showChat(id, messages = [], pinned = []) {
   state.pinned = pinned;
   state.lastPinned = new Set(pinned);
   state.failed.clear();
+  state.trailOpen.clear();
+  closeMenu(false);
   hidePeek();         // nothing about the previous chat's sources stays on screen:
   closeEvidence();    // the loupe,
   closeReader();      // the document reader beside the chat (its highlight belongs to the old answers)
@@ -586,7 +719,7 @@ function showSource() {
 
   const img = $("#ev-img");
   const stage = $("#ev-stage");
-  const url = `/page/${encodeURIComponent(c.doc_id)}/${c.page}`;
+  const url = pageURL(c.doc_id, c.page);
   if (img.dataset.src === url && img.complete && img.naturalWidth) {
     layoutLens(true);
     pulseLens();
@@ -741,11 +874,124 @@ function cleanBlock(text) {   // CSS line-clamp cuts it to length
 }
 const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
+// ================================================================== menus: a short list of actions under a button
+const menu = { anchor: null, items: [] };
+
+/** Opens items ([{icon, t, d, tag, run}]) under the button, from its left edge (above it, or from its right edge,
+ *  when there is no room); the same button closes it. */
+function openMenu(anchor, items) {
+  if (menu.anchor === anchor) { closeMenu(); return; }
+  closeMenu(false);
+  hidePeek();
+  menu.anchor = anchor;
+  menu.items = items;
+  const el = $("#menu");
+  el.innerHTML = items.map((it, k) => `<button type="button" class="menu-item" role="menuitem" data-k="${k}">${icon(it.icon)}
+    <span class="main"><span class="t">${escapeHtml(it.t)}</span>${it.d ? `<span class="d">${escapeHtml(it.d)}</span>` : ""}</span>${it.tag ? `<span class="tag">${escapeHtml(it.tag)}</span>` : ""}</button>`).join("");
+  el.hidden = false;
+  anchor.setAttribute("aria-expanded", "true");
+  const r = anchor.getBoundingClientRect();
+  const w = el.offsetWidth;
+  const h = el.offsetHeight;
+  const above = r.bottom + h + 16 > innerHeight && r.top > h + 16;
+  const left = Math.max(12, r.left + w <= innerWidth - 12 ? r.left : r.right - w);
+  el.style.left = `${left}px`;
+  el.style.top = `${above ? r.top - h - 8 : r.bottom + 8}px`;
+  el.style.setProperty("--origin", `${r.left + r.width / 2 - left}px ${above ? "100%" : "0%"}`);
+  $(".menu-item", el)?.focus();
+}
+
+function closeMenu(refocus = true) {
+  const { anchor } = menu;
+  if (!anchor) return;
+  menu.anchor = null;
+  menu.items = [];
+  $("#menu").hidden = true;
+  if (anchor.isConnected) {
+    anchor.setAttribute("aria-expanded", "false");
+    if (refocus) anchor.focus();
+  }
+}
+
+async function copyText(text, done) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast({ title: done });
+  } catch {
+    toast({ kind: "error", title: "Copying is blocked in this browser" });
+  }
+}
+
+function copyMenu(article, btn) {
+  const a = state.messages[Number(article.dataset.msg)];
+  if (!a) return;
+  const cited = uniqueCitations(a.result?.citations).length;
+  openMenu(btn, [
+    ...(cited ? [{ icon: "verified", t: "Copy with its sources", d: "The answer, then each numbered source and its page", run: () => copyText(answerMarkdown(a, docTitle), "Copied with its sources") }] : []),
+    { icon: "copy", t: "Copy the answer only", d: "Plain text, without the source numbers", run: () => copyText(stripCites(a.rendered || a.content), "Answer copied") },
+  ]);
+}
+
+/** The same question again, another way: useful when an answer looks thin, or to see how the three methods differ. */
+function againMenu(article, btn) {
+  const i = Number(article.dataset.msg);
+  const asked = state.messages[i - 1]?.content;
+  if (!asked) return;
+  const used = state.messages[i]?.result?.system;
+  openMenu(btn, Object.entries(SYSTEMS).map(([k, sys]) => ({
+    icon: { C: "trail", A: "search", B: "list" }[k], t: `Ask again with ${sys.name}`, d: sys.hint.split(" · ")[0], tag: k === used ? "Used here" : "",
+    run: () => { setSystem(k, false); ask(asked); },
+  })));
+}
+
+function downloadChat() {
+  const name = `${fileSlug(chatName())}.md`;
+  const link = Object.assign(document.createElement("a"), {
+    href: URL.createObjectURL(new Blob([chatMarkdown(chatName(), state.messages, docTitle)], { type: "text/markdown;charset=utf-8" })), download: name,
+  });
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+  toast({ title: "Saved as Markdown", body: name });
+}
+
+function exportMenu() {
+  if (!completePairs(state.messages).length) return;
+  openMenu($("#chat-export"), [
+    { icon: "copy", t: "Copy the chat", d: "Markdown, with the sources under each answer", run: () => copyText(chatMarkdown(chatName(), state.messages, docTitle), "Chat copied, with its sources") },
+    { icon: "download", t: "Download as Markdown", d: `${fileSlug(chatName())}.md`, run: downloadChat },
+    { icon: "print", t: "Print or save as PDF", d: "The answers and their sources, without the app around them", run: () => window.print() },
+  ]);
+}
+
+// ================================================================== the list of shortcuts (?)
+const keys = { returnFocus: null };
+const syncBackdrop = () => { $("#backdrop").hidden = $("#palette").hidden && $("#library").hidden && $("#keys").hidden; };
+
+function openKeys() {
+  closePalette();
+  closeLibrary();
+  closeMenu(false);
+  keys.returnFocus = document.activeElement;
+  $("#keys").hidden = false;
+  syncBackdrop();
+  $("#keys-close").focus();
+}
+function closeKeys() {
+  if ($("#keys").hidden) return;
+  $("#keys").hidden = true;
+  syncBackdrop();
+  keys.returnFocus?.focus?.();
+}
+
 // ================================================================== palette (⌘K)
 const palette = { mode: "all", items: [], index: 0, returnFocus: null };
 
 function openPalette(mode = "all") {
   closeLibrary();
+  closeKeys();
+  closeMenu(false);
   palette.mode = mode;
   palette.returnFocus = document.activeElement;
   $("#palette").hidden = false;
@@ -759,7 +1005,7 @@ function openPalette(mode = "all") {
 function closePalette() {
   if ($("#palette").hidden) return;
   $("#palette").hidden = true;
-  if ($("#library").hidden) $("#backdrop").hidden = true;
+  syncBackdrop();
   palette.returnFocus?.focus?.();
 }
 
@@ -779,6 +1025,13 @@ function paletteItems(q) {
       ...(state.chats.some((c) => c.conv_id === state.convId)
         ? [{ icon: "pencil", t: "Rename this chat", kw: "name title edit", run: () => { openNav(); startRename(state.convId); } }] : []),
       { icon: "library", t: "Open the library", kw: "documents browse", run: openLibrary },
+      ...(completePairs(state.messages).length ? [
+        { icon: "download", t: "Download this chat as Markdown", kw: "export save file sources", run: downloadChat },
+        { icon: "print", t: "Print this chat, or save it as PDF", kw: "export pdf paper", run: () => window.print() }] : []),
+      ...(reader.docId ? [
+        { icon: "list", t: `Contents of ${docTitle(reader.docId)}`, kw: "outline sections table of contents", run: () => setSide("contents") },
+        { icon: "search", t: `Find in ${docTitle(reader.docId)}`, kw: "search words text", run: () => setSide("find") }] : []),
+      { icon: "keyboard", t: "Keyboard shortcuts", kw: "keys help", run: openKeys },
       ...Object.entries(SYSTEMS).map(([k, s]) => ({ icon: "search", t: `Answer with ${s.name}`, d: s.hint, kw: "system mode", tag: state.system === k ? "on" : "", run: () => setSystem(k) })),
     ].map((a) => ({ ...a, score: matchScore(`${a.t} ${a.kw}`, q) })).filter((a) => a.score);
     if (actions.length) groups.push(["Actions", q ? actions.sort((a, b) => b.score - a.score) : actions.slice(0, 3)]);
@@ -787,7 +1040,7 @@ function paletteItems(q) {
   if (q) docs.sort((a, b) => b.score - a.score);
   else docs.sort((a, b) => (state.pinned.includes(b.d.doc_id) - state.pinned.includes(a.d.doc_id)) || (b.d.removable - a.d.removable));
   docs = docs.slice(0, palette.mode === "docs" ? 12 : 7).map(({ d }) => ({
-    icon: "file", t: d.title, d: `${d.num_pages || "?"} pages · ${d.removable ? "uploaded" : "built-in"}${d.category ? ` · ${d.category}` : ""}`,
+    icon: "file", t: d.title, d: `${pageCount(d.num_pages)} · ${d.removable ? "uploaded" : "built-in"}${d.category ? ` · ${d.category}` : ""}`,
     tag: state.pinned.includes(d.doc_id) ? "on" : "", tagText: state.pinned.includes(d.doc_id) ? "Pinned" : "Pin",
     run: () => togglePin(d.doc_id),
   }));
@@ -835,6 +1088,8 @@ const library = { returnFocus: null };
 
 function openLibrary() {
   closePalette();
+  closeKeys();
+  closeMenu(false);
   library.returnFocus = document.activeElement;
   $("#library").hidden = false;
   $("#backdrop").hidden = false;
@@ -847,7 +1102,7 @@ function closeLibrary() {
   $("#library").hidden = true;
   state.confirmDoc = null;
   state.catDoc = null;
-  if ($("#palette").hidden) $("#backdrop").hidden = true;
+  syncBackdrop();
   library.returnFocus?.focus?.();
 }
 
@@ -892,11 +1147,12 @@ function renderLibrary() {
          ${d.removable ? `<button type="button" class="icon-btn" data-act="doc-ask-remove" data-id="${d.doc_id}" aria-label="Remove ${escapeHtml(d.title)}">${icon("trash")}</button>` : ""}`;
     const tag = d.category ? `<button type="button" class="cat-tag" data-act="doc-cat" data-id="${d.doc_id}" title="Change the category">${highlight(d.category, q)}</button>` : "";
     const edit = state.catDoc === d.doc_id ? catEditor(d, known) : "";
+    const when = d.removable ? relativeTime(d.added).toUpperCase() : "";
     return `<li class="lib-row${edit ? " is-editing" : ""}">
-      <span class="ico${d.removable ? " mine" : ""}" aria-hidden="true">${icon("file")}<img src="/page/${encodeURIComponent(d.doc_id)}/1" alt="" loading="lazy" decoding="async"></span>
+      <span class="ico${d.removable ? " mine" : ""}" aria-hidden="true">${icon("file")}<img src="${pageURL(d.doc_id, 1, 120)}" alt="" loading="lazy" decoding="async"></span>
       <span class="tline"><button type="button" class="t" data-act="view-doc" data-id="${d.doc_id}">${highlight(d.title, q)}</button>${tag}</span>
       <span class="lib-acts">${acts}</span>
-      <span class="d"><span class="m">${d.num_pages || "?"} PAGES · ${d.removable ? "UPLOADED" : "BUILT-IN"}</span>${d.description ? ` · ${highlight(d.description, q)}` : ""}</span>
+      <span class="d"><span class="m">${pageCount(d.num_pages).toUpperCase()} · ${d.removable ? "UPLOADED" : "BUILT-IN"}${when ? ` · ADDED ${when}` : ""}</span>${d.description ? ` · ${highlight(d.description, q)}` : ""}</span>
       ${edit}
     </li>`;
   }).join("") : `<li class="lib-empty">${q ? `No document matches “${escapeHtml(q)}”.` : state.libCat !== "" ? "No document here is in this category." : state.libTab === "mine" ? "You have not uploaded a PDF yet. Upload one, or drop it anywhere on the page." : "No documents yet."}</li>`;
@@ -971,6 +1227,7 @@ async function removeDoc(id) {
     }
   }
   state.confirmDoc = null;
+  state.outlines.delete(id);
   if (reader.docId === id) closeReader();
   unpin(id);
   await loadDocs();
@@ -978,7 +1235,13 @@ async function removeDoc(id) {
 }
 
 // ================================================================== the reader: a document beside the conversation
-const reader = { docId: null, figures: [], frame: 0, target: null, userScrolled: false, drag: null };
+const reader = {
+  docId: null, figures: [], frame: 0, target: null, userScrolled: false, drag: null, page: 1,
+  side: null,          // the panel beside the pages: "contents", "find" or none
+  open: new Set(),     // contents: the sections whose subsections show, by their place ("2.0" is the first under the third)
+  sel: null,           // contents: the section whose summary shows
+  find: { term: "", hits: [], at: -1, total: 0, pages: 0, phase: "idle", seq: 0, timer: 0 },
+};
 const readerOpen = () => $("#app").dataset.reader === "open";
 
 /** Open a document beside the conversation (or move the open one). opts.page / opts.bbox put a cited block in view;
@@ -1003,13 +1266,166 @@ function buildReader(d) {
   $("#reader-kind").textContent = `${d.removable ? "Uploaded" : "Built-in"} · ${n} page${n === 1 ? "" : "s"}`;
   $("#reader-title").textContent = d.title;
   $("#reader-pdf").href = `/documents/${encodeURIComponent(d.doc_id)}/pdf`;
-  const id = encodeURIComponent(d.doc_id);
   const pages = $("#reader-pages");
   pages.style.removeProperty("--page-ar");
   pages.innerHTML = Array.from({ length: n }, (_, k) =>
-    `<figure class="vpage" data-n="${k + 1}"><img alt="Page ${k + 1} of ${escapeHtml(d.title)}" src="/page/${id}/${k + 1}" loading="lazy" decoding="async"></figure>`).join("");
+    `<figure class="vpage" data-n="${k + 1}"><img alt="Page ${k + 1} of ${escapeHtml(d.title)}" src="${pageURL(d.doc_id, k + 1)}" loading="lazy" decoding="async"></figure>`).join("");
   reader.figures = $$(".vpage", pages);
   $("#reader-scroll").scrollTop = 0;
+  $("#reader-total").textContent = `of ${n}`;
+  Object.assign(reader, { page: 1, open: new Set(), sel: null });
+  resetFind();
+  setSide(store.get("folio.readerSide") === "contents" ? "contents" : null, false);   // the contents stay open from one document to the next
+}
+
+// ---------------------------------------------------------------- the panel beside the pages
+/** Shows the contents, the search, or neither; the place in the document stays where it was as the pages change width. */
+function setSide(mode, persist = true) {
+  if (!reader.docId) return;
+  const sc = $("#reader-scroll");
+  const fig = reader.figures[reader.page - 1];
+  const within = fig ? (sc.scrollTop - fig.offsetTop) / Math.max(1, fig.offsetHeight) : 0;
+  reader.side = mode || null;
+  $("#reader-side").hidden = !reader.side;
+  $("#side-contents").hidden = reader.side !== "contents";
+  $("#side-find").hidden = reader.side !== "find";
+  $("#reader-contents").setAttribute("aria-pressed", String(reader.side === "contents"));
+  $("#reader-find").setAttribute("aria-pressed", String(reader.side === "find"));
+  if (persist) store.set("folio.readerSide", reader.side === "contents" ? "contents" : "");
+  if (fig) {
+    reader.programmatic = true;
+    sc.scrollTop = fig.offsetTop + within * fig.offsetHeight;
+    clearTimeout(reader.progTimer);
+    reader.progTimer = setTimeout(() => { reader.programmatic = false; }, 60);
+  }
+  if (reader.side === "contents") showOutline();
+  if (reader.side === "find") { drawFind(); $("#find-input").focus(); $("#find-input").select(); }
+}
+
+/** Go somewhere in the open document by hand (a section, a search hit, a page number): no citation is being shown any more. */
+function readerNavigate(page, bbox = null) {
+  state.readerCite = null;
+  markActive();
+  readerGoTo(page, bbox);
+}
+
+const sectionKeys = (path) => new Set(path.map((_, k) => path.slice(0, k + 1).join(".")));
+const sectionAt = (sections, key) => String(key).split(".").reduce((node, k) => (node?.nodes || [])[Number(k)], { nodes: sections });
+
+async function showOutline() {
+  const id = reader.docId;
+  const list = $("#outline");
+  const o = loadOutline(id);
+  if (o.sections === undefined) {
+    list.innerHTML = `<li class="side-note">Loading the contents…</li>`;
+    await o.promise;
+    if (reader.docId !== id || reader.side !== "contents") return;
+  }
+  if (!o.sections) {
+    list.innerHTML = `<li class="side-note">The contents could not be loaded. <button type="button" class="link-btn on-ink" data-act="ol-retry">Try again</button></li>`;
+    return;
+  }
+  if (!o.sections.length) { list.innerHTML = `<li class="side-note">This document has no sections to list.</li>`; return; }
+  if (!reader.open.size) {   // first time for this document: open the way down to where the reader is
+    const path = outlinePath(o.sections, reader.page);
+    for (const key of sectionKeys(path.slice(0, -1))) reader.open.add(key);
+  }
+  drawOutline();
+  $("#outline .is-here:not(:has(.is-here))")?.scrollIntoView({ block: "center" });
+}
+
+function drawOutline() {
+  const sections = state.outlines.get(reader.docId)?.sections;
+  if (!sections) return;
+  const here = sectionKeys(outlinePath(sections, reader.page));
+  const level = (nodes, prefix, depth) => nodes.map((sec, k) => {
+    const key = prefix === "" ? String(k) : `${prefix}.${k}`;
+    const kids = sec.nodes?.length || 0;
+    const open = kids > 0 && reader.open.has(key);
+    const sel = reader.sel === key;
+    const page = Number(sec.page) || 1;
+    const end = Math.max(page, Number(sec.end) || page);
+    return `<li class="ol-item${here.has(key) ? " is-here" : ""}${sel ? " is-sel" : ""}" data-key="${key}">
+      <div class="ol-row" style="--d:${depth}">
+        ${kids ? `<button type="button" class="ol-twist" data-act="ol-toggle" aria-expanded="${open}" aria-label="${open ? "Hide" : "Show"} the ${kids} section${kids === 1 ? "" : "s"} inside">${icon("right")}</button>` : `<span class="ol-twist" aria-hidden="true"></span>`}
+        <button type="button" class="ol-go" data-act="ol-go" data-page="${page}"><span class="t">${escapeHtml(sec.title)}</span><span class="p">${page}</span></button>
+      </div>
+      ${sel ? `<div class="ol-detail" style="--d:${depth}">${sec.summary ? `<p>${escapeHtml(sec.summary)}</p>` : ""}
+        <div class="ol-foot"><button type="button" class="link-btn on-ink" data-act="ol-ask">${icon("chat")}Ask about this section</button><span>${end > page ? `pages ${page}–${end}` : `page ${page}`}</span></div></div>` : ""}
+      ${open ? `<ul>${level(sec.nodes, key, depth + 1)}</ul>` : ""}
+    </li>`;
+  }).join("");
+  $("#outline").innerHTML = level(sections, "", 0);
+}
+
+/** The reader moved to another page: the contents show where that is, without being redrawn. */
+function syncOutlineHere() {
+  const sections = reader.side === "contents" && state.outlines.get(reader.docId)?.sections;
+  if (!sections) return;
+  const here = sectionKeys(outlinePath(sections, reader.page));
+  $$("#outline .ol-item").forEach((li) => li.classList.toggle("is-here", here.has(li.dataset.key)));
+}
+
+/** Puts a question about one section in the box, for the reader to finish or send. */
+function askAboutSection(key) {
+  const sec = sectionAt(state.outlines.get(reader.docId)?.sections, key);
+  if (!sec) return;
+  const page = Number(sec.page) || 1;
+  const end = Math.max(page, Number(sec.end) || page);
+  pin(reader.docId);
+  const ta = $("#question");
+  ta.value = `What does the section “${String(sec.title).replace(/\s+/g, " ").trim()}” (${end > page ? `pages ${page}–${end}` : `page ${page}`}) say?`;
+  autosize();
+  syncSend();
+  ta.focus();
+  ta.setSelectionRange(ta.value.length, ta.value.length);
+}
+
+// ---------------------------------------------------------------- find: exact words in the open document
+function resetFind() {
+  const f = reader.find;
+  clearTimeout(f.timer);
+  Object.assign(f, { term: "", hits: [], at: -1, total: 0, pages: 0, phase: "idle", seq: f.seq + 1 });
+  $("#find-input").value = "";
+  drawFind();
+}
+
+function runFind(typed) {
+  const f = reader.find;
+  const id = reader.docId;
+  clearTimeout(f.timer);
+  f.term = typed.replace(/\s+/g, " ").trim();
+  const seq = ++f.seq;
+  if (f.term.length < 2) { Object.assign(f, { hits: [], at: -1, total: 0, pages: 0, phase: "idle" }); drawFind(); return; }
+  f.timer = setTimeout(async () => {
+    let found = null;
+    try { found = await api(`/documents/${encodeURIComponent(id)}/search?q=${encodeURIComponent(f.term)}`); } catch { /* shown as a failed search */ }
+    if (seq !== f.seq || reader.docId !== id) return;   // a newer search, or another document, took over
+    Object.assign(f, found ? { hits: found.hits, total: found.total, pages: found.pages, at: -1, phase: "done" } : { hits: [], total: 0, pages: 0, at: -1, phase: "failed" });
+    drawFind();
+  }, 180);
+}
+
+function drawFind() {
+  const f = reader.find;
+  const listed = f.hits.length;
+  $("#find-count").textContent = f.phase === "failed" ? "The search did not go through. Try again."
+    : f.phase !== "done" ? (f.term.length === 1 ? "Type at least two letters." : "Exact words, anywhere in this document.")
+      : !f.total ? `Nothing in this document says “${f.term}”.`
+        : `${f.total} passage${f.total === 1 ? "" : "s"} on ${f.pages} page${f.pages === 1 ? "" : "s"}${f.total > listed ? ` · the first ${listed} are listed` : ""}`;
+  $("#find-list").innerHTML = f.hits.map((hit, k) => `<li><button type="button" class="find-hit${k === f.at ? " is-on" : ""}" data-k="${k}">
+    <span class="p">p. ${Number(hit.page)}</span><span class="s">${highlight(hit.snippet, f.term)}</span></button></li>`).join("");
+}
+
+/** Show search hit k (wrapping round): its page, with the passage marked. */
+function goFind(k) {
+  const f = reader.find;
+  if (!f.hits.length) return;
+  f.at = (k + f.hits.length) % f.hits.length;
+  const hit = f.hits[f.at];
+  readerNavigate(hit.page, hit.bbox);
+  $$("#find-list .find-hit").forEach((el) => el.classList.toggle("is-on", Number(el.dataset.k) === f.at));
+  $("#find-list .find-hit.is-on")?.scrollIntoView({ block: "nearest" });
 }
 
 /** A page image has loaded: the first one sets the shape of the pages not yet loaded, and a cited block stays in view. */
@@ -1058,9 +1474,12 @@ function closeReader() {
   if (!readerOpen()) return;
   $("#app").dataset.reader = "closed";
   $("#reader-pages").innerHTML = "";
+  $("#outline").innerHTML = "";
   reader.figures = [];
   reader.docId = null;
   reader.target = null;
+  reader.side = null;
+  resetFind();
   state.readerCite = null;
   markActive();
 }
@@ -1073,7 +1492,11 @@ function syncReaderPage() {
     if (f.offsetTop > line) break;
     n = Number(f.dataset.n);
   }
-  $("#reader-page").textContent = reader.figures.length ? `Page ${n} of ${reader.figures.length}` : "";
+  const moved = n !== reader.page;
+  reader.page = n;
+  const input = $("#reader-page-input");
+  if (document.activeElement !== input) input.value = reader.figures.length ? String(n) : "";
+  if (moved) syncOutlineHere();
 }
 
 function syncReaderPin() {
@@ -1194,16 +1617,18 @@ function autosize() {
 function openNav() { $("#app").dataset.nav = "open"; }
 function closeNav() { $("#app").dataset.nav = "closed"; }
 
-async function copyAnswer(article, btn) {
-  const a = state.messages[Number(article.dataset.msg)];
-  if (!a) return;
-  try {
-    await navigator.clipboard.writeText(stripCites(a.rendered || a.content));
-    btn.innerHTML = `${icon("check")}<span>Copied</span>`;
-    setTimeout(() => { btn.innerHTML = `${icon("copy")}<span>Copy</span>`; }, 1600);
-  } catch {
-    toast({ kind: "error", title: "Copying is blocked in this browser" });
-  }
+/** The arrow back to the latest answer shows once the conversation is scrolled well away from its end. */
+function syncLatest() {
+  const th = thread();
+  $("#to-latest").hidden = !state.messages.length || th.scrollHeight - th.scrollTop - th.clientHeight < 520;
+}
+
+/** A page a trail, a brief or a search points to: open it in the reader. */
+function readPage(docId, page) {
+  if (!state.docMap.has(docId)) { toast({ kind: "error", title: "That document is no longer in the library" }); return; }
+  state.readerCite = null;
+  openReader(docId, { page: Number(page) || 1 });
+  markActive();
 }
 
 // ================================================================== wiring
@@ -1263,10 +1688,38 @@ function bind() {
   $("#nav-toggle").addEventListener("click", openNav);
   $("#nav-scrim").addEventListener("click", closeNav);
   $("#open-palette").addEventListener("click", () => openPalette());
+  $("#chat-export").addEventListener("click", exportMenu);
+  $("#open-keys").addEventListener("click", openKeys);
+  $("#keys-close").addEventListener("click", closeKeys);
+
+  // menus
+  $("#menu").addEventListener("click", (e) => {
+    const it = menu.items[Number(e.target.closest(".menu-item")?.dataset.k)];
+    if (!it) return;
+    closeMenu();
+    it.run();
+  });
+  $("#menu").addEventListener("keydown", (e) => {
+    const items = $$(".menu-item", e.currentTarget);
+    const at = items.indexOf(document.activeElement);
+    const to = { ArrowDown: (at + 1) % items.length, ArrowUp: (at - 1 + items.length) % items.length, Home: 0, End: items.length - 1 }[e.key];
+    if (to !== undefined) { e.preventDefault(); items[to]?.focus(); }
+    else if (e.key === "Tab") closeMenu();
+  });
+  document.addEventListener("pointerdown", (e) => {   // a press anywhere else closes the menu (its own button toggles it)
+    if (menu.anchor && !e.target.closest("#menu") && !menu.anchor.contains(e.target)) closeMenu(false);
+  }, true);
 
   // thread
   const th = thread();
-  th.addEventListener("scroll", () => { stick = th.scrollHeight - th.scrollTop - th.clientHeight < 160; }, { passive: true });
+  th.addEventListener("scroll", () => {
+    stick = th.scrollHeight - th.scrollTop - th.clientHeight < 160;
+    syncLatest();
+    if (menu.anchor && th.contains(menu.anchor)) closeMenu(false);   // its button scrolled away from under it
+  }, { passive: true });
+  $("#to-latest").addEventListener("click", () => { stick = true; th.scrollTo({ top: th.scrollHeight, behavior: reduceMotion() ? "auto" : "smooth" }); });
+  // a cover or a source's small page that cannot be loaded leaves its plain icon or an empty frame
+  th.addEventListener("error", (e) => { if (e.target.tagName === "IMG") e.target.remove(); }, true);
   th.addEventListener("click", (e) => {
     const b = e.target.closest(".cite, .source, [data-act]");
     if (!b) return;
@@ -1278,10 +1731,15 @@ function bind() {
     const act = b.dataset.act;
     if (act === "suggest") {
       state.pinned = [b.dataset.pin];
-      renderScope();
       ask(b.dataset.q);
-    } else if (act === "copy") copyAnswer(art, b);
+      renderScope();
+    } else if (act === "starter") ask(b.dataset.q);
     else if (act === "retry") retry(art);
+    else if (act === "trail") toggleTrail(art, b);
+    else if (act === "copy-menu") copyMenu(art, b);
+    else if (act === "again-menu") againMenu(art, b);
+    else if (act === "read-page") readPage(b.dataset.doc, b.dataset.page);
+    else if (act === "open-contents") { readPage(b.dataset.doc, 1); setSide("contents"); }
   });
   th.addEventListener("pointerover", (e) => {
     if (e.pointerType === "touch") return;
@@ -1317,6 +1775,49 @@ function bind() {
     togglePin(reader.docId);
     if (!$("#library").hidden) renderLibrary();
   });
+  $("#reader-contents").addEventListener("click", () => setSide(reader.side === "contents" ? null : "contents"));
+  $("#reader-find").addEventListener("click", () => setSide(reader.side === "find" ? null : "find"));
+  $("#outline").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-act]");
+    if (!b) return;
+    const key = b.closest(".ol-item")?.dataset.key;
+    const act = b.dataset.act;
+    if (act === "ol-retry") { state.outlines.delete(reader.docId); showOutline(); return; }
+    if (act === "ol-ask") { askAboutSection(key); return; }
+    if (act === "ol-toggle") reader.open[reader.open.has(key) ? "delete" : "add"](key);
+    else if (act === "ol-go") { reader.sel = key; reader.open.add(key); readerNavigate(Number(b.dataset.page)); }
+    drawOutline();
+    $(`#outline .ol-item[data-key="${key}"] > .ol-row [data-act="${act}"]`)?.focus();   // the list was redrawn under the pointer
+  });
+  const findInput = $("#find-input");
+  findInput.addEventListener("input", () => runFind(findInput.value));
+  $("#find-form").addEventListener("submit", (e) => e.preventDefault());
+  findInput.addEventListener("keydown", (e) => {
+    if (["Enter", "ArrowDown", "ArrowUp"].includes(e.key)) {   // step through the passages without leaving the field
+      e.preventDefault();
+      const back = e.key === "ArrowUp" || (e.key === "Enter" && e.shiftKey);
+      const f = reader.find;
+      goFind(f.at < 0 ? (back ? f.hits.length - 1 : 0) : f.at + (back ? -1 : 1));
+    } else if (e.key === "Escape") {
+      e.stopPropagation();
+      if (findInput.value) { findInput.value = ""; runFind(""); }
+      else { setSide(null); $("#reader-find").focus(); }
+    }
+  });
+  $("#find-list").addEventListener("click", (e) => {
+    const b = e.target.closest(".find-hit");
+    if (b) goFind(Number(b.dataset.k));
+  });
+  const pageInput = $("#reader-page-input");
+  $("#reader-jump").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const n = parseInt(pageInput.value, 10);
+    if (n >= 1) readerNavigate(Math.min(n, reader.figures.length));
+    pageInput.blur();
+  });
+  pageInput.addEventListener("focus", () => pageInput.select());
+  pageInput.addEventListener("blur", () => { pageInput.value = reader.figures.length ? String(reader.page) : ""; });
+  pageInput.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); pageInput.blur(); } });
   $("#reader-pages").addEventListener("load", (e) => pageLoaded(e.target), true);
   $("#reader-pages").addEventListener("error", (e) => e.target.closest(".vpage").classList.add("is-missing"), true);
   $("#reader-scroll").addEventListener("scroll", () => {
@@ -1375,7 +1876,7 @@ function bind() {
     const it = e.target.closest(".palette-item");
     if (it) runPalette(Number(it.dataset.i));
   });
-  $("#backdrop").addEventListener("click", () => { closePalette(); closeLibrary(); });
+  $("#backdrop").addEventListener("click", () => { closePalette(); closeLibrary(); closeKeys(); });
 
   // library
   $("#library-close").addEventListener("click", closeLibrary);
@@ -1448,8 +1949,18 @@ function bind() {
       $("#palette").hidden ? openPalette() : closePalette();
       return;
     }
+    // with a document open, find searches the document, wherever the focus is: its pages are images, so the browser's
+    // own find sees none of their words. A second press, from the find box, goes to the browser's find.
+    if ((isMac ? e.metaKey && !e.ctrlKey : e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "f" && readerOpen()
+      && el !== $("#find-input") && $("#palette").hidden && $("#library").hidden && $("#keys").hidden) {
+      e.preventDefault();
+      setSide("find");
+      return;
+    }
     if (e.key === "Escape") {
-      if (!$("#palette").hidden) closePalette();
+      if (menu.anchor) closeMenu();
+      else if (!$("#palette").hidden) closePalette();
+      else if (!$("#keys").hidden) closeKeys();
       else if (!$("#library").hidden) closeLibrary();
       else if (!$("#peek").hidden) hidePeek();
       else if (state.ev) closeEvidence();
@@ -1458,18 +1969,20 @@ function bind() {
       else if (state.busy && el === $("#question")) stopAnswer();
       return;
     }
-    if (typing || e.metaKey || e.ctrlKey || e.altKey || !$("#palette").hidden || !$("#library").hidden) return;
+    if (typing || e.metaKey || e.ctrlKey || e.altKey || !$("#palette").hidden || !$("#library").hidden || !$("#keys").hidden) return;
     if (e.key === "/") { e.preventDefault(); $("#question").focus(); }
+    else if (e.key === "?") { e.preventDefault(); openKeys(); }
     else if (e.key.toLowerCase() === "l") { e.preventDefault(); openLibrary(); }
     else if (state.ev && e.key === "ArrowRight") { e.preventDefault(); stepEvidence(1); }
     else if (state.ev && e.key === "ArrowLeft") { e.preventDefault(); stepEvidence(-1); }
   });
-  window.addEventListener("resize", () => { hidePeek(); if (!$("#library").hidden) syncCatScroll(); });
+  window.addEventListener("resize", () => { hidePeek(); closeMenu(false); syncLatest(); if (!$("#library").hidden) syncCatScroll(); });
   new ResizeObserver(() => setPlaceholder()).observe($("#question"));
 }
 
 async function init() {
   $("#kbd-k").textContent = isMac ? "⌘K" : "Ctrl K";
+  $$("[data-mod]").forEach((el) => { el.textContent = isMac ? "⌘" : "Ctrl"; });
   $$("#system input").forEach((r) => { r.parentElement.title = SYSTEMS[r.value].hint; });
   setSystem(store.get("folio.system") || "C", false);
   const w = parseInt(store.get("folio.readerW"), 10);
