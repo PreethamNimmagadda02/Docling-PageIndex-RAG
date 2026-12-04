@@ -600,9 +600,13 @@ prompt or evaluation code changed.
   after the parse (two real uploads, no database writes), and the reader routes. No function of the project's own
   takes 2% of any workload, so nothing qualifies for a port: the time is the model API, PyTorch models and the
   database.
-- **Where the time goes.** A deep-reading answer takes about 26 s and a fast one about 8 s (runs whose every call was
-  live); about 2 s of either is local work, 1.6 s of it the reranker (60 passages of about 500 tokens through
-  bge-reranker-base, already on the GPU). Indexing is 40 to 87% Docling's parse; on table-heavy PDFs about 92% of that
+- **Where the time goes.** An answer takes about 11 s for one user and 15 s under load (the uncached measurements in
+  the README); about 2 s of it is local work, most of it the reranker (60 passages of about 500 tokens through
+  bge-reranker-base, already on the GPU). A first draft of this entry said 26 s for a deep answer: that came from
+  version-1 runs of 1 and 2 November and was wrong for the current system. In the app on 4 December, the first
+  question after a restart took 60 s: 41 s of model calls (one tree-search call alone took 20 s) and about 17 s before
+  the first model call, most likely loading PyTorch and the models on a machine short of memory, which the API now
+  does at start. Indexing is 40 to 87% Docling's parse; on table-heavy PDFs about 92% of that
   is TableFormer, which Docling keeps off the GPU on purpose ("until we know why it makes things slower"). After the
   parse, an 88-page manual takes about 10 s, mostly chunking and embeddings; the adapter takes 0.07 s. Find, Contents
   and thumbnails answer in under 0.2 s on the 1,371-page datasheet.

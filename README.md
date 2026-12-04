@@ -54,8 +54,9 @@ is billed; `eval.run_eval` refuses to start without the cache.
 
 No API key yet? `RAG_FAKE_LLM=1` swaps Claude for a scripted stand-in so the API, UI and eval plumbing run offline.
 
-**Speed.** Almost all of an answer's time is the model: a deep-reading answer takes about 26 s and a fast one about 8 s,
-of which about 2 s is work on this machine (1.6 s of it the reranker, on the Mac's GPU). Two things keep that local
+**Speed.** Almost all of an answer's time is the model: an answer takes about 11 s for one user and 15 s under load
+(the uncached measurements below), of which about 2 s is work on this machine (most of it the reranker, on the Mac's
+GPU). Two things keep that local
 part small. The API loads the embedding and rerank models in the background when it starts (about 9 s; it answers
 meanwhile), so the first question after a start does not wait for them: 1.7 s instead of 10.6 s of local work in a
 test (`PRELOAD_MODELS=0` turns this off). And database connections are reused (`rag/db.py`) instead of one being
