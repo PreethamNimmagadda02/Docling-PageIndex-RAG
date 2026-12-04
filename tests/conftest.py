@@ -1,6 +1,10 @@
+import os
+
 import pytest
 
-import config
+os.environ.setdefault("PRELOAD_MODELS", "0")   # the API's tests do not load the models at start (tests/test_warm_up.py does)
+
+import config  # noqa: E402
 from rag import llm, reply_cache, storage
 
 

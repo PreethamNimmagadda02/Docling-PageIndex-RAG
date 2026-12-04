@@ -591,3 +591,39 @@ prompt or evaluation code changed.
   `ui/web/lib.test.mjs` covers the grouping, the trail's wording, the place of a page in the outline and the export.
 - **Not done:** suggested follow-up questions (they would need a model call per answer, or a change to the answer
   prompt the evaluation measured), dark mode, sign-in.
+
+## Speed: what the time is spent on, and two small changes (4 December 2026)
+
+- **How it was measured.** The [fast-anything](https://github.com/EL4CTEO/fast-anything) profiler (scan only: it ports
+  pure functions that take at least 2% of a run to Rust) on three workloads, plus timings of each step: answering
+  (30 FinanceBench questions replayed from the reply cache with live calls blocked, so nothing was spent), indexing
+  after the parse (two real uploads, no database writes), and the reader routes. No function of the project's own
+  takes 2% of any workload, so nothing qualifies for a port: the time is the model API, PyTorch models and the
+  database.
+- **Where the time goes.** A deep-reading answer takes about 26 s and a fast one about 8 s (runs whose every call was
+  live); about 2 s of either is local work, 1.6 s of it the reranker (60 passages of about 500 tokens through
+  bge-reranker-base, already on the GPU). Indexing is 40 to 87% Docling's parse; on table-heavy PDFs about 92% of that
+  is TableFormer, which Docling keeps off the GPU on purpose ("until we know why it makes things slower"). After the
+  parse, an 88-page manual takes about 10 s, mostly chunking and embeddings; the adapter takes 0.07 s. Find, Contents
+  and thumbnails answer in under 0.2 s on the 1,371-page datasheet.
+- **Changed: database connections are reused.** `rag.db.connect` opened a connection and registered the pgvector type
+  for every query (11 ms on a quiet machine, 27 ms on a busy one, against about 1 ms for a query on an open
+  connection; a question makes about 13). It now lends one from a small pool (up to 8 kept), committing or rolling
+  back each block as before; a connection idle for more than 5 s is checked before it is lent, so a database restart
+  costs nothing but a reconnect, and a forked process never uses its parent's sockets. Written in `rag/db.py` rather
+  than adding psycopg_pool. Measured question by question (each run both ways, the order alternating): 0.10 s saved
+  per question, faster in 27 of 30. Tests: `tests/test_db.py`.
+- **Changed: the models load when the API starts.** In the background (`PRELOAD_MODELS`, on by default; off in the
+  test suite), under the pipeline's model lock, so a question that comes meanwhile waits instead of loading a second
+  copy. On a fresh API: answering 1.8 s after start either way; the first question took 1.7 s with it and 10.6 s
+  without. Tests: `tests/test_warm_up.py`.
+- **Tried and not changed.** Docling with 6 or 8 threads instead of its 4: the same output, but no reliable gain (a
+  13-page paper about 1 s faster, a table-heavy report unchanged, the 88-page manual a little slower; the machine was
+  under heavy memory pressure for the repeat runs). The reranker on the CPU: 4.5 times slower. Batch sizes: within
+  run-to-run noise. Half precision: about 6% faster, but it changed the 12 passages kept in 2 of 30 questions.
+  Anything that cuts the reranker's work (fewer candidates, shorter passages, a smaller model) changes retrieval
+  settings the evaluation tuned, so it would need the evaluations rerun.
+- **Not done:** a long-lived indexing worker. Each upload starts a new process that loads Docling's and the embedding
+  models again, so even a 2-page PDF takes about 16 s; a worker would roughly halve small uploads, at the cost of the
+  isolation the one-process-per-upload design chose (Docling is memory heavy).
+

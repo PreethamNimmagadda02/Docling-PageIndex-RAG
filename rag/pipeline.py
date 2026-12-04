@@ -61,6 +61,19 @@ def _rerank(q: str, hits: list):
         return rerank(q, hits)
 
 
+def warm_up() -> None:
+    """Load the embedding and rerank models and run each once (which also prepares the GPU), so the first question after
+    a start does not wait for them. The API runs it in the background when it starts; a question that comes meanwhile
+    waits for the lock instead of loading a second copy."""
+    from ingest.chunk_embed import embed_query
+    with _model_lock:
+        embed_query("warm up")
+    if config.RERANK:
+        from rag.retrieval.rerank import _model
+        with _model_lock:
+            _model().predict([("warm up", "warm up")], show_progress_bar=False)
+
+
 def interleave(lists: list[list]) -> list:
     """Round-robin across documents so one document cannot use up the context budget."""
     return [x for row in zip_longest(*lists) for x in row if x is not None]

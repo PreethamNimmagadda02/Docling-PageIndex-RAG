@@ -25,6 +25,7 @@ import asyncio
 import gzip
 import io
 import json
+import logging
 import re
 import sys
 import tempfile
@@ -45,16 +46,36 @@ import config
 from ingest import upload as uploads
 from rag import conversations, llm
 from ingest.corpus import CORPUS_IDS
-from rag.db import apply_schema, connect
+from rag.db import apply_schema, close_idle, connect
 from rag.generate.citations import render
 from rag.storage import NotFound, page_key, pdf_key, store
 
+log = logging.getLogger("uvicorn.error")
+
+
+def _warm_up() -> None:
+    """Load the models a question needs (about 10 s), so the first question after a start does not wait for them.
+    If it fails, the first question loads them itself, as before."""
+    from rag.pipeline import warm_up
+
+    t0 = time.time()
+    try:
+        warm_up()
+    except Exception as e:
+        log.warning("Loading the models at start failed (%s: %s); the first question will load them.", type(e).__name__, e)
+        return
+    log.info("Embedding and rerank models ready (%.1f s).", time.time() - t0)
+
+
 @asynccontextmanager
-async def lifespan(_app: FastAPI):
+async def lifespan(app_: FastAPI):
     """Bring the schema up to date before the first request (it is idempotent), so a new column such as a
-    document's category exists in a database made before it."""
+    document's category exists in a database made before it; then load the models in the background (PRELOAD_MODELS),
+    without holding up the start. At shutdown, close the database connections kept for reuse."""
     await asyncio.to_thread(apply_schema)
+    app_.state.warm_up = asyncio.create_task(asyncio.to_thread(_warm_up)) if config.PRELOAD_MODELS else None
     yield
+    close_idle()
 
 
 app = FastAPI(title="RAG over long PDFs: Docling + PageIndex", lifespan=lifespan)

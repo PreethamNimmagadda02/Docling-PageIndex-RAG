@@ -54,6 +54,15 @@ is billed; `eval.run_eval` refuses to start without the cache.
 
 No API key yet? `RAG_FAKE_LLM=1` swaps Claude for a scripted stand-in so the API, UI and eval plumbing run offline.
 
+**Speed.** Almost all of an answer's time is the model: a deep-reading answer takes about 26 s and a fast one about 8 s,
+of which about 2 s is work on this machine (1.6 s of it the reranker, on the Mac's GPU). Two things keep that local
+part small. The API loads the embedding and rerank models in the background when it starts (about 9 s; it answers
+meanwhile), so the first question after a start does not wait for them: 1.7 s instead of 10.6 s of local work in a
+test (`PRELOAD_MODELS=0` turns this off). And database connections are reused (`rag/db.py`) instead of one being
+opened per query: about 0.1 s per question, more when the machine is busy. Measured with the
+[fast-anything](https://github.com/EL4CTEO/fast-anything) profiler and cached replays; see `docs/decisions.md`
+(4 December 2026) for what was measured and what was not worth changing.
+
 ## The app
 
 The web app (named CtrlAsk) is served by the API at http://localhost:8077. It lives in `ui/web`: plain HTML, CSS and

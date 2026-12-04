@@ -51,6 +51,7 @@ EMBED_MODEL = "BAAI/bge-small-en-v1.5"
 EMBED_MAX_TOKENS = 512
 RERANK_MODEL = "BAAI/bge-reranker-base"
 RERANK = _env("RERANK", "1") == "1"
+PRELOAD_MODELS = _env("PRELOAD_MODELS", "1") == "1"   # the API loads both models in the background when it starts
 
 # Retrieval
 DOC_SELECT = _env("DOC_SELECT", "1") == "1"   # pick the filing(s) a question names before searching
