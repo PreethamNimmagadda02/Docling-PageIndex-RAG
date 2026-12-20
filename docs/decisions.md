@@ -631,3 +631,29 @@ prompt or evaluation code changed.
   models again, so even a 2-page PDF takes about 16 s; a worker would roughly halve small uploads, at the cost of the
   isolation the one-process-per-upload design chose (Docling is memory heavy).
 
+
+## Suggestions wait in the box, and smaller touches (20 December 2026)
+
+- **Requested:** choosing one of the first screen's four suggestions asked it at once. It now puts the question in the
+  box and pins its document, and nothing is sent until the send button (or Enter) is pressed. The brief's "Start with"
+  lines and the reader's "ask about this section" work the same way. The question is written into the box quickly
+  (about half a second, at once with reduced motion; a key pressed meanwhile finishes it), the caret is left at its
+  end, and the send button gives one brass ring to show it is waiting. If something was already typed, a toast offers
+  **Undo**, which brings back the typed text and what was pinned.
+- **The card becomes the brief.** Where the browser has view transitions (Chrome, Safari 18), the chosen card's cover
+  moves into the brief's cover while the box stays still; elsewhere the brief rises in as before. The brief's contents
+  and larger cover are fetched when a card is hovered, focused or pressed, so the brief is usually complete when it
+  appears (the transition waits at most 350 ms for it).
+- **Smaller touches:** a question typed in a new chat survives a reload, with its pins (cleared when it is asked or on
+  New chat); ↑ in an empty box brings back the chat's last question to change and ask again; a PDF can be pasted as
+  well as dropped; the tab's title says "Answering…" and then "Answer ready" while the tab is in the background;
+  a notice shows when the API stops answering for two checks in a row (then checked every 3 s) and when it is back,
+  and the library and chats are fetched again then; an answer's sources come in one by one when it arrives; only a
+  question not already on screen rises in, so a redraw no longer replays every question's entrance; the send button
+  grows into place as a question is typed; toasts can carry one action, and a long title no longer pushes the close
+  button off the screen.
+- **Left as decided on 6 November:** no line under the headline, no keyboard tips on the first screen, no arrows on
+  the suggestion cards. The new ↑ shortcut is listed under `?` only.
+- **Checked** in headless Chromium at 1440 and 390 px: a card and a starter line fill the box with no `/chat` request,
+  the draft comes back after a reload with its pin, Undo restores text and pins, ↑ recalls the last question, no
+  console errors. 256 tests pass.

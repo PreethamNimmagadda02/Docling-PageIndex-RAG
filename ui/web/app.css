@@ -305,8 +305,16 @@ a { color: inherit; }
 .suggestion:active { transform: scale(0.985); }
 
 /* an exchange: the question is the headline, the answer the article */
-.exchange { padding: 26px 0 30px; animation: rise 420ms var(--ease-out) both; }
+.exchange { padding: 26px 0 30px; }
+.exchange.is-new { animation: rise 420ms var(--ease-out) both; }   /* only a question not on screen before: redraws stay still */
 .exchange + .exchange { border-top: 1px solid var(--line); }
+/* an answer that has just arrived: its sources deal in one by one, then the line under it (no fill afterwards, so hover still moves them) */
+.exchange.is-fresh .source { animation: rise 380ms var(--ease-out) backwards; }
+.exchange.is-fresh .source:nth-child(2) { animation-delay: 50ms; }
+.exchange.is-fresh .source:nth-child(3) { animation-delay: 100ms; }
+.exchange.is-fresh .source:nth-child(4) { animation-delay: 150ms; }
+.exchange.is-fresh .source:nth-child(n+5) { animation-delay: 200ms; }
+.exchange.is-fresh .meta { animation: fade 320ms 140ms ease backwards; }
 .question {
   margin: 0 0 20px;
   font: 500 clamp(22px, 3.9cqi, 29px)/1.26 var(--display);
@@ -536,7 +544,14 @@ a { color: inherit; }
 .send .i { width: 19px; height: 19px; stroke-width: 1.7; position: absolute; transition: opacity 180ms ease, transform 240ms var(--ease-out); }
 .send .i-stop { opacity: 0; transform: scale(0.6); fill: currentColor; stroke: none; }
 .send:active { transform: scale(0.94); }
-.send:disabled { opacity: 0.28; cursor: default; }
+.send:disabled { opacity: 0.28; cursor: default; transform: scale(0.92); }   /* it grows into place as a question is typed */
+/* a suggested question is in the box: a brass ring leaves the button twice, to say it is waiting to be pressed */
+.send.is-armed::after {
+  content: ""; position: absolute; inset: 0; border-radius: 999px; pointer-events: none;
+  box-shadow: 0 0 0 2px var(--brass-hi);
+  animation: halo 1100ms var(--ease-out) 2 both;
+}
+@keyframes halo { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(1.65); } }
 .send.is-busy .i-send { opacity: 0; transform: translateY(-6px); }
 .send.is-busy .i-stop { opacity: 1; transform: scale(1); }
 .send.is-busy::before {
@@ -956,8 +971,9 @@ button.ol-twist:hover { color: var(--on-ink); }
 .keys-foot { margin: 0; padding: 12px 26px 20px; font-size: 12.5px; color: var(--text-3); }
 
 /* ------------------------------------------------------------------ toasts and upload progress */
-.toasts { position: fixed; z-index: 11; right: 18px; top: 70px; display: grid; gap: 10px; width: min(380px, calc(100vw - 36px)); margin: 0; padding: 0; list-style: none; }
+.toasts { position: fixed; z-index: 11; right: 18px; top: 70px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; width: min(380px, calc(100vw - 36px)); margin: 0; padding: 0; list-style: none; }
 .toast {
+  min-width: 0;   /* a long title is cut with an ellipsis instead of pushing the close button off the screen */
   display: flex; gap: 12px; align-items: flex-start; padding: 13px 14px 13px 14px; border-radius: 18px;
   color: var(--on-ink); background: var(--ink);
   box-shadow: 0 24px 48px -22px rgba(14, 25, 22, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
@@ -972,6 +988,13 @@ button.ol-twist:hover { color: var(--on-ink); }
 .toast .tb b { display: block; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .toast .tb small { display: block; color: var(--on-ink-2); font-size: 12.5px; }
 .toast .tx { color: var(--on-ink-3); margin: -4px -4px 0 0; width: 28px; height: 28px; }
+.toast-act {
+  flex: none; align-self: center; height: 30px; padding: 0 14px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 600; color: var(--ink); background: var(--brass-hi);
+  transition: background-color 160ms ease, transform 140ms var(--ease-out);
+}
+.toast-act:hover { background: var(--glow); }
+.toast-act:active { transform: scale(0.96); }
 .stepper { display: flex; gap: 4px; margin: 10px 0 6px; }
 .stepper i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.1); transition: background-color 300ms ease; }
 .stepper i.done { background: var(--brass); }
@@ -989,11 +1012,19 @@ button.ol-twist:hover { color: var(--on-ink); }
 @keyframes pulse { from { opacity: 1; transform: scale(0.98); } to { opacity: 0; transform: scale(1.08); } }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 
+/* a suggestion card chosen: its cover moves into the brief that replaces the cards (a view transition, where the
+   browser has them; elsewhere the brief simply rises in). The names exist only while it runs. */
+.vt-brief .cover.is-moving, .vt-brief .brief-cover .cover { view-transition-name: brief-cover; }
+.vt-brief .composer-dock { view-transition-name: composer; }   /* the box stays put while the screen above it changes */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 280ms; }
+::view-transition-group(brief-cover) { animation-duration: 480ms; animation-timing-function: var(--ease-io); }
+::view-transition-group(composer) { animation-duration: 280ms; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
-  .ev-stage, .lens, .evidence, .seg-thumb, .toast, .suggestion, .source, .spend-fill, .reader, .menu, .to-latest, .ask-line, .brief-cover, .cover { transition-property: opacity, background-color, color, box-shadow !important; }
+  .ev-stage, .lens, .evidence, .seg-thumb, .toast, .suggestion, .source, .spend-fill, .reader, .menu, .to-latest, .ask-line, .brief-cover, .cover, .send { transition-property: opacity, background-color, color, box-shadow !important; }
   .status .label { animation: none; color: var(--text-2); }
-  .suggestion { animation-delay: 0ms !important; }
+  .suggestion, .source, .meta { animation-delay: 0ms !important; }
 }
 
 /* ------------------------------------------------------------------ smaller screens */

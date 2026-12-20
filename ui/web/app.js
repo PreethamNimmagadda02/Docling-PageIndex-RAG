@@ -36,11 +36,14 @@ const state = {
   confirmChat: null, renameChat: null, confirmDoc: null,
   libTab: "all", libQuery: "", libCat: "", catDoc: null,
   health: null,
+  fresh: -1,         // msgIndex of the answer that has just arrived: its sources come in one by one
+  unseen: false,     // an answer arrived while the tab was in the background: the tab's title says so
 };
 
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
+  del(k) { try { localStorage.removeItem(k); } catch { /* private mode */ } },
 };
 
 /** Redraws with draw(), keeping what is typed in the field matching selector (its text, focus and selection):
@@ -107,14 +110,33 @@ async function loadDocs() {
   if (!$("#library").hidden) renderLibrary();
 }
 
+/** The API's health, every 10 seconds; every 3 while it is not answering. A notice shows after two misses in a row
+ *  (a restart takes a few seconds) and says when it is back, and the library and chats are fetched again then. */
+const link = { fails: 0, notice: null };
 async function pollHealth() {
   try {
     const h = await api("/health");
     const changed = state.health && h.documents !== state.health.documents;
+    const wasDown = link.fails >= 2;
     state.health = h;
+    link.fails = 0;
     renderSpend();
-    if (changed) loadDocs();
-  } catch { /* the API is restarting */ }
+    if (changed || wasDown) loadDocs();
+    if (wasDown) loadChats();
+    if (link.notice) {
+      link.notice.update({ kind: "info", icon: "check", title: "Connected again", body: "" });
+      link.notice.dismissLater(2600);
+      link.notice = null;
+    }
+  } catch {
+    link.fails++;
+    if (link.fails >= 2 && !link.notice) {
+      link.notice = toast({ kind: "error", title: "The API is not answering", body: "Trying again every few seconds. What you typed stays in the box.", persistent: true });
+    }
+  }
+}
+function watchHealth() {
+  setTimeout(async () => { await pollHealth(); watchHealth(); }, link.fails ? 3000 : 10000);
 }
 
 async function loadChats() {
@@ -174,7 +196,9 @@ function renderTitle() {
   const asked = completePairs(state.messages).length / 2;
   $("#chat-title").textContent = title;
   $("#chat-export").hidden = !asked;
-  document.title = title === "New chat" ? "CtrlAsk · answers with their sources" : `${title} · CtrlAsk`;
+  const base = title === "New chat" ? "CtrlAsk · answers with their sources" : `${title} · CtrlAsk`;
+  // a deep read takes half a minute: the tab says what is happening, and that the answer is in, while it is elsewhere
+  document.title = state.busy ? `Answering… · ${base}` : state.unseen ? `Answer ready · ${base}` : base;
 }
 
 // ================================================================== rendering: composer
@@ -213,7 +237,10 @@ function setBusy(on) {
   const send = $("#send");
   send.classList.toggle("is-busy", on);
   send.setAttribute("aria-label", on ? "Stop the answer" : "Ask");
+  send.title = on ? "Stop the answer (esc)" : "Ask (↵)";
+  if (on) send.classList.remove("is-armed");
   syncSend();
+  renderTitle();
 }
 function syncSend() {
   $("#send").disabled = !state.busy && !$("#question").value.trim();
@@ -380,25 +407,35 @@ function errorHTML(text) {
     <div class="acts"><button type="button" class="btn-soft" data-act="retry">${icon("retry")}<span>Try again</span></button></div></div></div>`;
 }
 
+/** How many questions of which chat are on screen: the thread is redrawn whole (an answer arrives, a trail opens),
+ *  and only the questions that were not there before rise into place, so the rest does not flicker. */
+const drawn = { conv: null, count: 0 };
+
 function renderThread() {
   const inner = $("#thread-inner");
   if (!state.messages.length) {
     inner.innerHTML = state.pinned.some((id) => state.docMap.has(id)) ? briefHTML() : heroHTML();
+    Object.assign(drawn, { conv: state.convId, count: 0 });
     renderTitle();
     syncLatest();
     return;
   }
+  const seen = drawn.conv === state.convId ? drawn.count : 0;
   const out = [];
+  let k = 0;
   state.messages.forEach((m, i) => {
     if (m.role !== "user") return;
     const a = state.messages[i + 1]?.role === "assistant" ? state.messages[i + 1] : null;
     const pending = !a && state.busy?.msgIndex === i;
     const fail = !a && !pending ? state.failed.get(i) : null;
-    out.push(`<article class="exchange" data-msg="${a ? i + 1 : i}" data-q="${i}">
+    const cls = `${k++ >= seen ? " is-new" : ""}${a && state.fresh === i + 1 ? " is-fresh" : ""}`;
+    out.push(`<article class="exchange${cls}" data-msg="${a ? i + 1 : i}" data-q="${i}">
       <h2 class="question">${escapeHtml(m.content)}</h2>
       ${a ? answerHTML(a, m.content, i + 1) : pending ? liveHTML() : fail ? errorHTML(fail) : ""}
     </article>`);
   });
+  Object.assign(drawn, { conv: state.convId, count: k });
+  state.fresh = -1;
   inner.innerHTML = out.join("");
   if (state.busy) {
     state.busy.el = $(`article[data-q="${state.busy.msgIndex}"]`);
@@ -518,6 +555,8 @@ function finish(res) {
   res.scope = state.busy.scope;   // what was pinned when it was asked: the trail says where it searched
   state.busy = null;
   state.messages.splice(i + 1, 0, { role: "assistant", content: res.answer, rendered: res.rendered, result: res });
+  state.fresh = i + 1;
+  if (document.hidden) state.unseen = true;
   renderThread();
   $("#announcer").textContent = "Answer ready.";
   saveChat();
@@ -543,6 +582,7 @@ function stopAnswer(silent = false) {
     $("#question").value = q;
     autosize();
     syncSend();
+    saveDraft();
     toast({ title: "Stopped", body: "Your question is back in the box." });
   }
 }
@@ -576,6 +616,116 @@ async function saveChat() {
   }
 }
 
+// ================================================================== a suggested question waits in the box
+const warmed = new Map();   // doc_id -> a promise that the brief has what it shows: the contents and a larger cover
+
+/** Fetches what a document's brief shows before it is chosen: a card under the pointer or the focus is likely to be. */
+function warmBrief(id) {
+  if (!id || !state.docMap.has(id)) return Promise.resolve();
+  if (!warmed.has(id)) {
+    const cover = new Image();
+    cover.src = pageURL(id, 1, 240);
+    warmed.set(id, Promise.all([loadOutline(id).promise, cover.decode().catch(() => { })]));
+  }
+  return warmed.get(id);
+}
+
+/** A suggestion goes into the box instead of being asked, to be read, changed, then sent. A card also pins its
+ *  document, so the first screen becomes that document's brief, the card's cover moving into its place. Anything
+ *  typed before comes back with Undo. */
+async function offer(question, { pin: id, from } = {}) {
+  if (state.busy) return;
+  const ta = $("#question");
+  const before = { text: ta.value, pinned: [...state.pinned] };
+  const swap = Boolean(id) && state.docMap.has(id) && !(state.pinned.length === 1 && state.pinned[0] === id);
+  const show = () => { state.pinned = [id]; renderScope(); };
+  if (swap && document.startViewTransition && !reduceMotion() && !document.hidden) {
+    const ready = warmBrief(id);
+    $(".cover", from)?.classList.add("is-moving");
+    document.documentElement.classList.add("vt-brief");
+    const vt = document.startViewTransition(async () => { await Promise.race([ready, sleep(350)]); show(); });
+    vt.finished.finally(() => document.documentElement.classList.remove("vt-brief"));
+    await vt.updateCallbackDone.catch(() => { });
+  } else if (swap) show();
+  putQuestion(question);
+  $("#announcer").textContent = "The question is in the box. Press Enter to ask it.";
+  const typed = before.text.trim();
+  if (typed && typed !== question) {
+    toast({
+      title: "Replaced what you typed", body: typed.length > 60 ? `“${typed.slice(0, 58)}…”` : `“${typed}”`, icon: "retry",
+      action: {
+        label: "Undo", run: () => {
+          if (swap) { state.pinned = before.pinned.filter((x) => state.docMap.has(x)); renderScope(); }
+          putQuestion(before.text, { animate: false });
+        },
+      },
+    });
+  }
+}
+
+const typer = { frame: 0, finish: null };
+
+/** Writes a question into the box, quickly, letter by letter (at once with reduced motion), and leaves the caret at
+ *  its end with the send button calling. A key pressed meanwhile finishes the writing first. */
+function putQuestion(text, { animate = true } = {}) {
+  const ta = $("#question");
+  cancelAnimationFrame(typer.frame);
+  ta.focus({ preventScroll: true });
+  const done = () => {
+    typer.frame = 0;
+    typer.finish = null;
+    ta.value = text;
+    autosize();
+    syncSend();
+    ta.setSelectionRange(text.length, text.length);
+    ta.scrollTop = ta.scrollHeight;
+    saveDraft();
+    if (animate) armSend();
+  };
+  if (!animate || reduceMotion()) { done(); return; }
+  const t0 = performance.now();
+  const ms = Math.min(520, 180 + text.length * 5);
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / ms);
+    if (k >= 1) { done(); return; }
+    ta.value = text.slice(0, Math.round(text.length * (1 - (1 - k) ** 2)));   // ease-out: most of it lands at once
+    autosize();
+    typer.frame = requestAnimationFrame(step);
+  };
+  typer.finish = done;
+  ta.value = "";
+  typer.frame = requestAnimationFrame(step);
+}
+
+/** The send button calls once, with a brass ring: the question is ready, and nothing is sent until it is pressed. */
+function armSend() {
+  const s = $("#send");
+  s.classList.remove("is-armed");
+  void s.offsetWidth;
+  s.classList.add("is-armed");
+  clearTimeout(armSend.timer);
+  armSend.timer = setTimeout(() => s.classList.remove("is-armed"), 2400);
+}
+
+// A question typed in a new chat survives a reload, with what was pinned for it; sending it, or starting over, clears it.
+const DRAFT = "folio.draft";
+function saveDraft() {
+  const text = $("#question").value;
+  if (text.trim() && !state.messages.length) store.set(DRAFT, JSON.stringify({ text, pinned: state.pinned }));
+  else store.del(DRAFT);
+}
+function restoreDraft() {
+  let d = null;
+  try { d = JSON.parse(store.get(DRAFT) || "null"); } catch { /* not ours */ }
+  const ta = $("#question");
+  if (typeof d?.text !== "string" || !d.text.trim() || state.messages.length || ta.value) return;
+  const pins = (Array.isArray(d.pinned) ? d.pinned : []).filter((id) => state.docMap.has(id));
+  if (pins.length && !state.pinned.length) { state.pinned = pins; renderScope(); }
+  ta.value = d.text;
+  autosize();
+  syncSend();
+}
+
 // ================================================================== chats
 function showChat(id, messages = [], pinned = []) {
   state.convId = id;
@@ -601,9 +751,11 @@ function newChat() {
   setSystem(store.get("folio.system") || "C", false);
   showChat(newId());
   const q = $("#question");
+  cancelAnimationFrame(typer.frame);
   q.value = "";
   autosize();
   syncSend();
+  saveDraft();
   thread().scrollTop = 0;
   q.focus();
 }
@@ -1373,12 +1525,7 @@ function askAboutSection(key) {
   const page = Number(sec.page) || 1;
   const end = Math.max(page, Number(sec.end) || page);
   pin(reader.docId);
-  const ta = $("#question");
-  ta.value = `What does the section “${String(sec.title).replace(/\s+/g, " ").trim()}” (${end > page ? `pages ${page}–${end}` : `page ${page}`}) say?`;
-  autosize();
-  syncSend();
-  ta.focus();
-  ta.setSelectionRange(ta.value.length, ta.value.length);
+  putQuestion(`What does the section “${String(sec.title).replace(/\s+/g, " ").trim()}” (${end > page ? `pages ${page}–${end}` : `page ${page}`}) say?`);
 }
 
 // ---------------------------------------------------------------- find: exact words in the open document
@@ -1576,8 +1723,11 @@ function toast(opts) {
     const steps = o.step == null ? "" : `<div class="stepper">${STAGES.map((_, k) => `<i class="${k < o.step ? "done" : k === o.step ? "now" : ""}"></i>`).join("")}</div>`;
     li.innerHTML = `<span class="ti">${icon(ic)}</span>
       <div class="tb"><b>${escapeHtml(o.title || "")}</b>${o.body ? `<small>${escapeHtml(o.body)}</small>` : ""}${steps}${o.elapsed != null ? `<span class="elapsed">${formatSeconds(o.elapsed)} elapsed</span>` : ""}</div>
+      ${o.action ? `<button type="button" class="toast-act">${escapeHtml(o.action.label)}</button>` : ""}
       <button type="button" class="icon-btn on-ink tx" aria-label="Dismiss">${icon("x")}</button>`;
     li.querySelector(".tx").onclick = handle.dismiss;
+    const act = li.querySelector(".toast-act");
+    if (act) act.onclick = () => { handle.dismiss(); o.action.run(); };
   };
   const handle = {
     opts: o,
@@ -1598,7 +1748,7 @@ function toast(opts) {
   li.addEventListener("mouseleave", () => { if (timer) handle.dismissLater(Math.max(remaining, 1600)); });
   draw();
   $("#toasts").appendChild(li);   // @starting-style slides it in
-  if (!o.persistent) handle.dismissLater(4800);
+  if (!o.persistent) handle.dismissLater(o.action ? 7000 : 4800);   // time to reach for Undo
   return handle;
 }
 
@@ -1635,19 +1785,32 @@ function readPage(docId, page) {
 function bind() {
   // composer
   const ta = $("#question");
-  ta.addEventListener("input", () => { autosize(); syncSend(); });
+  ta.addEventListener("input", () => {
+    if (typer.frame) { cancelAnimationFrame(typer.frame); typer.frame = 0; typer.finish = null; }   // typed over a suggestion being written
+    autosize();
+    syncSend();
+    saveDraft();
+  });
   ta.addEventListener("keydown", (e) => {
+    typer.finish?.();   // a key while a suggestion is being written: write the rest at once, then take the key
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("#composer").requestSubmit(); }
+    else if (e.key === "ArrowUp" && !ta.value && !e.shiftKey && !e.altKey && !e.metaKey && !e.ctrlKey && !state.busy) {
+      const last = state.messages.findLast((m) => m.role === "user")?.content;   // the last question back, to change and ask again
+      if (last) { e.preventDefault(); putQuestion(last, { animate: false }); }
+    }
   });
   $("#composer").addEventListener("submit", (e) => {
     e.preventDefault();
     if (state.busy) { stopAnswer(); return; }
+    typer.finish?.();
     const q = ta.value;
     if (!q.trim()) return;
     ta.value = "";
     autosize();
     syncSend();
+    $("#send").classList.remove("is-armed");
     ask(q);
+    saveDraft();   // after ask(): the chat has a question now, so the draft is cleared
   });
   $("#scope").addEventListener("click", (e) => {
     const b = e.target.closest("[data-act]");
@@ -1729,11 +1892,8 @@ function bind() {
       return;
     }
     const act = b.dataset.act;
-    if (act === "suggest") {
-      state.pinned = [b.dataset.pin];
-      ask(b.dataset.q);
-      renderScope();
-    } else if (act === "starter") ask(b.dataset.q);
+    if (act === "suggest") offer(b.dataset.q, { pin: b.dataset.pin, from: b });
+    else if (act === "starter") offer(b.dataset.q);
     else if (act === "retry") retry(art);
     else if (act === "trail") toggleTrail(art, b);
     else if (act === "copy-menu") copyMenu(art, b);
@@ -1741,7 +1901,11 @@ function bind() {
     else if (act === "read-page") readPage(b.dataset.doc, b.dataset.page);
     else if (act === "open-contents") { readPage(b.dataset.doc, 1); setSide("contents"); }
   });
+  const warmCard = (e) => { const s = e.target.closest?.(".suggestion"); if (s) warmBrief(s.dataset.pin); };
+  th.addEventListener("focusin", warmCard);
+  th.addEventListener("pointerdown", warmCard);
   th.addEventListener("pointerover", (e) => {
+    warmCard(e);
     if (e.pointerType === "touch") return;
     const b = e.target.closest(".cite, .source");
     if (!b) return;
@@ -1938,6 +2102,16 @@ function bind() {
     $("#dropzone").hidden = true;
     uploadFiles([...e.dataTransfer.files]);
   });
+  // or paste one: a PDF copied in Finder or Explorer is added like a dropped one (pasted text is left alone)
+  document.addEventListener("paste", (e) => {
+    const files = [...(e.clipboardData?.files || [])].filter((f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name));
+    if (!files.length) return;
+    e.preventDefault();
+    uploadFiles(files);
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && state.unseen) { state.unseen = false; renderTitle(); }
+  });
 
   // keyboard
   document.addEventListener("keydown", (e) => {
@@ -1990,8 +2164,8 @@ async function init() {
   bind();
   renderThread();
   renderScope();
-  await Promise.all([loadDocs(), loadChats(), pollHealth()]);
-  setInterval(pollHealth, 10000);
+  await Promise.all([loadDocs().then(restoreDraft), loadChats(), pollHealth()]);   // before the next paint: no flash of the first screen
+  watchHealth();
   setInterval(() => { if (document.visibilityState === "visible") loadChats(); }, 30000);
   if (matchMedia("(min-width: 861px)").matches) $("#question").focus();
 }
